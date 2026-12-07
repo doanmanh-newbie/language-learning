@@ -2,6 +2,8 @@
 
 Ngày lập: 2026-12-07. Bản gốc (doc): https://claude.ai/artifact/5TVPERToC4wfXghCZm3Y4H
 
+Báo cáo chi tiết 28 trang (theo từng tháng, kèm hệ cảnh giới Tu Tiên và 3 phương án giao diện): `docs/bao-cao-lo-trinh-chi-tiet.md` và `.docx`.
+
 Tài liệu này chỉ nói về kế hoạch kỹ năng trong app, tính bằng tháng và năm. Không phải giáo án từng ngày.
 
 ## Tổng quan
