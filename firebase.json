@@ -16,6 +16,7 @@
       "functions/**",
       "_bmad/**",
       "design/**",
+      "docs/**",
       "_bmad-output/**",
       ".agents/**",
       ".claude/**",
