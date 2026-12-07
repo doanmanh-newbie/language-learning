@@ -117,7 +117,7 @@
   .hj-rail { top: 46%; }
 }
 /* ---- Saga map: dải mở cao theo số màn, nhãn "Ôn", chọn chuẩn HSK, thanh nhắc ôn ---- */
-.hj-tier.open{height:max(var(--open-h), calc(var(--n) * 96px + 240px))}
+.hj-tier.open{height:max(var(--open-h), calc(var(--n) * 68px + 200px))}
 /* Cấp I–III: nền màu riêng của cấp + chấm mờ, không dùng tranh; dải liền nhau, không mờ mép */
 .hj-tier.world .hj-art{background:radial-gradient(rgba(255,255,255,.09) 1.5px,transparent 1.6px) 0 0/22px 22px,linear-gradient(var(--bg1),var(--bg2));-webkit-mask:none;mask:none}
 .hj-tier.world+.hj-tier.world{margin-top:0}
@@ -131,7 +131,7 @@
 .hj-duebar{position:relative;z-index:31;display:block;width:min(92%,520px);margin:0 auto 10px;text-align:center;font-weight:900;font-size:.85rem;padding:9px 14px;border-radius:14px;background:#fff1e6;color:#9a3412;border:2px solid #f0a46a;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .hj-duebar.block{background:#ff5a4f;color:#fff;border-color:#c2362d}
 .hj-duebar.calm{background:#fff8eacc;color:#5e3b19;border-color:#c9b28a;font-weight:800}
-@media (min-width:900px){ .hj-tier.open{height:max(var(--open-h), calc(var(--n) * 84px + 240px))} }
+@media (min-width:900px){ .hj-tier.open{height:max(var(--open-h), calc(var(--n) * 60px + 200px))} }
 html.jh-vt::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
 @media (prefers-reduced-motion: reduce) { html.jh-vt::view-transition-group(*), html.jh-vt::view-transition-old(*), html.jh-vt::view-transition-new(*) { animation: none !important; } }
 
