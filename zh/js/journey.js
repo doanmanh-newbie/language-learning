@@ -1,6 +1,6 @@
 /* =========================================================
    HánFlash — Hành trình dạng Saga map + trang "Thêm"
-   Bản đồ: phương án A "Tầng thế giới" (design/hanh-trinh/m-a.html), CSS .hj-* trong journey-play.css.
+   Bản đồ: đường đi các màn trên nền màu riêng của từng cấp (không dùng tranh), CSS .hj-* trong journey-play.css.
    Dữ liệu: data/saga.json (dựng bằng tools/build_saga.cjs) — hai lộ trình HSK 3.0 và HSK 2.0,
    mỗi lộ trình 3 cấp I, II, III (= HSK 1, 2, 3), mỗi cấp chia thành nhiều màn 10–15 từ.
    Mỗi màn có 3 bước: N.1 Từ vựng · N.2 Nghe chép & dịch · N.3 Đặt câu (trình học: journey-play.js).
@@ -117,9 +117,9 @@
      Thời gian tính bằng tháng/năm: 3 cấp thân chung (14 tháng) → cổng Sơn Môn chọn tông môn
      → 6 cảnh giới Tu Tiên (đến tháng 66). Các chặng sau cấp III chưa có bài nên chỉ xem trước. */
   const WORLDS = [
-    { place: 'Trường học', m: [1, 3], c: '#5bae5e', img: 'img/journey/w1.webp', region: 'truong' },
-    { place: 'Đại học', m: [4, 7], c: '#c94f3d', img: 'img/journey/w2.webp', region: 'daihoc' },
-    { place: 'Văn phòng', m: [8, 14], c: '#2f7fc1', img: 'img/journey/w3.webp', region: 'vanphong' },
+    { place: 'Trường học', m: [1, 3], c: '#5bae5e', bg: ['#4f9a63', '#2f6f47'], region: 'truong' },
+    { place: 'Đại học', m: [4, 7], c: '#c94f3d', bg: ['#c0614a', '#8e3b2d'], region: 'daihoc' },
+    { place: 'Văn phòng', m: [8, 14], c: '#2f7fc1', bg: ['#3a7cb8', '#23527e'], region: 'vanphong' },
   ];
   const Rl = (name, hz, seal, c, tint, hsk, bct) => ({ kind: 'realm', name, hz, seal, c, tint, hsk, bct });
   const LATER = [
@@ -222,7 +222,7 @@
           <button data-sect="hsk" aria-pressed="${sectOf() === 'hsk'}"><b>文 Văn Uyên</b><small>HSK4→9 · đến tháng 66 (5 năm 6 tháng)</small></button>
           <button data-sect="bct" aria-pressed="${sectOf() === 'bct'}"><b>商 Thương Minh</b><small>BCT · đến tháng 32 (2 năm 8 tháng)</small></button></div>` : '';
       return `<section class="hj-tier ${isOpen ? 'open' : ''} ${s} ${X.kind}" data-tier="${i}" style="--c:${real ? W.c : X.c};--n:${n}">
-        <div class="hj-art"${real ? ` style="--img:url(${W.img})"` : ''}>${real ? '' : inkArt(X, i)}</div>
+        <div class="hj-art"${real ? ` style="--bg1:${W.bg[0]};--bg2:${W.bg[1]}"` : ''}>${real ? '' : inkArt(X, i)}</div>
         <div class="hj-trail"><svg class="hj-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${trail(ph, waves)}"/></svg>${stones}</div>
         <div class="hj-label"><span class="hj-seal brush" aria-hidden="true">${seal}</span><span><b>${title}</b>
           <small>${inf.sub} · ${when(inf.m)}</small>

@@ -118,10 +118,10 @@
 }
 /* ---- Saga map: dải mở cao theo số màn, nhãn "Ôn", chọn chuẩn HSK, thanh nhắc ôn ---- */
 .hj-tier.open{height:max(var(--open-h), calc(var(--n) * 96px + 240px))}
-.hj-tier.world .hj-art{background-image:var(--img)}
-/* Dải mở rất cao: lặp tranh theo chiều dọc, mỗi mối nối phủ một dải sương cùng màu nền để không lộ vết cắt */
-.hj-tier.open.world{container-type:inline-size}
-.hj-tier.open.world .hj-art{background-image:repeating-linear-gradient(#16233a 0,#16233a00 7cqw,#16233a00 49.27cqw,#16233a 56.27cqw),var(--img);background-size:100% 56.27cqw,100% auto;background-repeat:repeat-y;background-position:center top}
+/* Cấp I–III: nền màu riêng của cấp + chấm mờ, không dùng tranh; dải liền nhau, không mờ mép */
+.hj-tier.world .hj-art{background:radial-gradient(rgba(255,255,255,.09) 1.5px,transparent 1.6px) 0 0/22px 22px,linear-gradient(var(--bg1),var(--bg2));-webkit-mask:none;mask:none}
+.hj-tier.world+.hj-tier.world{margin-top:0}
+.hj-tier.world .hj-path path{stroke:#fff;opacity:.35}
 .hj-stone.due .hj-num{box-shadow:0 5px 0 #c58f12,0 0 0 4px #ff5a4f,0 8px 12px rgba(0,0,0,.3)}
 .hj-due{position:absolute;top:-12px;right:-14px;background:#ff5a4f;color:#fff;font-size:.66rem;font-weight:900;padding:2px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .hj-st{letter-spacing:0;font-weight:900}
