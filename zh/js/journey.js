@@ -49,28 +49,47 @@
   window.JOURNEY_APP = { lesson, levelOf, progress, isCurrent, stateOf, saveStep, finish, nextId, previousWords, STEP_NAMES, FLAT };
 
   /* ---------- Trang chủ: bản đồ ---------- */
-  let io = null;
+  let io = null, openLv = null;
+  /* Gấp/trải bản đồ: View Transitions nếu có và người dùng không tắt chuyển động */
+  function setOpen(code) {
+    openLv = code;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || calm) { viewJourney(); return Promise.resolve(); }
+    document.documentElement.classList.add('jh-vt');
+    const t = document.startViewTransition(viewJourney);
+    t.ready.catch(() => {}); // bị huỷ (vd. đổi cỡ màn hình) thì bỏ qua, DOM vẫn đã cập nhật
+    return t.finished.finally(() => document.documentElement.classList.remove('jh-vt'));
+  }
   function viewJourney() {
     if (!FLAT.length || !window.JOURNEY) return render(`<div class="empty"><span class="hz">路</span><h2>Chưa tải được hành trình</h2><p>Hãy tải lại trang.</p></div>`);
-    const p = progress(), cur = lesson(p.cur), lv = cur.lv, next = D.levels[D.levels.indexOf(lv) + 1];
+    const p = progress(), cur = lesson(p.cur), lv = cur.lv;
     const doneIn = lv.lessons.filter(l => stateOf(l.id) === 'done').length;
     const meta = l => { const s = stateOf(l.id);
       return s === 'done' ? `✓ ${p.stars[l.id] || 3}★` : s === 'now' ? `Chặng ${p.step}/6 · ${STEP_NAMES[p.step - 1]}` : s === 'todo' ? 'Tiếp theo' : '~15′'; };
-    const nodes = lv.lessons.map(l => ({ code: l.id, hz: esc(l.hz.slice(0, 1)), title: esc(l.title), state: stateOf(l.id), stars: p.stars[l.id] || 3, meta: meta(l) }));
-    const farHtml = next ? JOURNEY.region(next.theme, { idx: 1, far: true, height: 520,
-      dest: { title: `Cấp ${next.code} · ${esc(next.name)} — ${esc(next.place)}`, sub: `${next.lessons.length} bài · ${esc(next.desc || '')}`, note: `🔒 Mở khi xong Cấp ${lv.code}` } }) : '';
-    const gate = next ? `<button class="jr-tag" data-jh="gate"><span class="brush">${esc(next.seal)}</span>Cổng sang Cấp ${next.code} · ${esc(next.place)}</button>` : '';
+    /* Gấp gọn: mỗi cấp chỉ là một nút số (1, 2, 3…); cấp đang mở (openLv) mới trải ra từng bài */
+    const lvState = l => { const i = D.levels.indexOf(l), c = D.levels.indexOf(lv); return i < c ? 'done' : i === c ? 'now' : 'todo'; };
+    const block = (l, i) => {
+      const nx = D.levels[i + 1], doneL = l.lessons.filter(x => stateOf(x.id) === 'done').length;
+      if (openLv === l.code) return JOURNEY.region(l.theme, { idx: i, gap: 108, selected: p.cur,
+        lessons: l.lessons.map(x => ({ code: x.id, hz: esc(x.hz.slice(0, 1)), title: esc(x.title), state: stateOf(x.id), stars: p.stars[x.id] || 3, meta: meta(x) })),
+        heading: { title: `Cấp ${l.code} · ${esc(l.name)}`, sub: `${l.lessons.length} bài · mỗi bài 6 chặng` },
+        gateHtml: nx ? `<button class="jr-tag" data-jh="gate"><span class="brush">${esc(nx.seal)}</span>Cổng sang Cấp ${nx.code} · ${esc(nx.place)}</button>` : '' });
+      const s = lvState(l);
+      return JOURNEY.region(l.theme, { idx: i, top: 230, bot: 130, selected: '', lessons: [{ code: String(l.code), hz: esc(l.seal), title: `Cấp ${l.code} · ${esc(l.name)}`, state: s, stars: 3,
+        meta: s === 'todo' ? `${esc(l.place)} · 🔒 sau Cấp ${l.code - 1}` : `${esc(l.place)} · ${doneL}/${l.lessons.length} bài` }] });
+    };
+    const worldHtml = D.levels.map(block).reverse().join('');
     const steps = STEP_NAMES.map((_, i) => `<i class="${i < p.step - 1 ? 'on' : i === p.step - 1 ? 'cur' : ''}"></i>`).join('');
     render(`<div class="jh" data-region="${lv.theme}">
       <header class="jh-top">
         <div class="jh-reg"><span class="jh-seal brush" aria-hidden="true">${esc(lv.seal)}</span>
           <div class="jh-regt"><b>Cấp ${lv.code} · ${esc(lv.name)}</b><small>${esc(lv.place)} · ${doneIn}/${lv.lessons.length} bài</small>
           <div class="jh-bar"><i style="width:${Math.round(doneIn / lv.lessons.length * 100)}%"></i></div></div></div>
+        <button class="jh-pill jh-fold" data-jh="fold" aria-pressed="${openLv != null}">${openLv != null ? '⤡ Thu gọn' : '⤢ Mở rộng'}</button>
         <span class="jh-pill" title="Chuỗi ngày học">🔥 ${S.streak || 0}</span>
       </header>
       <h1 class="sr-only">Hành trình: Cấp ${lv.code} ${esc(lv.name)} (${esc(lv.place)})</h1>
-      <div class="jh-world">${farHtml}${JOURNEY.region(lv.theme, { idx: 0, gap: 108, lessons: nodes, selected: p.cur,
-        heading: { title: `Cấp ${lv.code} · ${esc(lv.name)}`, sub: `${lv.lessons.length} bài · mỗi bài 6 chặng` }, gateHtml: gate })}</div>
+      <div class="jh-world${openLv != null ? '' : ' folded'}">${worldHtml}</div>
       <div class="jh-go">
         <span class="jh-ic hz" aria-hidden="true">${esc(cur.hz.slice(0, 1))}</span>
         <div class="jh-got"><b>${cur.id} · ${esc(cur.title)}</b><small>Chặng ${p.step}/6 · ${STEP_NAMES[p.step - 1]}</small><div class="jh-steps" aria-hidden="true">${steps}</div></div>
@@ -83,9 +102,15 @@
       io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('inview', e.isIntersecting)));
       world.querySelectorAll('.jr-blk').forEach(b => io.observe(b));
     }
-    // Đưa bài đang học vào giữa màn hình
-    requestAnimationFrame(() => { const n = world.querySelector('.jr-node.now');
-      if (n) n.scrollIntoView({ block: 'center', behavior: 'instant' }); });
+    // Đặt tên chuyển cảnh để nút/khối "bay" tới chỗ mới khi gấp/trải
+    world.querySelectorAll('.jr-blk').forEach(b => b.style.viewTransitionName = 'jb-' + b.dataset.region);
+    world.querySelectorAll('.jr-node').forEach(n => n.style.viewTransitionName = 'jn-' + n.dataset.code.replace('.', '-'));
+    const pd = world.querySelector('.jr-panda'); if (pd) pd.style.viewTransitionName = 'jpanda';
+    // Đưa bài đang học (hoặc cấp đang mở) vào giữa màn hình
+    const focus = () => { const ob = openLv != null && world.querySelector(`.jr-blk[data-region="${(D.levels.find(l => l.code === openLv) || {}).theme}"]`);
+      const n = ob ? ob.querySelector('.jr-node.now') || ob.querySelector('.jr-node') : world.querySelector('.jr-node.now');
+      if (n) n.scrollIntoView({ block: 'center', behavior: 'instant' }); };
+    focus(); requestAnimationFrame(focus);
   }
 
   function viewMore() {
@@ -100,10 +125,16 @@
   }
 
   document.addEventListener('click', e => {
+    if (e.target.closest('[data-jh="fold"]')) return setOpen(openLv != null ? null : levelOf(progress().cur).code);
+    const cta = e.target.closest('.jh .jh-cta');
+    if (cta && openLv !== levelOf(progress().cur).code) { e.preventDefault(); const href = cta.getAttribute('href');
+      return setOpen(levelOf(progress().cur).code).then(() => { location.hash = href; }); }
     if (e.target.closest('[data-jh="gate"]')) return toast(`Cổng mở khi bạn học xong bài cuối của Cấp ${levelOf(progress().cur).code}`);
     const nd = e.target.closest('.jh .jr-node');
     if (!nd) return;
-    const id = nd.dataset.code, s = stateOf(id);
+    const id = nd.dataset.code;
+    if (!id.includes('.')) return setOpen(+id);
+    const s = stateOf(id);
     if (s === 'done' || s === 'now') location.hash = `#/hoc/${id}`;
     else if (s === 'todo') toast(`Học xong bài ${progress().cur} trước để mở bài ${id}`);
     else toast(`🔒 Bài ${id} mở khi bạn học tới đó`);

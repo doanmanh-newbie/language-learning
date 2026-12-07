@@ -96,3 +96,10 @@
 @keyframes jp-pop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 820px) { .jp { margin: -26px -16px -110px; padding-bottom: 110px; } }
 @media (prefers-reduced-motion: reduce) { .jp-cele { animation: none; } }
+
+/* ---------- Bản đồ gấp gọn ↔ trải ra (View Transitions) ---------- */
+.jh-fold { border: 0; font: inherit; font-weight: 800; color: inherit; cursor: pointer; }
+.jh-world.folded .jr-sign { display: none; }
+.jh-world.folded .jr-node .jr-pad { font-size: 1.5rem; }
+html.jh-vt::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+@media (prefers-reduced-motion: reduce) { html.jh-vt::view-transition-group(*), html.jh-vt::view-transition-old(*), html.jh-vt::view-transition-new(*) { animation: none !important; } }
