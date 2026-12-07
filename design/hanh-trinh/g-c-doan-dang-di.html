@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương án G-C · Chỉ đoạn đang đi — HánFlash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/journey/journey.css">
+<link rel="stylesheet" href="g-chung.css">
+<style>
+/* C · Đoạn đang đi: chỉ hiện bài đang học + 2 bài tới; bài đã xong gộp thành xấp thẻ, bài xa gộp thành "còn N bài"; Cấp 2 rút thành dải ngắn */
+.more{background:color-mix(in srgb,var(--ui-card) 85%,transparent);border:2px dashed var(--chip);border-radius:999px;padding:6px 14px;font-weight:900;font-size:.8rem;color:var(--ui-mute)}
+.stackwrap{position:relative;z-index:5;display:grid;justify-items:center;margin-top:-58px}
+.stack{position:relative;display:flex;gap:10px;align-items:center;background:var(--ui-card);border-radius:18px;padding:8px 14px 8px 8px;font-weight:900;font-size:.84rem;
+  box-shadow:0 3px 0 rgba(0,0,0,.1),6px 6px 0 -2px var(--ui-card),6px 6px 0 0 var(--chip),12px 12px 0 -4px var(--ui-card),12px 12px 0 -2px var(--chip)}
+.stack .mini{display:flex;gap:4px}
+.stack .mini span{width:34px;height:34px;border-radius:10px;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:.74rem;transform:rotate(-4deg)}
+.stack small{display:block;color:var(--ui-mute);font-weight:700;font-size:.72rem}
+body:not(.expanded) .jr-sign{display:none}
+.stack .st{color:#F6C453;letter-spacing:-1px}
+</style>
+</head>
+<body data-region="truong">
+<script src="../../shared/journey/journey-art.js"></script>
+<script src="g-chung.js"></script>
+<script>
+const { lessons, DEST, GATE, HEAD, world, P, CUR } = PROTO;
+window.PA = {
+  name: 'G-C · Chỉ đoạn đang đi', note: 'C · Đoạn đang đi — chạm xấp thẻ / "còn N bài" để mở cả đường', tapExpands: false, ctaExpands: false,
+  render(exp) {
+    const L = lessons(), done = L.slice(0, CUR - 1), shown = L.slice(CUR - 1, CUR + 2), hidden = L.slice(CUR + 2);
+    if (exp) { world.innerHTML = JOURNEY.region('daihoc', { idx: 1, far: true, height: 520, dest: DEST }) +
+      JOURNEY.region('truong', { idx: 0, gap: 108, lessons: L, selected: P.sel, heading: HEAD, gateHtml: GATE }); return; }
+    const more = hidden.length ? `<button class="more" data-expand="${hidden[0].code}">··· còn ${hidden.length} bài · ${hidden[0].code}–${hidden.at(-1).code}</button>` : '';
+    world.innerHTML = JOURNEY.region('daihoc', { idx: 1, far: true, height: 330, dest: DEST }) +
+      JOURNEY.region('truong', { idx: 0, gap: 108, top: 250, bot: 190, lessons: shown, selected: P.sel, heading: HEAD, gateHtml: more + GATE }) +
+      (done.length ? `<div class="stackwrap"><button class="stack" data-expand="${done[0].code}">
+        <span class="mini">${done.map(l => `<span>${l.code}</span>`).join('')}</span>
+        <span>✓ ${done.length} bài đã xong <span class="st">${done.map(l => '★'.repeat(l.stars)).join(' ')}</span><small>Chạm để mở cả đường đi</small></span></button></div>` : '');
+  },
+};
+PROTO.start();
+</script>
+</body>
+</html>
