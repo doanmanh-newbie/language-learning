@@ -4,7 +4,7 @@
 const VERSION = 'hanflash-zh-v19';
 const CORE = [
   './', './index.html', '../shared/style.css?v=7', './learn.css?v=1', './js/data.js?v=5', './js/learn-data.js?v=1', './js/app.js?v=8', './js/learn.js?v=6', './js/sync.js?v=5', './js/ai-tutor.js?v=2',
-  '../shared/journey/journey.css?v=1', '../shared/journey/journey-art.js?v=1', './journey-play.css?v=2', './js/journey-data.js?v=1', './js/journey.js?v=2', './js/journey-play.js?v=1', './js/journey-test.js?v=1',
+  '../shared/journey/journey.css?v=2', '../shared/journey/journey-art.js?v=2', './journey-play.css?v=2', './js/journey-data.js?v=1', './js/journey-data-3.js?v=1', './js/journey.js?v=2', './js/journey-play.js?v=1', './js/journey-test.js?v=1',
   './vendor/hanzi-writer.min.js', './data/hsk.json', './data/work.json', './data/chars.json',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
 ];

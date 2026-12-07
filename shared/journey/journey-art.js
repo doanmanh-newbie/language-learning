@@ -64,6 +64,19 @@
     bench: (x, y, s = 1) => g(x, y, s, `<rect x="-26" y="-18" width="52" height="6" rx="2" fill="#B9886B"/><rect x="-26" y="-30" width="52" height="5" rx="2" fill="#B9886B"/><path d="M-20 -12 v12 M20 -12 v12" stroke="#5C4A3E" stroke-width="3"/>`),
     lamp: (x, y, s = 1) => g(x, y, s, `<rect x="-2" y="-70" width="4" height="70" fill="#4A4A4A"/><rect x="-9" y="-84" width="18" height="16" rx="4" fill="#F6E7B8" stroke="#4A4A4A" stroke-width="2"/><circle cy="-76" r="16" fill="#FFF1C9" opacity=".4"/>`),
     gradCap: (x, y, s = 1) => g(x, y, s, `<path d="M-30 -10 L0 -24 L30 -10 L0 4 Z" fill="#2E3440"/><rect x="-14" y="-8" width="28" height="12" rx="3" fill="#2E3440"/><path d="M26 -10 v14" stroke="#F5C04A" stroke-width="2"/><circle cx="26" cy="5" r="3" fill="#F5C04A"/>`),
+
+    /* ---- Văn phòng (Cấp 3 · Trung cấp) — mặt cắt toà nhà, mỗi bài một tầng ---- */
+    officeDesk: (x, y, s = 1) => g(x, y, s, `<rect x="-8" y="-30" width="16" height="22" rx="4" fill="#5C6B7A"/><rect x="-30" y="-26" width="60" height="6" rx="2" fill="#B9886B"/><path d="M-24 -20 v20 M24 -20 v20" stroke="#8C6A5A" stroke-width="4"/>
+      <rect x="-14" y="-52" width="28" height="20" rx="2" fill="#2B2F36"/><rect x="-12" y="-50" width="24" height="15" fill="#9CC8EA"/><rect x="-3" y="-32" width="6" height="6" fill="#2B2F36"/>`),
+    meetingRoom: (x, y, s = 1) => g(x, y, s, `<rect x="-30" y="-78" width="60" height="38" rx="3" fill="#fff" stroke="#9FB0C2" stroke-width="2"/>${[8, 14, 11, 22].map((h, i) => `<rect x="${-22 + i * 12}" y="${-46 - h}" width="8" height="${h}" fill="${i === 3 ? '#F2A93B' : '#3F6E9E'}"/>`).join('')}
+      <ellipse cy="-14" rx="32" ry="8" fill="#8C6A5A"/><path d="M-20 -8 v8 M20 -8 v8" stroke="#5C4A3E" stroke-width="3"/>${txt(0, -82, '会议室', 9, '#284C72', 'Noto Sans SC')}`),
+    waterCooler: (x, y, s = 1) => g(x, y, s, `<rect x="-10" y="-60" width="20" height="22" rx="8" fill="#9CD3F0" opacity=".85"/><rect x="-13" y="-40" width="26" height="40" rx="3" fill="#EEF2F6" stroke="#9FB0C2" stroke-width="2"/><rect x="-5" y="-30" width="4" height="5" fill="#E4573D"/><rect x="2" y="-30" width="4" height="5" fill="#3D7DD8"/>`),
+    printer: (x, y, s = 1) => g(x, y, s, `<rect x="-14" y="-46" width="28" height="12" fill="#fff" stroke="#C9CED6"/><rect x="-24" y="-36" width="48" height="24" rx="4" fill="#8796A6"/><rect x="-18" y="-16" width="36" height="6" fill="#fff"/><rect x="-26" y="-12" width="52" height="12" rx="2" fill="#5C6B7A"/><circle cx="16" cy="-28" r="2.5" fill="#5BAE7E"/>`),
+    wallClock: (x, y, s = 1) => g(x, y, s, `<circle cy="-60" r="14" fill="#fff" stroke="#3F6E9E" stroke-width="3"/><path d="M0 -60 v-8 M0 -60 h6" stroke="#1F2A37" stroke-width="2" stroke-linecap="round"/><rect x="-22" y="-26" width="44" height="26" rx="3" fill="#C9D3DC"/><rect x="-18" y="-22" width="16" height="18" fill="#fff"/><rect x="2" y="-22" width="16" height="18" fill="#fff"/>`),
+    coffeeMachine: (x, y, s = 1) => g(x, y, s, `<rect x="-18" y="-28" width="36" height="6" fill="#B9886B"/><rect x="-14" y="-58" width="26" height="30" rx="3" fill="#3B4048"/><rect x="-10" y="-52" width="18" height="8" rx="1" fill="#F2A93B"/><rect x="-4" y="-40" width="8" height="8" rx="1" fill="#fff"/>${txt(0, -62, '咖啡', 8, '#5C6B7A', 'Noto Sans SC')}<path d="M-14 -22 v22 M14 -22 v22" stroke="#8C6A5A" stroke-width="3"/>`),
+    floorSlab: y => `<rect x="40" y="${y}" width="320" height="9" fill="#B8C3CE"/><rect x="40" y="${y + 9}" width="320" height="3" fill="#9FB0C2"/>`,
+    officeRoof: y => `<rect x="40" y="${y - 8}" width="320" height="12" fill="#5C6B7A"/><path d="M200 ${y - 70} v-30" stroke="#5C6B7A" stroke-width="3"/><circle cx="200" cy="${y - 102}" r="4" fill="#E4573D"/>` +
+      g(200, y - 14, 1, `<rect x="-90" y="-60" width="180" height="46" rx="6" fill="#1F2A37"/><rect x="-84" y="-54" width="168" height="34" rx="4" fill="#284C72"/>${txt(-48, -29, '欢迎', 18, '#FFE7A8', 'Noto Sans SC')}${txt(48, -29, '公司', 18, '#FFE7A8', 'Noto Sans SC')}<path d="M-70 -14 v14 M70 -14 v14" stroke="#1F2A37" stroke-width="5"/>`),
   };
 
   /* ================= Đường đi ================= */
@@ -119,6 +132,25 @@
         return s;
       },
       gate: y => art.library(200, y + 10, .8),
+    },
+    vanphong: {
+      name: 'Văn phòng', seal: '职', style: 'grid', xs: [110, 290], bg: ['#F4F7FA', '#B9D3EA'], road: ['#8796A6', '#E6EBF0', '#F2A93B'], particle: 'glint',
+      gear: { front: `<path d="M22 38 L30 50 L38 38" stroke="#3F6E9E" stroke-width="2" fill="none"/><rect x="25" y="49" width="10" height="13" rx="1.5" fill="#fff" stroke="#3F6E9E" stroke-width="1.5"/><rect x="27" y="51" width="6" height="4" fill="#F2A93B"/>
+        <rect x="0" y="40" width="14" height="18" rx="2" fill="#3F6E9E"/><rect x="3" y="43" width="8" height="2" fill="#fff"/>` },          /* thẻ nhân viên + bìa hồ sơ */
+      scenery(RH, nodes) {
+        const gap = nodes.length > 1 ? nodes[0].y - nodes[1].y : 110;
+        let s = art.cloud(70, 60, 1) + art.cloud(330, 110, .8) + `<rect x="40" y="150" width="320" height="${RH - 150}" fill="#F4F7FA"/>`;
+        for (let y = 160; y < RH - 40; y += 26) s += `<rect x="44" y="${y}" width="22" height="16" rx="2" fill="#BFD6EA"/><rect x="334" y="${y}" width="22" height="16" rx="2" fill="#BFD6EA"/>`;
+        s += `<path d="M40 150 V${RH} M360 150 V${RH}" stroke="#8796A6" stroke-width="6"/><rect y="${RH - 24}" width="${W}" height="24" fill="#C9D3DC"/>` +
+          g(200, RH - 24, 1, `<rect x="-36" y="-60" width="72" height="60" fill="#DCE8F2" stroke="#8796A6" stroke-width="3"/><path d="M0 -60 v60" stroke="#8796A6" stroke-width="2"/>${txt(0, -66, '大厅', 10, '#284C72', 'Noto Sans SC')}`);
+        const deco = [art.officeDesk, art.waterCooler, art.meetingRoom, art.printer, art.coffeeMachine, art.officeDesk, art.wallClock];
+        nodes.forEach((nd, i) => { if (i) s += art.floorSlab(nd.y + gap / 2 - 6);
+          s += `<text x="${nd.x < 200 ? 330 : 70}" y="${nd.y - gap / 2 + 24}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="13" fill="#7F92A6">${i + 1}F</text>`;
+          s += deco[i % deco.length](nd.x < 200 ? 290 : 110, nd.y + gap / 2 - 8, .85); });
+        if (nodes.length) s += art.floorSlab(nodes[nodes.length - 1].y - gap / 2 - 6);
+        return s;
+      },
+      gate: y => art.officeRoof(y),
     },
     /* ---- Phong cảnh dự trữ — dùng lại cho chủ đề/cấp khác ---- */
     tre: { name: 'Làng Tre', seal: '竹', style: 'curve', xs: [125, 275], bg: ['#F7EFD9', '#E6F2DE'], road: ['#D9C29A', '#F3E3C3', '#FFF6E0'], particle: 'leaf',
