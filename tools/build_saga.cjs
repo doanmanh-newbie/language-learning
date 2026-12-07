@@ -17,6 +17,12 @@ const H = new Map(hsk.words.map(w => [w[0], w]));
 const vm = require('vm'), box = {};
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, '..', 'js', 'data.js'), 'utf8') + ';this.V = VOCAB;', box);
 const HAND = new Map(box.V.map(w => [w.hz, w]));
+/* Nghĩa soát tay cho Saga (ưu tiên cao nhất): tools/saga_nghia.tsv — chữ Hán <TAB> nghĩa ngắn [<TAB> nghĩa đầy đủ] */
+const NGHIA_FILE = path.join(__dirname, 'saga_nghia.tsv');
+const NGHIA = new Map(fs.existsSync(NGHIA_FILE) ? fs.readFileSync(NGHIA_FILE, 'utf8').split(/\r?\n/).filter(l => l.includes('\t')).map(l => { const [hz, vs, vi] = l.split('\t').map(x => x.trim()); return [hz, { vs, vi: vi || vs }]; }) : []);
+/* Câu tự viết thay cho câu ví dụ khó/không hợp người mới: tools/saga_cau.tsv — từ <TAB> câu <TAB> pinyin <TAB> nghĩa */
+const CAU_FILE = path.join(__dirname, 'saga_cau.tsv');
+const CAU = new Map(fs.existsSync(CAU_FILE) ? fs.readFileSync(CAU_FILE, 'utf8').split(/\r?\n/).filter(l => l.includes('\t')).map(l => { const [hz, zh, py, vi] = l.split('\t').map(x => x.trim()); return [hz, { zh, py, vi }]; }) : []);
 const VI_FILE = path.join(__dirname, 'saga_vi.tsv');
 const VI = new Map(fs.existsSync(VI_FILE) ? fs.readFileSync(VI_FILE, 'utf8').split(/\r?\n/).filter(l => l.includes('\t')).map(l => l.split('\t').map(x => x.trim())) : []);
 
@@ -48,7 +54,8 @@ function wordIdx(c) {
   const vi = h ? (h[3] || h[5]) : ex ? ex[1] : c.f[0].m[0];
   if (!h && !ex) console.warn('thiếu nghĩa tiếng Việt:', c.s);
   const i = WORDS.length;
-  WORDS.push({ hz: c.s, py, hv, vs: hand ? hand.vi : short(vi), vi: hand ? hand.vi : vi, func: isFunc(vi), q: c.q || 99999, sent: -1 });
+  const fix = NGHIA.get(c.s);
+  WORDS.push({ hz: c.s, py, hv, vs: fix ? fix.vs : hand ? hand.vi : short(vi), vi: fix ? fix.vi : hand ? hand.vi : vi, func: isFunc(vi), q: c.q || 99999, sent: -1 });
   WI.set(c.s, i);
   return i;
 }
@@ -68,6 +75,8 @@ sent.sentences.forEach((s, i) => { const n = s[0].replace(/[^㐀-鿿]/g, '').len
 
 const SENTS = [], SI = new Map();
 function pickSentence(w, known) {
+  const mine = CAU.get(w.hz);
+  if (mine) { SENTS.push([mine.zh, mine.py, mine.vi, segment(mine.zh, w.hz).join('|'), '']); return SENTS.length - 1; }
   const own = sent.byWord[w.hz] || [];
   const more = () => SHORT.filter(i => sent.sentences[i][0].includes(w.hz) && !own.includes(i)).slice(0, 60);
   const best = choose(w, known, own) || choose(w, known, more());
