@@ -58,8 +58,8 @@
       return s === 'done' ? `✓ ${p.stars[l.id] || 3}★` : s === 'now' ? `Chặng ${p.step}/6 · ${STEP_NAMES[p.step - 1]}` : s === 'todo' ? 'Tiếp theo' : '~15′'; };
     const nodes = lv.lessons.map(l => ({ code: l.id, hz: esc(l.hz.slice(0, 1)), title: esc(l.title), state: stateOf(l.id), stars: p.stars[l.id] || 3, meta: meta(l) }));
     const farHtml = next ? JOURNEY.region(next.theme, { idx: 1, far: true, height: 520,
-      dest: { title: `Cấp ${next.code} · ${esc(next.name)} — ${esc(next.place)}`, sub: `${next.lessons.length} bài · ${esc(next.desc || '')}`, note: `🔒 Mở khi xong Cấp ${lv.code}` } }) : '';
-    const gate = next ? `<button class="jr-tag" data-jh="gate"><span class="brush">${esc(next.seal)}</span>Cổng sang Cấp ${next.code} · ${esc(next.place)}</button>` : '';
+      dest: { title: `Cấp ${next.code} · ${esc(next.name)} — ${esc(next.place)}`, sub: `${next.lessons.length} bài · ${esc(next.desc || '')}`, note: `🔒 Mở khi xong Cấp ${lv.code} · hoặc kiểm tra nhảy cóc 5′` } }) : '';
+    const gate = next ? `<button class="jr-tag" data-jh="gate"><span class="brush">${esc(next.seal)}</span>Cổng sang Cấp ${next.code} · ${esc(next.place)} · thi nhảy cóc</button>` : '';
     const steps = STEP_NAMES.map((_, i) => `<i class="${i < p.step - 1 ? 'on' : i === p.step - 1 ? 'cur' : ''}"></i>`).join('');
     render(`<div class="jh" data-region="${lv.theme}">
       <header class="jh-top">
@@ -100,7 +100,8 @@
   }
 
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-jh="gate"]')) return toast(`Cổng mở khi bạn học xong bài cuối của Cấp ${levelOf(progress().cur).code}`);
+    const far = e.target.closest('[data-jh="gate"], .jh .jr-blk.far');
+    if (far) { const nx = D.levels[D.levels.indexOf(levelOf(progress().cur)) + 1]; if (nx) location.hash = `#/nhay/${nx.id}`; return; }
     const nd = e.target.closest('.jh .jr-node');
     if (!nd) return;
     const id = nd.dataset.code, s = stateOf(id);
