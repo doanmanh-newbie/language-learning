@@ -4,7 +4,7 @@
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Bản đồ (phương án A · Tầng thế giới) ----------
-   Các dải tranh xếp chồng: 3 thế giới thân chung (tranh img/journey/*.webp) → cổng Sơn Môn → 6 cảnh giới (thủy mặc SVG).
+   Các dải tranh xếp chồng: 3 cấp thân chung (nền màu riêng từng cấp, không dùng tranh) → cổng Sơn Môn → 6 cảnh giới (thủy mặc SVG).
    Bản mẫu: design/hanh-trinh/m-a.html */
 .hj { margin: -40px calc(-1 * clamp(18px, 4vw, 56px)) -80px; position: relative; min-height: 100vh; background: #16233a; color: #2b2a33; font-family: "Nunito", system-ui, sans-serif; overflow-x: clip; padding-bottom: 24px; }
 .hj :where(button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
