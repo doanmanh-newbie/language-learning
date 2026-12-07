@@ -24,7 +24,17 @@
   /* "Học xa hơn": XP + bài lộ trình đã xong + số từ đã gặp. */
   const score = s => (s.xp || 0)
     + 100 * Object.values(s.units || {}).filter(v => v === true).length
-    + Object.keys(s.wordMemory || {}).length;
+    + Object.keys(s.wordMemory || {}).length
+    + 100 * Object.keys((s.journey && s.journey.stars) || {}).length;
+  /* Tiến độ Hành trình: bài đã xong (có sao) rồi tới chặng đang học. Khi gộp luôn giữ bản xa hơn, sao lấy mức cao nhất. */
+  const jRank = j => j ? Object.keys(j.stars || {}).length * 10 + (j.step || 1) : -1;
+  const jSig = j => j ? jRank(j) + '|' + j.cur + '|' + Object.values(j.stars || {}).reduce((a, b) => a + b, 0) : '';
+  function mergeJourney(a, b) {
+    if (!a || !b) return a || b;
+    const win = jRank(b) > jRank(a) ? b : a, stars = { ...(a.stars || {}) };
+    for (const k in (b.stars || {})) stars[k] = Math.max(stars[k] || 0, b.stars[k]);
+    return { ...win, stars };
+  }
   /* "Mẹ Lan" → "melan": bỏ dấu, chữ thường, bỏ khoảng trắng. */
   const normName = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')
     .toLowerCase().replace(/\s+/g, '');
@@ -74,8 +84,18 @@
     catch (e) { refreshUI(); return toast('Đã đăng nhập nhưng chưa đồng bộ được. Sẽ thử lại khi có mạng.'); }
     let msg;
     if (!remote) { await writeRemote(u.uid); msg = 'Đã lưu tiến độ vào tài khoản ✓'; }
-    else if (score(state()) > score(remote.data)) { await writeRemote(u.uid); msg = 'Đã giữ tiến độ trên máy này (học xa hơn) ✓'; }
-    else { window.HF_STATE.replace(remote.data); msg = 'Đã tải tiến độ từ tài khoản ✓'; }
+    else {
+      const local = state(), mj = mergeJourney(local.journey, remote.data.journey);
+      if (score(local) > score(remote.data)) {
+        if (jSig(mj) !== jSig(local.journey)) { local.journey = mj; local.updatedAt = Date.now(); }
+        await writeRemote(u.uid); msg = 'Đã giữ tiến độ trên máy này (học xa hơn) ✓';
+      } else {
+        const changed = jSig(mj) !== jSig(remote.data.journey);
+        window.HF_STATE.replace(changed ? { ...remote.data, journey: mj, updatedAt: Date.now() } : remote.data);
+        if (changed) await writeRemote(u.uid);
+        msg = 'Đã tải tiến độ từ tài khoản ✓';
+      }
+    }
     ready = true; lastPull = Date.now();
     refreshUI(); toast(msg);
     if (dirty) flush();
@@ -87,11 +107,16 @@
     const remote = await readRemote(user.uid);
     lastPull = Date.now();
     const s = state();
-    if (remote && remote.updatedAt > (s.updatedAt || 0)) {
-      window.HF_STATE.replace(remote.data);
-      toast('Đã cập nhật tiến độ từ máy khác');
-    } else if (!remote || (s.updatedAt || 0) > remote.updatedAt) {
-      await writeRemote(user.uid);
+    if (!remote) await writeRemote(user.uid);
+    else {
+      const remoteNewer = remote.updatedAt > (s.updatedAt || 0);
+      const mj = mergeJourney(s.journey, remote.data.journey);
+      const changed = jSig(mj) !== jSig(remoteNewer ? remote.data.journey : s.journey);
+      if (remoteNewer) {
+        window.HF_STATE.replace(changed ? { ...remote.data, journey: mj, updatedAt: Date.now() } : remote.data);
+        toast('Đã cập nhật tiến độ từ máy khác');
+      } else if (changed) { s.journey = mj; s.updatedAt = Date.now(); } // giữ Hành trình xa hơn, không render lại giữa bài học
+      if (changed || (!remoteNewer && (s.updatedAt || 0) > remote.updatedAt)) await writeRemote(user.uid);
     }
     ready = true;
     if (dirty) flush();
