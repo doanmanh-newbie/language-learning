@@ -93,7 +93,7 @@
       ['#/path', '路', 'Lộ trình cũ', 'Bài theo ngày, pinyin, HSK'], ['#/practice', '练', 'Luyện tập', 'Thanh điệu, nhại, nghe chép…'],
       ['#/review', '温', 'Ôn tập', 'Thẻ từ đến hạn ôn'], ['#/folders', '夹', 'Thư mục từ', 'Từ bạn đã lưu'],
       ['#/alphabet', '拼', 'Bảng chữ cái', 'Thanh mẫu, vận mẫu, thanh điệu'], ['#/guide', '法', 'Cách học', 'Mẹo học hiệu quả'],
-      ['#/settings', '设', 'Cài đặt', 'Tài khoản, đồng bộ, giọng đọc'], ['#/about', '信', 'Giới thiệu', 'Về HánFlash'],
+      ['#/homnay', '今', 'Hôm nay (bảng cũ)', 'Bảng ôn tập và từ mới trong ngày'], ['#/settings', '设', 'Cài đặt', 'Tài khoản, đồng bộ, giọng đọc'], ['#/about', '信', 'Giới thiệu', 'Về HánFlash'],
     ];
     render(`<div class="jm"><h1>Thêm</h1><p class="muted">Các công cụ khác của HánFlash.</p>
       <div class="jm-grid">${items.map(([h, hz, t, s]) => `<a class="card jm-item" href="${h}"><span class="hz">${hz}</span><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div></div>`);
@@ -109,8 +109,8 @@
     else toast(`🔒 Bài ${id} mở khi bạn học tới đó`);
   });
 
-  routes.unshift([/^$/, viewJourney], [/^them$/, viewMore]);
+  routes.unshift([/^$/, viewJourney], [/^them$/, viewMore], [/^homnay$/, () => viewHome()]);
   /* Đánh dấu mục menu đang chọn cho các đường dẫn mới */
   const baseNavKey = navKey;
-  navKey = h => !h || /^hoc\//.test(h) ? 'home' : h === 'tools/dict' ? 'dict' : h === 'practice/dictation' ? 'dictation' : h === 'them' ? 'them' : baseNavKey(h);
+  navKey = h => !h || /^hoc\//.test(h) ? 'home' : h === 'tools/dict' ? 'dict' : h === 'practice/dictation' ? 'dictation' : h === 'them' ? 'them' : h === 'homnay' ? 'them' : baseNavKey(h);
 })();

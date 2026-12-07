@@ -524,7 +524,7 @@ getDeck = function (id) {
     const f = S.folders[m[1]];
     return { id, title: f.name, icon: '📁', words: f.words.map(W).filter(Boolean), back: `#/folder/${m[1]}`, kind: 'Thư mục' };
   }
-  if (id === 'new-today') return { id, title: 'Từ mới hôm nay', icon: '新', words: newToday(), back: '#/', kind: 'Hôm nay' };
+  if (id === 'new-today') return { id, title: 'Từ mới hôm nay', icon: '新', words: newToday(), back: '#/homnay', kind: 'Hôm nay' };
   return _getDeck(id);
 };
 
@@ -844,7 +844,7 @@ function drawRecall() {
   if (!c) {
     markDay('write'); save();
     const good = RC.res.filter(r => r <= 2).length;
-    return render(`<div class="quiz-wrap"><div class="card result"><h2>Viết đúng ${good}/${RC.res.length} chữ</h2><p class="muted">Chữ viết sai đã được đưa vào lịch ôn, ngày mai sẽ gặp lại.</p><div class="row"><a class="btn" href="#/practice/recall" data-action="retry">Viết tiếp 5 chữ</a><a class="btn ghost" href="#/">Về Hôm nay</a></div></div></div>`);
+    return render(`<div class="quiz-wrap"><div class="card result"><h2>Viết đúng ${good}/${RC.res.length} chữ</h2><p class="muted">Chữ viết sai đã được đưa vào lịch ôn, ngày mai sẽ gặp lại.</p><div class="row"><a class="btn" href="#/practice/recall" data-action="retry">Viết tiếp 5 chữ</a><a class="btn ghost" href="#/homnay">Về Hôm nay</a></div></div></div>`);
   }
   const { o, w } = recallPrompt(c);
   render(`<div class="quiz-wrap"><div class="quiz-top"><a class="icon-btn" href="#/" aria-label="Thoát">✕</a><div class="meter"><i style="width:${RC.i / RC.chars.length * 100}%"></i></div><span class="quiz-count">${RC.i + 1} / ${RC.chars.length}</span></div>
@@ -1092,7 +1092,7 @@ function viewGuide() {
       <li><span>Gặp từ cần cho công việc → tra từ điển → bấm ＋ đưa vào thư mục. Từ của bạn quan trọng hơn mọi giáo trình.</span></li>
       <li><span>Xuất tiến độ (Cài đặt → Xuất .json) mỗi tuần để không mất dữ liệu.</span></li>
     </ul></section>
-    <div class="row mt-lg"><a class="btn" href="#/">Về “Hôm nay” →</a><a class="btn ghost" href="#/path">Xem lộ trình</a></div>`);
+    <div class="row mt-lg"><a class="btn" href="#/homnay">Về “Hôm nay” →</a><a class="btn ghost" href="#/path">Xem lộ trình</a></div>`);
 }
 
 /* =========================================================
@@ -1213,7 +1213,7 @@ document.addEventListener('submit', e => {
     })();
   } else if (a === 'lf-plan' || a === 'lf-plan-modal') {
     applyPlan(fd, a === 'lf-plan' ? (e.submitter && e.submitter.value) || 'tomorrow' : null);
-    closeModal(); location.hash = '#/'; router();
+    closeModal(); location.hash = '#/homnay'; router();
   } else if (a === 'lf-dict') {
     if (DT.checked) return;
     const v = String(fd.get('py') || '').trim(); if (!v) return;
