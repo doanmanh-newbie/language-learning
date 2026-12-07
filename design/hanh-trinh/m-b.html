@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phương án B · Sách phiêu lưu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Serif+SC:wght@700&family=Noto+Serif:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="m-chung.css">
+<style>
+/* B · Sách phiêu lưu: bản đồ nằm trong một cuốn sách mở, nhãn dạng cuộn giấy, huy hiệu vàng */
+body{background:radial-gradient(circle at 50% 0,#5a3a22,#2a1a10 70%) fixed}
+.mp{--fold-h:360px;--open-h:min(860px,160vw);padding:0 8px 120px}
+.mp-top{padding:10px 4px}
+.mp-brand,.mp-pill{background:linear-gradient(#7a4f2c,#5b3920);color:#fbe9c6;border:2px solid #c99a5b;box-shadow:0 3px 0 #2a1a10}
+.mp-brand{border-radius:999px;padding:4px 16px 4px 4px;font-family:"Noto Serif",serif}
+.mp-brand .mp-seal{background:#f4d9a0;color:#6b3c18;font-family:"Noto Serif SC",serif}
+.mp-world{border:12px solid #6b4423;border-radius:18px 18px 14px 14px;background:#f3e2bf;box-shadow:inset 0 0 0 3px #c99a5b,0 0 0 3px #3a2414,0 18px 40px rgba(0,0,0,.5);overflow:hidden;--world-w:900px}
+.mp-world::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px rgba(80,40,10,.45);z-index:6}
+.mp-tier+.mp-tier{border-top:4px double #c99a5b}
+.mp-tier .mp-art{filter:sepia(.12)}
+.mp-label{left:50%;transform:translateX(-50%);top:8%;background:linear-gradient(#fbf0d6,#efd9ad);border:2px solid #a8763f;border-radius:6px;color:#4a2c14;font-family:"Noto Serif",serif;box-shadow:0 6px 14px rgba(40,20,5,.4);padding:8px 16px}
+.mp-label::before,.mp-label::after{content:"";position:absolute;top:-4px;bottom:-4px;width:12px;border-radius:6px;background:linear-gradient(90deg,#c99a5b,#8a5a2b);}
+.mp-label::before{left:-9px}.mp-label::after{right:-9px}
+.mp-label .mp-seal{background:#7a1f1f;color:#f4d9a0;border-radius:50%;font-family:"Noto Serif SC",serif}
+.mp-open{color:#8a3b12}
+.mp-badge{right:6%;bottom:10%;padding:6px 14px;border-radius:999px;background:linear-gradient(#ffe08a,#d9a23a);color:#5a3410;border:2px solid #fff3c4;box-shadow:0 4px 0 #8a5a1b,0 8px 16px rgba(0,0,0,.35);display:flex;gap:6px;align-items:baseline;font-family:"Noto Serif",serif}
+.mp-badge b{font-size:1.3rem}.mp-badge small{font-weight:800;font-size:.75rem}
+.mp-badge.lock{background:linear-gradient(#e7dccb,#b9a58a)}
+.mp-tier.open .mp-badge{bottom:auto;top:calc(8% + 64px)}
+.mp-num{background:#e8e2d4;box-shadow:0 5px 0 #7f6a4c,0 8px 12px rgba(0,0,0,.3)}
+.mp-path path{stroke:#f6e7c8;stroke-dasharray:2 14;stroke-width:12}
+.mp-rail{background:#3a2414e6;border:2px solid #c99a5b}
+.mp-rail button{border:2px solid #c99a5b;color:#f4d9a0;background:#5b3920}
+.mp-rail button.now{background:#2f8f7a}.mp-rail button.on{background:linear-gradient(#ffe08a,#d9a23a);color:#5a3410}
+.mp-go{background:linear-gradient(#fbf0d6,#efd9ad);border:3px solid #a8763f;box-shadow:0 5px 0 #4a2c14,0 14px 30px rgba(0,0,0,.45);color:#4a2c14}
+.mp-go b{font-family:"Noto Serif",serif}
+.mp-ic{background:#7a1f1f;color:#f4d9a0;font-family:"Noto Serif SC",serif}
+.mp-btn.go{background:linear-gradient(#ff9a4a,#e0661f)}
+.mp-btn.ghost{background:#2f8f7a;color:#fff;box-shadow:0 3px 0 #1d5e50}
+@media (min-width:900px){
+  .mp{--fold-h:320px;--open-h:820px}
+  .mp-tier{aspect-ratio:auto;height:var(--fold-h)}
+  .mp-tier.open{height:var(--open-h)}
+  .mp-world::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:46px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(60,30,10,.28),transparent);z-index:6;pointer-events:none}
+  .mp-trail{left:18%;right:18%}
+  .mp-rail{right:calc(50% - 520px)}
+}
+</style></head>
+<body data-opt="b"><div id="app"></div><script src="m-chung.js"></script></body></html>

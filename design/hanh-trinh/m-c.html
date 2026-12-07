@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phương án C · Album bưu thiếp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="m-chung.css">
+<style>
+/* C · Album bưu thiếp: mỗi cấp là một tấm thiệp bo góc trên nền sáng; desktop 2 cột (map + bảng bài học) */
+body{background:#f4efe6;color:#26303d}
+.mp{--fold-h:260px;--open-h:min(780px,150vw);padding:0 12px 120px}
+.mp-top{background:#f4efe6e6;backdrop-filter:blur(8px);margin:0 -12px;padding:10px 12px}
+.mp-brand .mp-seal{background:#26303d;color:#fff;border-radius:12px}
+.mp-pill{background:#fff;box-shadow:0 1px 0 #e2dace,0 4px 12px rgba(38,48,61,.08)}
+.mp-world{display:grid;gap:16px;padding-top:6px}
+.mp-tier{border-radius:26px;box-shadow:0 2px 0 #e2dace,0 14px 30px rgba(38,48,61,.16);border:6px solid #fff}
+.mp-tier .mp-art{border-radius:20px}
+.mp-tier:not(.open):nth-child(odd){transform:rotate(-.8deg)}.mp-tier:not(.open):nth-child(even){transform:rotate(.8deg)}
+.mp-tier:not(.open) .mp-art::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(15,20,30,.72))}
+.mp-tier:not(.open) .mp-trail{opacity:.55}
+.mp-label{left:12px;bottom:12px;color:#fff;padding:0}
+.mp-tier.open .mp-label{bottom:auto;top:12px;background:#fffffff0;color:#26303d;padding:8px 14px 8px 8px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.mp-label .mp-seal{background:#fff;color:#26303d}
+.mp-label b{font-size:1.15rem}
+.mp-open{color:inherit}
+.mp-badge{right:12px;bottom:12px;width:62px;height:62px;border-radius:50%;background:conic-gradient(#ffb547 calc(var(--p,0)*1%),#ffffff55 0);padding:5px}
+.mp-badge b{width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.4rem;font-weight:900;color:#26303d}
+.mp-badge small{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#26303d;color:#ffd36b;font-size:.66rem;font-weight:900;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.mp-tier.open .mp-badge{bottom:auto;top:12px}
+.mp-path path{stroke:#fff;opacity:.9;stroke-width:14}
+.mp-rail{background:#fff;box-shadow:0 8px 24px rgba(38,48,61,.15)}
+.mp-rail button{color:#26303d;background:#f4efe6}.mp-rail button.now{background:#ffe2b0}.mp-rail button.on{background:#26303d;color:#fff}
+.mp-go{background:#26303d;color:#fff;box-shadow:0 16px 36px rgba(38,48,61,.35)}
+.mp-ic{background:#ffb547;color:#26303d}
+.mp-steps i{background:#ffffff33}
+.mp-btn.ghost{background:#ffffff1f;color:#fff;box-shadow:none}
+@media (min-width:900px){
+  .mp{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"top top" "world side";column-gap:28px;max-width:1180px;margin:0 auto;padding:0 24px 40px}
+  .mp-top{grid-area:top;margin:0}
+  .mp-world{grid-area:world;grid-template-columns:1fr 1fr;align-content:start;margin:0;width:100%}
+  .mp-tier{aspect-ratio:16/10}
+  .mp-tier.open{grid-column:1/-1;order:-1;aspect-ratio:auto;height:760px}
+  .mp-tier[data-tier="5"]:not(.open){grid-column:1/-1;aspect-ratio:3/1}
+  .mp-tier.open .mp-trail{left:20%;right:20%}
+  .mp-side{grid-area:side;display:block;position:sticky;top:70px;align-self:start;background:#fff;border-radius:24px;padding:18px;box-shadow:0 14px 30px rgba(38,48,61,.12);margin-bottom:150px}
+  .mp-side h2{display:flex;gap:10px;align-items:center;margin:0;font-size:1.2rem}
+  .mp-side .mp-seal{background:#26303d;color:#fff;border-radius:10px}
+  .mp-side p{margin:4px 0 12px;color:#6b7380;font-weight:700;font-size:.85rem}
+  .mp-side ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .mp-side li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#f7f4ee;font-weight:800;font-size:.9rem}
+  .mp-side li span{width:34px;height:26px;border-radius:8px;display:grid;place-items:center;background:#fff;font-size:.75rem}
+  .mp-side li.done span{background:#ffd75e}.mp-side li.now{background:#ffe2b0}.mp-side li.now span{background:#ff8a3d;color:#fff}.mp-side li.lock{opacity:.55}
+  .mp-go{left:auto;right:max(24px,calc(50% - 566px));transform:none;width:340px;grid-template-columns:46px minmax(0,1fr) auto;grid-template-rows:auto auto}
+  .mp-go .mp-btn.ghost{display:none}
+  .mp-rail{right:auto;left:max(10px,calc(50% - 640px))}
+}
+</style></head>
+<body data-opt="c"><div id="app"></div><script src="m-chung.js"></script></body></html>

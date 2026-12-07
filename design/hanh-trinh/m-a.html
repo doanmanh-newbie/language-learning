@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phương án A · Tầng thế giới</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="m-chung.css">
+<style>
+/* A · Tầng thế giới: các dải tranh tràn viền xếp chồng, mép hoà vào nhau, thẻ trắng nổi */
+body{background:#16233a}
+.mp{--fold-h:340px;--open-h:min(820px,150vw)}
+.mp-top{background:linear-gradient(#16233aee,#16233a00);padding-bottom:18px}
+.mp-brand{background:#fff8ea;border:3px solid #8a5a2b;border-radius:18px;padding:5px 14px 5px 6px;box-shadow:0 4px 0 #5e3b19}
+.mp-brand .mp-seal{background:#e8892f;color:#fff}
+.mp-brand small{color:#7a5a3a}
+.mp-pill{background:#fff8ea;border:3px solid #8a5a2b;box-shadow:0 4px 0 #5e3b19;color:#5e3b19}
+.mp-world{margin-top:-70px}
+.mp-tier .mp-art{-webkit-mask:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+.mp-tier+.mp-tier{margin-top:-26px}
+.mp-tier:nth-child(odd) .mp-label{left:4%;top:30%}
+.mp-tier:nth-child(even) .mp-label{right:4%;top:34%}
+.mp-tier.open .mp-label{top:10%}
+.mp-label{background:#fffdf7;box-shadow:0 5px 0 rgba(0,0,0,.18),0 10px 22px rgba(0,0,0,.25);color:#2b2a33}
+.mp-label .mp-seal{background:#fde8cf;color:#c0582f}
+.mp-open{color:#e0701f}
+.mp-badge{width:62px;height:62px;border-radius:20px;color:#fff;font-size:1.9rem;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.28),inset 0 -6px 0 rgba(0,0,0,.18),inset 0 6px 0 rgba(255,255,255,.25)}
+.mp-badge b{line-height:1;margin-top:-8px}
+.mp-badge small{position:absolute;bottom:-12px;right:-12px;background:#fff;color:#a0620b;font-size:.72rem;font-weight:900;padding:3px 8px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}
+.mp-tier:nth-child(odd) .mp-badge{right:5%;top:24%}
+.mp-tier:nth-child(even) .mp-badge{left:5%;top:28%}
+.mp-tier.open .mp-badge{top:8%}
+.mp-tier[data-tier="1"] .mp-badge{background:#5bae5e}.mp-tier[data-tier="2"] .mp-badge{background:#c94f3d}
+.mp-tier[data-tier="3"] .mp-badge{background:#2f7fc1}.mp-tier[data-tier="4"] .mp-badge{background:#8e4fb8}.mp-tier[data-tier="5"] .mp-badge{background:#d9921d}
+.mp-badge.lock{filter:grayscale(.5)}
+.mp-rail{background:#fff8eacc;border:3px solid #8a5a2b;backdrop-filter:blur(6px)}
+.mp-rail button{background:#fff;color:#5e3b19;box-shadow:0 2px 0 #c9b28a}
+.mp-rail button.now{background:#ffd75e}.mp-rail button.on{background:#e8892f;color:#fff}
+.mp-go{background:#fffdf7;border:3px solid #8a5a2b;box-shadow:0 5px 0 #5e3b19,0 14px 30px rgba(0,0,0,.35)}
+.mp-ic{background:#fde8cf;color:#c0582f}
+@media (min-width:900px){
+  .mp{--fold-h:300px;--open-h:780px}
+  .mp-tier{aspect-ratio:auto;height:var(--fold-h)}
+  .mp-tier.open{height:var(--open-h)}
+  .mp-trail{left:22%;right:22%}
+  .mp-label{padding:12px 20px 12px 12px}.mp-label b{font-size:1.2rem}
+  .mp-rail{right:24px}
+}
+</style></head>
+<body data-opt="a"><div id="app"></div><script src="m-chung.js"></script></body></html>

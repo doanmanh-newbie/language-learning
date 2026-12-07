@@ -1,0 +1,66 @@
+/* Khung chung cho 3 phương án m-a/m-b/m-c (bố cục + hành vi); màu/viền do từng trang ghi đè */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Nunito",system-ui,sans-serif;color:#2b2a33;background:#1d2a3a;overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.mp{position:relative;min-height:100vh;padding-bottom:120px}
+.mp-top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;gap:8px;padding:10px 12px}
+.mp-brand,.mp-stats{display:flex;align-items:center;gap:8px}
+.mp-brand b{display:block;font-weight:900;line-height:1.1}
+.mp-brand small{font-size:.74rem;font-weight:700;opacity:.75}
+.mp-seal{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:"Noto Sans SC",sans-serif;font-weight:700;flex:none}
+.mp-pill{font-weight:900;font-size:.86rem;padding:7px 11px;border-radius:999px;white-space:nowrap}
+.mp-world{position:relative;max-width:var(--world-w,100%);margin:0 auto}
+.mp-tier{position:relative;aspect-ratio:16/9;max-height:var(--fold-h,none);overflow:visible;transition:none}
+.mp-tier.open{aspect-ratio:auto;height:var(--open-h,640px);max-height:none}
+.mp-art{position:absolute;inset:0;background:center/cover no-repeat #2c3e50;overflow:hidden}
+.mp-tier.lock .mp-art{filter:saturate(.55) brightness(.82)}
+.mp-tier.soon:not(.mp-tier[data-tier="5"]) .mp-art{filter:saturate(.4) brightness(.75)}
+.mp-tier[data-tier="5"] .mp-art{background:radial-gradient(120% 80% at 70% 10%,#3b4f8a,#141d3d 70%)}
+.mp-moon{position:absolute;left:12%;top:16%;width:34px;height:34px;border-radius:50%;box-shadow:9px -4px 0 0 #ffe9a8}
+.mp-mtn{position:absolute;inset:auto 0 0;height:62%;background:
+ linear-gradient(160deg,transparent 48%,#2a3766 49%) 0 0/50% 100% no-repeat,
+ linear-gradient(200deg,transparent 48%,#2a3766 49%) 100% 0/50% 100% no-repeat,
+ linear-gradient(transparent 55%,#c9d4f2 56%,#8fa3d6)}
+.mp-trail{position:absolute;inset:0;z-index:2}
+.mp-path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mp-path path{fill:none;stroke:var(--trail,#f3e6c6);stroke-width:12;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.7}
+.mp-pebble{position:absolute;width:18px;height:12px;border-radius:50%;transform:translate(-50%,-50%);background:#e9edf2;box-shadow:0 3px 0 #8b97a6}
+.mp-stone{position:absolute;transform:translate(-50%,-50%);z-index:3;display:grid;place-items:center}
+.mp-num{width:50px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.95rem;background:#eef1f5;color:#3b4552;box-shadow:0 5px 0 #8794a3,0 8px 12px rgba(0,0,0,.3)}
+.mp-stone.done .mp-num{background:#ffd75e;color:#7a4c00;box-shadow:0 5px 0 #c58f12,0 8px 12px rgba(0,0,0,.3)}
+.mp-stone.now .mp-num{width:62px;height:46px;background:#ff8a3d;color:#fff;box-shadow:0 6px 0 #c25417,0 0 0 6px rgba(255,255,255,.55),0 10px 18px rgba(0,0,0,.35);animation:mp-bob 1.6s ease-in-out infinite}
+.mp-stone.todo .mp-num{background:#fff;color:#c25417}
+.mp-stone.lock .mp-num{opacity:.85;font-size:.8rem}
+.mp-st{position:absolute;bottom:-16px;font-size:.7rem;color:#ffd75e;text-shadow:0 1px 2px #000;letter-spacing:-1px}
+.mp-you{position:absolute;bottom:100%;margin-bottom:10px;background:#fff;color:#c25417;font-weight:900;font-size:.72rem;padding:4px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.mp-tip{display:none}
+.mp-label{position:absolute;z-index:5;display:flex;gap:10px;align-items:center;padding:8px 14px 8px 8px;border-radius:16px;max-width:78%}
+.mp-label>span:last-child{min-width:0}
+.mp-label b{display:block;font-weight:900;font-size:1rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-label small{display:block;font-size:.74rem;font-weight:700;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-label .mp-seal{width:38px;height:38px;border-radius:12px;font-size:1.2rem}
+.mp-open{font-weight:900;text-decoration:underline;text-underline-offset:2px}
+.mp-badge{position:absolute;z-index:5;display:grid;place-items:center}
+.mp-gate{position:absolute;z-index:5;left:50%;top:10px;transform:translateX(-50%);font-weight:900;font-size:.8rem;padding:8px 14px;border-radius:999px;background:#fff;color:#7a3c00;box-shadow:0 4px 0 rgba(0,0,0,.2);white-space:nowrap}
+.mp-rail{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:25;display:grid;gap:6px;padding:6px;border-radius:999px}
+.mp-rail button{width:32px;height:32px;border-radius:50%;font-weight:900;font-size:.85rem}
+.mp-side{display:none}
+.mp-go{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));z-index:40;display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px;border-radius:20px}
+.mp-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-family:"Noto Sans SC",sans-serif;font-size:1.4rem;font-weight:700}
+.mp-got{min-width:0}
+.mp-got b{display:block;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-got small{font-size:.72rem;font-weight:700;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mp-steps{display:flex;gap:3px;margin-top:4px}
+.mp-steps i{width:16px;height:5px;border-radius:3px;background:#e4e1da}
+.mp-steps i.on{background:#5bae7e}.mp-steps i.cur{background:#ff8a3d}
+.mp-btn{font-weight:900;padding:11px 14px;border-radius:14px;white-space:nowrap}
+.mp-btn.go{background:#ff8a3d;color:#fff;box-shadow:0 4px 0 #c25417}
+.mp-btn.ghost{background:#fff;color:#3b4552;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.mp-btn:active{transform:translateY(2px)}
+.mp-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;z-index:50;background:#222;color:#fff;font-weight:800;padding:9px 14px;border-radius:12px;transition:.2s;pointer-events:none;white-space:nowrap}
+.mp-toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes mp-bob{50%{transform:translateY(-4px)}}
+@media (max-width:420px){.mp-btn.ghost{display:none}.mp-go{grid-template-columns:42px minmax(0,1fr) auto}.mp-label{max-width:calc(100% - 118px)}.mp-label b{font-size:.9rem}}
+@media (prefers-reduced-motion:reduce){.mp-stone.now .mp-num{animation:none}}
+:focus-visible{outline:3px solid #ffd75e;outline-offset:3px}
