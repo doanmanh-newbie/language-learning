@@ -49,7 +49,7 @@
   window.JOURNEY_APP = { lesson, levelOf, progress, isCurrent, stateOf, saveStep, finish, nextId, previousWords, STEP_NAMES, FLAT };
 
   /* ---------- Trang chủ: bản đồ ---------- */
-  let io = null, openLv = null;
+  let io = null, openLv = null, lastLv = null;
   /* Gấp/trải bản đồ: View Transitions nếu có và người dùng không tắt chuyển động */
   function setOpen(code) {
     openLv = code;
@@ -63,6 +63,8 @@
   function viewJourney() {
     if (!FLAT.length || !window.JOURNEY) return render(`<div class="empty"><span class="hz">路</span><h2>Chưa tải được hành trình</h2><p>Hãy tải lại trang.</p></div>`);
     const p = progress(), cur = lesson(p.cur), lv = cur.lv;
+    // Lên cấp mới thì cấp đang mở chuyển theo cấp hiện tại (không giữ cấp cũ đã trải ra)
+    if (lastLv !== lv.code) { if (lastLv != null && openLv != null) openLv = lv.code; lastLv = lv.code; }
     const doneIn = lv.lessons.filter(l => stateOf(l.id) === 'done').length;
     const meta = l => { const s = stateOf(l.id);
       return s === 'done' ? `✓ ${p.stars[l.id] || 3}★` : s === 'now' ? `Chặng ${p.step}/6 · ${STEP_NAMES[p.step - 1]}` : s === 'todo' ? 'Tiếp theo' : '~15′'; };
