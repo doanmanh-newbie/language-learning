@@ -20,7 +20,7 @@ window.JOURNEY_DATA = { levels: [
   speak:[
     {hz:'老师,您好!',py:'Lǎoshī, nín hǎo!',vi:'Em chào thầy ạ!'},
     {hz:'谢谢老师!',py:'Xièxie lǎoshī!',vi:'Em cảm ơn thầy!'},
-    {hz:'同学,再见!',py:'Tóngxué, zàijiàn!',vi:'Bạn học, tạm biệt!'}] },
+    {hz:'同学,再见!',py:'Tóngxué, zàijiàn!',vi:'Bạn ơi, tạm biệt!'}] },
 { id:'1.2', hz:'名字', title:'Giới thiệu tên mình', goal:'Sau bài này bạn có thể hỏi và nói tên, nói mình là học sinh.',
   words:[
     {hz:'我',py:'wǒ',vi:'tôi, mình'},
@@ -42,7 +42,7 @@ window.JOURNEY_DATA = { levels: [
     {hz:'你叫什么名字?',py:'Nǐ jiào shénme míngzi?',vi:'Bạn tên là gì?'},
     {hz:'我叫小明。',py:'Wǒ jiào Xiǎomíng.',vi:'Mình tên Tiểu Minh.'},
     {hz:'我是学生。',py:'Wǒ shì xuésheng.',vi:'Mình là học sinh.'}] },
-{ id:'1.3', hz:'数字', title:'Đếm số trong lớp', goal:'Sau bài này bạn có thể đếm từ một đến hai mươi lăm và nói số người trong lớp.',
+{ id:'1.3', hz:'数字', title:'Đếm số trong lớp', goal:'Sau bài này bạn có thể đếm số và nói lớp mình có bao nhiêu người.',
   words:[
     {hz:'一',py:'yī',vi:'một'},
     {hz:'二',py:'èr',vi:'hai'},
@@ -115,7 +115,7 @@ window.JOURNEY_DATA = { levels: [
     {hz:'上课',py:'shàng kè',vi:'vào học, lên lớp'}],
   dialogue:[
     {who:'A',hz:'现在几点了?',py:'Xiànzài jǐ diǎn le?',vi:'Bây giờ mấy giờ rồi?'},
-    {who:'B',hz:'现在八点,该上课了。',py:'Xiànzài bā diǎn, gāi shàng kè le.',vi:'Bây giờ tám giờ, đến giờ vào học rồi.'},
+    {who:'B',hz:'现在八点,上课了。',py:'Xiànzài bā diǎn, shàng kè le.',vi:'Bây giờ tám giờ, vào học rồi.'},
     {who:'A',hz:'今天星期几?',py:'Jīntiān xīngqī jǐ?',vi:'Hôm nay thứ mấy?'},
     {who:'B',hz:'今天星期二,明天星期三。',py:'Jīntiān xīngqī èr, míngtiān xīngqī sān.',vi:'Hôm nay thứ Ba, ngày mai thứ Tư.'}],
   dictation:[
@@ -232,7 +232,7 @@ window.JOURNEY_DATA = { levels: [
   speak:[
     {hz:'我在图书馆看书。',py:'Wǒ zài túshūguǎn kàn shū.',vi:'Mình đọc sách ở thư viện.'},
     {hz:'我想借一本书。',py:'Wǒ xiǎng jiè yì běn shū.',vi:'Mình muốn mượn một quyển sách.'},
-    {hz:'请保持安静。',py:'Qǐng bǎochí ānjìng.',vi:'Xin hãy giữ yên tĩnh.'}] },
+    {hz:'图书馆里要安静。',py:'Túshūguǎn li yào ānjìng.',vi:'Trong thư viện phải giữ yên tĩnh.'}] },
 { id:'2.4', hz:'课表', title:'Thời khóa biểu trong ngày', goal:'Sau bài này bạn có thể kể lịch học và sinh hoạt từ sáng đến tối.',
   words:[
     {hz:'早上',py:'zǎoshang',vi:'buổi sáng'},
@@ -263,9 +263,9 @@ window.JOURNEY_DATA = { levels: [
     {hz:'便宜',py:'piányi',vi:'rẻ'},
     {hz:'贵',py:'guì',vi:'đắt'}],
   dialogue:[
-    {who:'A',hz:'我想在商店买一件衣服。',py:'Wǒ xiǎng zài shāngdiàn mǎi yí jiàn yīfu.',vi:'Mình muốn mua một cái áo ở cửa hàng.'},
-    {who:'B',hz:'这件多少钱?',py:'Zhè jiàn duōshao qián?',vi:'Cái này bao nhiêu tiền?'},
-    {who:'A',hz:'一百块,太贵了。',py:'Yì bǎi kuài, tài guì le.',vi:'Một trăm tệ, đắt quá.'},
+    {who:'A',hz:'你好,我想买这件衣服,多少钱?',py:'Nǐ hǎo, wǒ xiǎng mǎi zhè jiàn yīfu, duōshao qián?',vi:'Chào bạn, mình muốn mua cái áo này, bao nhiêu tiền?'},
+    {who:'B',hz:'一百块。',py:'Yì bǎi kuài.',vi:'Một trăm tệ.'},
+    {who:'A',hz:'太贵了,有便宜的吗?',py:'Tài guì le, yǒu piányi de ma?',vi:'Đắt quá, có cái nào rẻ hơn không?'},
     {who:'B',hz:'那件便宜,只要五十块。',py:'Nà jiàn piányi, zhǐ yào wǔshí kuài.',vi:'Cái kia rẻ, chỉ cần năm mươi tệ.'}],
   dictation:[
     {hz:'商店',py:'shang1 dian4',vi:'cửa hàng'},
@@ -308,7 +308,7 @@ window.JOURNEY_DATA = { levels: [
     {who:'A',hz:'去火车站怎么走?',py:'Qù huǒchēzhàn zěnme zǒu?',vi:'Đi đến ga tàu hỏa thế nào?'},
     {who:'B',hz:'你可以坐地铁。',py:'Nǐ kěyǐ zuò dìtiě.',vi:'Bạn có thể đi tàu điện ngầm.'},
     {who:'A',hz:'坐公共汽车可以吗?',py:'Zuò gōnggòng qìchē kěyǐ ma?',vi:'Đi xe buýt được không?'},
-    {who:'B',hz:'可以,但是很慢,不如坐出租车。',py:'Kěyǐ, dànshì hěn màn, bùrú zuò chūzūchē.',vi:'Được, nhưng rất chậm, thà đi taxi còn hơn.'}],
+    {who:'B',hz:'可以,但是很慢,还是坐出租车吧。',py:'Kěyǐ, dànshì hěn màn, háishi zuò chūzūchē ba.',vi:'Được, nhưng rất chậm, hay là đi taxi đi.'}],
   dictation:[
     {hz:'地铁',py:'di4 tie3',vi:'tàu điện ngầm'},
     {hz:'出租车',py:'chu1 zu1 che1',vi:'taxi'},
@@ -347,8 +347,8 @@ window.JOURNEY_DATA = { levels: [
     {hz:'一起',py:'yìqǐ',vi:'cùng nhau'},
     {hz:'见面',py:'jiànmiàn',vi:'gặp mặt'}],
   dialogue:[
-    {who:'A',hz:'喂,周末你有时间吗?',py:'Wéi, zhōumò nǐ yǒu shíjiān ma?',vi:'A lô, cuối tuần bạn có rảnh không?'},
-    {who:'B',hz:'有,我朋友也想一起去。',py:'Yǒu, wǒ péngyou yě xiǎng yìqǐ qù.',vi:'Có, bạn mình cũng muốn đi cùng.'},
+    {who:'A',hz:'喂,周末你有时间吗?我和朋友想一起去玩。',py:'Wèi, zhōumò nǐ yǒu shíjiān ma? Wǒ hé péngyou xiǎng yìqǐ qù wán.',vi:'A lô, cuối tuần bạn có rảnh không? Mình và bạn bè muốn đi chơi cùng nhau.'},
+    {who:'B',hz:'有,我也想一起去。',py:'Yǒu, wǒ yě xiǎng yìqǐ qù.',vi:'Có, mình cũng muốn đi cùng.'},
     {who:'A',hz:'好,我们在哪儿见面?',py:'Hǎo, wǒmen zài nǎr jiànmiàn?',vi:'Được, chúng ta gặp nhau ở đâu?'},
     {who:'B',hz:'我到时候打电话给你。',py:'Wǒ dào shíhou dǎ diànhuà gěi nǐ.',vi:'Lúc đó mình sẽ gọi điện cho bạn.'}],
   dictation:[
@@ -370,8 +370,8 @@ window.JOURNEY_DATA = { levels: [
   dialogue:[
     {who:'A',hz:'下个星期就要考试了,你准备好了吗?',py:'Xià ge xīngqī jiù yào kǎoshì le, nǐ zhǔnbèi hǎo le ma?',vi:'Tuần sau là thi rồi, bạn chuẩn bị xong chưa?'},
     {who:'B',hz:'还没有,我正在复习。',py:'Hái méiyǒu, wǒ zhèngzài fùxí.',vi:'Chưa, mình đang ôn bài.'},
-    {who:'A',hz:'我有点紧张,怕成绩不好。',py:'Wǒ yǒudiǎn jǐnzhāng, pà chéngjì bù hǎo.',vi:'Mình hơi căng thẳng, sợ điểm không tốt.'},
-    {who:'B',hz:'别担心,只要努力就会好的。',py:'Bié dānxīn, zhǐyào nǔlì jiù huì hǎo de.',vi:'Đừng lo, chỉ cần cố gắng là sẽ ổn thôi.'}],
+    {who:'A',hz:'我有点紧张,成绩不好怎么办?',py:'Wǒ yǒudiǎn jǐnzhāng, chéngjì bù hǎo zěnme bàn?',vi:'Mình hơi căng thẳng, lỡ điểm không tốt thì sao?'},
+    {who:'B',hz:'别紧张,努力就会好的。',py:'Bié jǐnzhāng, nǔlì jiù huì hǎo de.',vi:'Đừng căng thẳng, cố gắng là sẽ ổn thôi.'}],
   dictation:[
     {hz:'考试',py:'kao3 shi4',vi:'kỳ thi'},
     {hz:'复习',py:'fu4 xi2',vi:'ôn tập'},
