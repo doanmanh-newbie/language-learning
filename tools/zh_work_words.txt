@@ -1,0 +1,171 @@
+# Từ vựng tiếng Trung công việc (chỉ ghi chữ Hán giản thể; pinyin, Hán Việt, nghĩa
+# được build_zh.py tra tự động từ CVDICT + hanviet-pinyin-words).
+# Dòng "## khóa | Tên nhóm | chữ biểu tượng" mở một nhóm mới.
+
+## congty | Công ty & chức vụ | 司
+公司
+总公司
+分公司
+总部
+部门
+总经理
+经理
+主管
+老板
+领导
+员工
+同事
+秘书
+助理
+人事部
+财务部|cai2 wu4 bu4|phòng tài vụ, phòng kế toán
+销售部|xiao1 shou4 bu4|phòng kinh doanh, phòng bán hàng
+采购部|cai3 gou4 bu4|phòng thu mua
+市场部|shi4 chang3 bu4|phòng marketing, phòng thị trường
+技术部|ji4 shu4 bu4|phòng kỹ thuật
+行政部|xing2 zheng4 bu4|phòng hành chính
+客户
+供应商
+合作伙伴
+工厂
+车间
+办公室
+职位
+名片
+
+## hangngay | Công việc hằng ngày | 工
+上班
+下班
+加班
+请假
+出差
+开会
+会议
+报告
+汇报
+安排
+负责
+任务
+计划
+进度
+效率
+完成
+确认
+通知
+文件
+资料
+表格
+邮件
+打印
+复印
+截止
+日期
+提醒
+处理
+解决
+跟进
+
+## muaban | Mua bán & đàm phán | 商
+报价
+价格
+优惠
+折扣
+成本
+利润
+订单
+下单
+订货
+数量
+样品
+规格
+型号
+质量
+品牌
+谈判
+合作
+条件
+让步
+合同
+签字
+盖章
+付款
+定金
+发票
+汇款
+账户
+结算
+预算
+库存
+
+## sanxuat | Sản xuất & chất lượng | 产
+生产
+产量
+产品
+原料
+材料
+设备
+机器
+维修
+检查
+质检
+合格
+不合格|bu4 he2 ge2|không đạt chuẩn, không đạt yêu cầu
+退货
+换货|huan4 huo4|đổi hàng
+包装
+仓库
+交货
+发货
+运输
+物流
+快递
+海关
+进口
+出口
+安全
+标准
+流程
+故障
+返工
+
+## nhansu | Nhân sự & lương thưởng | 薪
+工资
+奖金
+福利
+招聘
+面试
+简历
+试用期
+转正
+辞职
+培训
+考勤
+保险
+升职
+加薪
+休假
+年假
+宿舍
+食堂
+经验
+职责
+
+## giaotiep | Giao tiếp & tiếp khách | 礼
+欢迎
+介绍
+联系
+电话
+微信
+回复
+方便
+麻烦
+帮忙
+客气
+招待
+请客
+干杯
+敬酒
+合影
+接待
+拜访
+见面

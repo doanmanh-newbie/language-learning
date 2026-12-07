@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HànFlash · Học tiếng Hàn theo từng khối chữ</title>
+  <meta name="description" content="Lộ trình TOPIK 1–6: bảng chữ Hangul, ghép chữ, trợ từ theo patchim, chia đuôi câu và từ Hán Hàn qua âm Hán Việt." />
+  <meta name="theme-color" content="#3F7F78" />
+  <meta property="og:title" content="HànFlash · Học tiếng Hàn theo từng khối chữ" />
+  <meta property="og:description" content="Lộ trình TOPIK 1–6: bảng chữ Hangul, ghép chữ, trợ từ theo patchim, chia đuôi câu và từ Hán Hàn qua âm Hán Việt." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="icons/icon-512.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+KR:wght@400;600;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/style.css?v=6" />
+  <link rel="stylesheet" href="theme.css?v=1" />
+</head>
+<body>
+  <a class="skip" href="#main">Bỏ qua tới nội dung</a>
+  <div class="shell">
+    <aside class="rail" aria-label="Điều hướng chính">
+      <a class="brand" href="#/">
+        <span class="seal" aria-hidden="true">한</span>
+        <span class="brand-text"><b>HànFlash</b><small>Học theo từng khối chữ</small></span>
+      </a>
+      <div class="lang-switch" aria-label="Chọn ngôn ngữ"><a href="../zh/" class="" title="Tiếng Trung">中</a><a href="../ja/" class="" title="Tiếng Nhật">日</a><a href="../ko/" class="on" title="Tiếng Hàn">한</a></div>
+      <nav class="nav" id="nav">
+        <a href="#/" data-nav="home"><span class="nav-hz">집</span><span>Trang chủ</span></a>
+        <a href="#/roadmap/grammar/1" data-nav="roadmap"><span class="nav-hz">길</span><span>Lộ trình</span></a>
+        <a href="#/review" data-nav="review"><span class="nav-hz">복</span><span>Ôn tập</span><em class="badge" id="dueBadge" hidden></em></a>
+        <a href="#/library" data-nav="library"><span class="nav-hz">책</span><span>Học liệu</span></a>
+        <a href="#/tools" data-nav="tools"><span class="nav-hz">틀</span><span>Công cụ</span></a>
+        <a href="#/settings" data-nav="settings" class="nav-settings"><span class="nav-hz">설</span><span>Cài đặt</span></a>
+      </nav>
+      <div class="rail-foot" id="railFoot"></div>
+    </aside>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal" id="modal" hidden>
+    <div class="modal-back" data-action="close-modal"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" id="modalCard"></div>
+  </div>
+  <script src="lang.js?v=2"></script>
+  <script src="../shared/core.js?v=2"></script>
+  <script src="features.js?v=1"></script>
+</body>
+</html>

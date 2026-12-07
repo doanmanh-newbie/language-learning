@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương án E · Bốn vùng đất — HánFlash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Phương án E — "Bốn vùng đất": mỗi cấp là một vùng có tranh, con đường, hình bệ, màu giao diện và hiệu ứng riêng.
+   Một bộ token màu cho mỗi vùng ([data-region]); giao diện (thanh trên, thẻ dưới, menu) đổi theo vùng đang ở giữa màn hình. */
+[data-region=tre]  {--ui-bg:#FBF6EA;--ui-card:#FFFFFF;--ui-ink:#3A3A2C;--ui-mute:#76745F;--acc:#E39B2D;--acc-d:#B97619;--ok:#7FB069;--ok-hi:#C9E6A0;--ok-d:#5E8E4C;--chip:#F1E7CF;--lbl:#FFFDF6;--lbl-ink:#3A3A2C;--sign:#FFFBF0;--sign-b:#D9C29A}
+[data-region=sen]  {--ui-bg:#F3FAF5;--ui-card:#FFFFFF;--ui-ink:#3A3642;--ui-mute:#6B6675;--acc:#F2836B;--acc-d:#D9644D;--ok:#5FB38E;--ok-hi:#9EDDBE;--ok-d:#3F8F6D;--chip:#FBEFDF;--lbl:#FFFFFF;--lbl-ink:#3A3642;--sign:#FFFDF8;--sign-b:#E2C99C}
+[data-region=may]  {--ui-bg:#F1F5F8;--ui-card:#FFFFFF;--ui-ink:#2F3B47;--ui-mute:#667584;--acc:#2E9C93;--acc-d:#1F7770;--ok:#7E9BB0;--ok-hi:#C9D8E3;--ok-d:#5B7689;--chip:#E3ECF2;--lbl:#FFFFFF;--lbl-ink:#2F3B47;--sign:#F7FAFC;--sign-b:#AFC0CE}
+[data-region=thanh]{--ui-bg:#1D2438;--ui-card:#2A3247;--ui-ink:#F5EBDD;--ui-mute:#B9B2A6;--acc:#F6C453;--acc-d:#C99A2E;--ok:#E4573D;--ok-hi:#FF9A7A;--ok-d:#A83A27;--chip:#3A4360;--lbl:rgba(32,38,58,.94);--lbl-ink:#F5EBDD;--sign:#2A3247;--sign-b:#C99A2E}
+*{box-sizing:border-box} html{scroll-behavior:auto} body{margin:0;font-family:"Nunito",system-ui,sans-serif;color:var(--ui-ink);background:var(--ui-bg);transition:background-color .5s,color .5s}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.hz{font-family:"Noto Sans SC",sans-serif}.brush{font-family:"Ma Shan Zheng","Noto Sans SC",serif;font-weight:400}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:10px}
+.sr{position:absolute;left:-9999px}
+
+/* ---------- Khung app ---------- */
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.side,.info{display:none}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;padding:10px 12px}
+.reg{flex:1;min-width:0;display:flex;gap:10px;align-items:center;background:var(--ui-card);border-radius:18px;padding:6px 12px 6px 6px;box-shadow:0 3px 0 rgba(0,0,0,.08);transition:background-color .5s}
+.reg .seal{width:40px;height:40px;border-radius:13px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:1.55rem;flex:none;transition:background-color .5s}
+[data-region=thanh] .reg .seal{color:#1D2438}
+.reg b{display:block;font-weight:900;line-height:1.1}
+.reg small{color:var(--ui-mute);font-weight:700;font-size:.74rem}
+.bar{height:6px;border-radius:3px;background:var(--chip);margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:3px;transition:width .5s,background-color .5s}
+.pill{background:var(--ui-card);border-radius:999px;padding:9px 11px;font-weight:800;font-size:.82rem;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.08);transition:background-color .5s}
+.world{max-width:520px;margin:-64px auto 0;position:relative;overflow-x:clip}
+
+/* ---------- Khối vùng đất ---------- */
+.rblk{position:relative;width:100%;content-visibility:auto;contain-intrinsic-size:auto 1800px}
+.rblk>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rblk .ov{position:absolute;inset:0}
+.rblk.locked>svg{filter:saturate(.55) brightness(1.02)}
+.rblk.locked .ov::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.12));pointer-events:none}
+.rblk[data-region=thanh].locked .ov::before{background:linear-gradient(rgba(29,36,56,.25),rgba(29,36,56,.1))}
+
+/* Bệ bài: hình dạng riêng mỗi vùng, màu theo token của vùng */
+.node{position:absolute;transform:translate(-50%,-50%);width:78px;height:78px;display:grid;place-items:center;z-index:2}
+.pad{position:relative;width:60px;height:60px;display:grid;place-items:center;font-weight:900;font-size:1.25rem;color:#fff;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,var(--ok-hi),var(--ok) 58%,var(--ok-d));box-shadow:0 6px 0 var(--ok-d),0 10px 14px rgba(0,0,0,.14)}
+.node.now .pad{width:72px;height:72px;font-size:1.5rem;background:radial-gradient(circle at 35% 30%,#fff3,var(--acc) 55%,var(--acc-d));box-shadow:0 7px 0 var(--acc-d),0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent),0 0 36px 10px color-mix(in srgb,var(--acc) 45%,transparent)}
+.node.now .pad::after{content:"";position:absolute;inset:-16px;border-radius:inherit;border:3px solid color-mix(in srgb,var(--acc) 55%,transparent);animation:halo 2s ease-out infinite}
+@keyframes halo{from{transform:scale(.8);opacity:1}to{transform:scale(1.25);opacity:0}}
+.node.lock .pad{background:radial-gradient(circle at 35% 30%,#fff,#EEE7DC 60%,#DCD2C3);color:#A99F8A;box-shadow:0 5px 0 #CBBFAC;font-size:1rem}
+[data-region=thanh] .node.lock .pad{background:radial-gradient(circle at 35% 30%,#4A5574,#353E59 60%,#2A3247);color:#8D93A6;box-shadow:0 5px 0 #1A2032}
+/* Làng tre: lát tre cắt ngang (vân vòng) */
+[data-region=tre] .pad{box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),inset 0 0 0 10px rgba(0,0,0,.07),0 6px 0 var(--ok-d),0 10px 14px rgba(0,0,0,.14)}
+/* Vườn sen: lá sen có khía */
+[data-region=sen] .pad::before{content:"";position:absolute;top:50%;right:-3px;width:24px;height:5px;background:var(--ui-bg);transform:rotate(-28deg);transform-origin:right;border-radius:3px}
+/* Núi mây: đá phủ tuyết, hình không tròn đều */
+[data-region=may] .pad{border-radius:46% 54% 42% 58%/52% 44% 56% 48%;background:linear-gradient(#FFFFFF 0 24%,transparent 24%),radial-gradient(circle at 35% 30%,var(--ok-hi),var(--ok) 58%,var(--ok-d))}
+[data-region=may] .node.now .pad{background:linear-gradient(#FFFFFF 0 22%,transparent 22%),radial-gradient(circle at 35% 30%,#7DE0D6,var(--acc) 58%,var(--acc-d))}
+/* Kinh thành: đèn lồng có chóp vàng và tua */
+[data-region=thanh] .pad{width:54px;height:66px;border-radius:44%/50%;box-shadow:0 0 22px 4px rgba(255,120,80,.35),0 5px 0 var(--ok-d)}
+[data-region=thanh] .pad::before,[data-region=thanh] .pad::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:26px;height:6px;border-radius:2px;background:#F6C453;inset:auto}
+[data-region=thanh] .pad::before{top:-4px}
+[data-region=thanh] .pad::after{bottom:-4px;animation:none;border:0}
+[data-region=thanh] .node.now .pad{width:62px;height:76px;color:#1D2438;box-shadow:0 0 40px 12px rgba(246,196,83,.55),0 6px 0 var(--acc-d)}
+.stars{position:absolute;top:-12px;display:flex;gap:1px;font-size:.95rem;z-index:3;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
+.stars i{font-style:normal;color:#F6C453}.stars i.off{color:rgba(255,255,255,.85)}
+[data-region=thanh] .stars i.off{color:#4A5574}
+.label{position:absolute;white-space:nowrap;background:var(--lbl);color:var(--lbl-ink);border-radius:999px;padding:4px 11px 4px 5px;font-weight:800;font-size:.78rem;display:flex;gap:6px;align-items:center;box-shadow:0 2px 0 rgba(0,0,0,.1);pointer-events:none}
+.label .hz{min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:var(--chip);display:grid;place-items:center;font-size:.78rem;color:var(--acc-d)}
+[data-region=thanh] .label .hz{color:var(--acc)}
+.label.r{left:72px}.label.l{right:72px}
+.label em{font-style:normal;color:var(--acc-d)}
+.node.now .label,.node.open .label{background:var(--ui-ink);color:var(--ui-bg)}
+.node.now .label .hz{background:var(--acc);color:#fff}
+.node.lock .label{opacity:.75}
+.node.open .pad{outline:3px solid var(--ui-ink);outline-offset:5px}
+.node.todo .pad{background:radial-gradient(circle at 35% 30%,#fff,#F4EEE4 60%,#E4DACB);color:#9C937F;box-shadow:0 5px 0 #CBBFAC;font-size:1rem}
+[data-region=thanh] .node.todo .pad{background:radial-gradient(circle at 35% 30%,#4A5574,#353E59 60%,#2A3247);color:#C9C2B6;box-shadow:0 5px 0 #1A2032}
+.node.lock .pad,.node.todo .pad,.node.done .pad{font-size:1.05rem}
+.node.sel .pad{outline:3px solid var(--ui-ink);outline-offset:5px}
+.node.sel .label{background:var(--ui-ink);color:var(--ui-bg)}
+.node .label{white-space:normal;width:max-content;max-width:min(160px,40vw);border-radius:16px}
+.node .lt{display:grid;line-height:1.15}.node .lt b{font-weight:900;font-size:.82rem}.node .lt small{font-weight:700;font-size:.68rem;opacity:.75}
+
+/* Bệ chặng con trên nhánh */
+.node.sub{width:66px;height:66px;animation:popin .35s ease-out backwards;animation-delay:calc(.1s + var(--i)*.08s)}
+.node.sub .pad{width:50px;height:50px;font-size:.95rem}
+[data-region=thanh] .node.sub .pad{width:46px;height:56px}
+.node.sub.now .pad{width:58px;height:58px;font-size:1.05rem}
+.node.sub.todo .pad{background:radial-gradient(circle at 35% 30%,#fff,#F4EEE4 60%,#E4DACB);color:#9C937F;box-shadow:0 5px 0 #CBBFAC}
+.node.sub.sel .pad{outline:3px solid var(--ui-ink);outline-offset:4px}
+.node.sub .label{white-space:normal;width:max-content;max-width:min(150px,38vw);border-radius:16px}
+.node.sub .label.r{left:58px}.node.sub .label.l{right:58px}
+.node.sub .lt{display:grid;line-height:1.15}.node.sub .lt b{font-weight:900;font-size:.8rem}.node.sub .lt small{font-weight:700;font-size:.68rem;opacity:.75}
+.node.sub.sel .label{background:var(--ui-ink);color:var(--ui-bg)}
+@keyframes popin{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
+.node:focus-visible{outline:none}.node:focus-visible .pad{outline:3px solid var(--acc-d);outline-offset:5px}
+
+/* Biển chủ đề, biển nhánh, cổng */
+.sign{position:absolute;transform:translate(-50%,-50%);background:var(--sign);color:var(--ui-ink);border:2px solid var(--sign-b);border-radius:12px;padding:3px 10px 5px;text-align:center;box-shadow:0 3px 0 var(--sign-b);pointer-events:none;z-index:1}
+.sign .brush{display:block;font-size:1.3rem;line-height:1.1;color:var(--acc-d)}
+[data-region=thanh] .sign .brush{color:var(--acc)}
+.sign b{font-size:.74rem;white-space:nowrap}
+.sign small{display:block;font-size:.68rem;font-weight:700;opacity:.75;white-space:nowrap}
+.sign.fork{pointer-events:auto;z-index:3}
+.fold{margin-top:5px;background:var(--ui-ink);color:var(--ui-bg);border-radius:999px;padding:4px 10px;font-weight:800;font-size:.72rem}
+.gate{position:absolute;transform:translate(-50%,-50%);z-index:3;display:grid;justify-items:center;gap:6px;text-align:center}
+.gate .tag{background:var(--ui-card);color:var(--ui-ink);border-radius:16px;padding:8px 14px;font-weight:900;font-size:.84rem;box-shadow:0 3px 0 rgba(0,0,0,.12);white-space:nowrap}
+.gate .tag .brush{font-size:1.2rem;margin-right:4px;color:var(--acc-d)}
+.cheer{background:linear-gradient(90deg,var(--acc),var(--acc-d));color:#fff;border-radius:16px;padding:10px 14px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.15);max-width:330px;white-space:normal}
+.cheer small{display:block;font-weight:700;opacity:.9}
+.landname{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:1}
+.landname .brush{font-size:4.2rem;line-height:1;opacity:.22;display:block}
+.landname b{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+
+/* Hạt không khí mỗi vùng — chỉ chạy khi vùng đang hiện trên màn */
+.pt{position:absolute;pointer-events:none;animation:var(--anim) var(--dur,9s) linear infinite;animation-delay:var(--dl,0s);animation-play-state:paused;z-index:1}
+.rblk.inview .pt{animation-play-state:running}
+.pt.leaf{width:12px;height:5px;border-radius:50%;background:#8BC36A;--anim:fall}
+.pt.petal{width:9px;height:7px;border-radius:60% 40% 60% 40%;background:#F7B6C2;--anim:fall}
+.pt.mist{width:180px;height:38px;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(10px);--anim:drift;--dur:18s}
+.pt.lamp{width:12px;height:15px;border-radius:40%/50%;background:#FF9A5A;box-shadow:0 0 14px 4px rgba(255,170,90,.6);--anim:rise;--dur:12s}
+@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(60px,320px) rotate(400deg);opacity:0}}
+@keyframes drift{0%,100%{transform:translateX(-30px)}50%{transform:translateX(60px)}}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(-30px,-360px);opacity:0}}
+.panda{position:absolute;width:56px;transform:translate(-50%,-100%);animation:bob 2.4s ease-in-out infinite;pointer-events:none;z-index:3}
+@keyframes bob{50%{transform:translate(-50%,-106%)}}
+@media (prefers-reduced-motion:reduce){.pt,.panda,.node.now .pad::after,.node.sub{animation:none}}
+
+/* ---------- Thẻ "Học tiếp" + menu ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 10px calc(8px + env(safe-area-inset-bottom));pointer-events:none}
+.go,.tabs{pointer-events:auto;max-width:500px;margin:0 auto;background:var(--ui-card);box-shadow:0 4px 0 rgba(0,0,0,.1),0 10px 24px rgba(0,0,0,.14);transition:background-color .5s}
+.go{display:grid;grid-template-columns:50px 1fr auto;gap:12px;align-items:center;border-radius:20px;padding:10px;margin-bottom:8px}
+.go .ic{width:50px;height:50px;border-radius:15px;background:var(--chip);display:grid;place-items:center;font-size:1.6rem;color:var(--acc-d)}
+[data-region=thanh] .go .ic{color:var(--acc)}
+.go b{display:block;font-weight:900}.go small{color:var(--ui-mute);font-weight:700;font-size:.76rem}
+.steps{display:flex;gap:3px;margin-top:5px}.steps i{width:22px;height:5px;border-radius:3px;background:var(--chip)}
+.steps i.on{background:var(--ok)}.steps i.cur{background:var(--acc)}
+.cta{background:var(--acc);color:#fff;font-weight:900;border-radius:14px;padding:12px 16px;box-shadow:0 4px 0 var(--acc-d)}
+[data-region=thanh] .cta{color:#1D2438}
+.cta:disabled{background:var(--chip);color:var(--ui-mute);box-shadow:none;cursor:not-allowed}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-radius:20px;padding:6px}
+.tabs a{display:grid;justify-items:center;gap:1px;padding:6px 0;text-decoration:none;color:var(--ui-mute);font-weight:800;font-size:.66rem;border-radius:14px}
+.tabs a .hz{font-size:1.15rem}
+.tabs a[aria-current=page]{background:var(--chip);color:var(--ui-ink)}
+.toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);background:var(--ui-ink);color:var(--ui-bg);font-weight:800;font-size:.86rem;padding:10px 16px;border-radius:14px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1}
+
+@media (min-width:960px){
+  .app{grid-template-columns:230px minmax(0,1fr) 300px}
+  .side,.info{display:flex;flex-direction:column;gap:12px;position:sticky;top:0;height:100vh;padding:20px 14px;background:var(--ui-card);transition:background-color .5s}
+  .side .brand{display:flex;gap:10px;align-items:center;font-weight:900;font-size:1.1rem;margin-bottom:10px}
+  .side .brand .hz{width:36px;height:36px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center}
+  .side a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;text-decoration:none;color:var(--ui-mute);font-weight:800}
+  .side a[aria-current=page]{background:var(--chip);color:var(--ui-ink)}
+  .tabs{display:none}
+  .info h3{margin:0;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-mute)}
+  .lands{display:grid;gap:6px}
+  .lands button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px;border-radius:14px;font-weight:800}
+  .lands button:hover,.lands button[aria-current=true]{background:var(--chip)}
+  .lands .brush{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:1.35rem;flex:none}
+  .lands small{display:block;color:var(--ui-mute);font-weight:700;font-size:.74rem}
+  .dock{left:230px;right:300px}
+  .toast{left:calc(230px + (100% - 530px)/2)}
+}
+</style>
+</head>
+<body data-region="sen">
+<div class="app">
+  <aside class="side" aria-label="Thanh bên">
+    <div class="brand"><span class="hz">汉</span>HánFlash</div>
+    <a href="#" aria-current="page"><span class="hz">路</span>Hành trình</a>
+    <a href="#"><span class="hz">听</span>Nghe chép</a>
+    <a href="#"><span class="hz">聊</span>Nói chuyện AI</a>
+    <a href="#"><span class="hz">典</span>Từ điển</a>
+    <a href="#"><span class="hz">⋯</span>Thêm</a>
+  </aside>
+
+  <div>
+    <header class="top">
+      <div class="reg"><span class="seal brush" id="seal" aria-hidden="true">荷</span>
+        <div style="flex:1;min-width:0"><b id="regName">HSK 1 · Vườn Sen</b><small id="regSub">5/13 bài · 13 ⭐</small><div class="bar"><i id="regBar" style="width:38%"></i></div></div></div>
+      <span class="pill" title="Chuỗi ngày">🔥 4</span>
+      <span class="pill" title="Đã lưu vào tài khoản">☁ melan</span>
+    </header>
+    <h1 class="sr">Hành trình qua bốn vùng đất</h1>
+    <main class="world" id="world"></main>
+    <div style="height:190px"></div>
+  </div>
+
+  <aside class="info" aria-label="Các vùng đất"><h3>Các vùng đất</h3><div class="lands" id="lands"></div></aside>
+</div>
+
+<div class="dock">
+  <div class="go"><span class="ic brush" aria-hidden="true">新</span>
+    <div><b></b><small></small><div class="steps" aria-hidden="true"></div></div>
+    <button class="cta">Học tiếp</button></div>
+  <nav class="tabs" aria-label="Điều hướng chính">
+    <a href="#" aria-current="page"><span class="hz">路</span>Hành trình</a><a href="#"><span class="hz">听</span>Nghe chép</a>
+    <a href="#"><span class="hz">聊</span>Nói AI</a><a href="#"><span class="hz">典</span>Từ điển</a><a href="#"><span class="hz">⋯</span>Thêm</a>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================= Dữ liệu ================= */
+/* Mỗi MÀN (bài) là một vùng đất riêng; con đường trong màn kéo dài qua 6 chặng 1.1 → 1.6.
+   Học xong chặng cuối là qua cổng sang màn kế tiếp — một nơi mới. */
+const W = 400, GAP = 200, BH = 1000, TOP = 340, BOT = 170;
+const SUBS = [['温', 'Ôn nhanh', '5 từ cũ sắp quên', '2′'], ['新', 'Từ mới · phần 1', '3 từ mới', '3′'], ['新', 'Từ mới · phần 2', '3 từ mới', '3′'],
+  ['话', 'Hội thoại', 'Đoạn hội thoại 4 câu', '3′'], ['听', 'Nghe chép', 'Nghe 3 câu, gõ pinyin + số thanh', '2′'], ['说', 'Nhại & nói', 'Đọc theo, máy chấm thanh điệu', '2′']];
+const REG = [ // từ dưới lên: Màn 1 → Màn 4
+  { id: 'tre', level: 'Màn 1', lesson: 'Xin chào', lhz: '好', name: 'Làng Tre', seal: '竹', style: 'curve', xs: [125, 275], bg: ['#F7EFD9', '#E6F2DE'],
+    road: ['#D9C29A', '#F3E3C3', '#FFF6E0'], particle: 'leaf' },
+  { id: 'sen', level: 'Màn 2', lesson: 'Cảm ơn · xin lỗi', lhz: '谢', name: 'Vườn Sen', seal: '荷', style: 'curve', xs: [110, 290], bg: ['#E6F2DE', '#E2EEF0'],
+    road: ['#E8D6B5', '#FFF8EA', '#FFE3B0'], particle: 'petal' },
+  { id: 'may', level: 'Màn 3', lesson: 'Hỏi tên', lhz: '名', name: 'Núi Mây', seal: '山', style: 'switch', xs: [95, 305], bg: ['#E2EEF0', '#F6DCC8'],
+    road: ['#AFC0CE', '#E9EEF2', '#FFFFFF'], particle: 'mist' },
+  { id: 'thanh', level: 'Màn 4', lesson: 'Quốc tịch', lhz: '国', name: 'Kinh Thành Đèn Lồng', seal: '城', style: 'grid', xs: [105, 295], bg: ['#F6DCC8', '#1D2438'],
+    road: ['#3A2D24', '#5A4636', '#F6C453'], particle: 'lamp' },
+];
+REG.forEach((R, i) => { R.lessons = SUBS.map(s => [s[0], s[1]]); R.next = REG[i + 1] ? REG[i + 1].name : null; });
+const CUR = { r: 1, k: 3 };                 // đang ở Màn 2, chặng 2.3
+let open = null, selK = CUR.k, selR = CUR.r; // không còn nhánh bật ra: các chặng luôn nằm trên đường
+
+const lessonState = (r, n) => r < CUR.r ? 'done' : r > CUR.r ? 'lock' : n < CUR.k ? 'done' : n === CUR.k ? 'now' : 'todo';
+const subState = (r, n, k) => lessonState(r, k);
+const stars = (r, n) => (r * 5 + n * 7) % 4 === 0 ? 2 : 3;
+const subStars = (n, k) => (n * 7 + k * 3) % 5 === 0 ? 2 : 3;
+
+/* ================= Vẽ tranh (SVG) ================= */
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const g = (x, y, s, b) => `<g transform="translate(${x} ${y}) scale(${s})">${b}</g>`;
+const bamboo = (x, y, s = 1) => g(x, y, s, [0, 14, 26].map((dx, i) => { const h = 120 - i * 18;
+  return `<rect x="${dx}" y="${-h}" width="7" height="${h}" rx="3" fill="${i % 2 ? '#7FBF95' : '#69B184'}"/>` + [.3, .55, .8].map(t => `<rect x="${dx - 1}" y="${-h * t}" width="9" height="2.5" rx="1" fill="#4E9A6C"/>`).join('') +
+    [.25, .5].map((t, k) => `<ellipse cx="${dx + (k ? 16 : -10)}" cy="${-h * t}" rx="13" ry="4" fill="#8ACB9E" transform="rotate(${k ? -25 : 25} ${dx + (k ? 16 : -10)} ${-h * t})"/>`).join(''); }).join(''));
+const blossom = (x, y, s = 1) => g(x, y, s, `<path d="M0 0 C 4 -30 -6 -50 4 -70 M2 -45 C 14 -55 22 -58 30 -70" stroke="#8C6A5A" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+  Array.from({ length: 14 }, () => { const a = rnd() * 6.28, r = 12 + rnd() * 24; return `<circle cx="${8 + Math.cos(a) * r}" cy="${-70 + Math.sin(a) * r * .7}" r="${7 + rnd() * 5}" fill="${rnd() > .4 ? '#F8C3CB' : '#FBD9DE'}"/>`; }).join(''));
+const lantern = (x, y, s = 1) => g(x, y, s, `<circle r="22" fill="#FFD9A8" opacity=".45"/><line x1="0" y1="-26" x2="0" y2="-16" stroke="#8C6A5A" stroke-width="2"/>
+  <rect x="-9" y="-16" width="18" height="24" rx="8" fill="#F2836B"/><rect x="-6" y="-18" width="12" height="3" rx="1" fill="#F6C453"/><rect x="-6" y="7" width="12" height="3" rx="1" fill="#F6C453"/><line x1="0" y1="10" x2="0" y2="18" stroke="#F6C453" stroke-width="2"/>`);
+const pond = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#BFE3DE"/><ellipse cx="${x}" cy="${y - 3}" rx="${rx - 8}" ry="${ry - 6}" fill="#CFEDE8"/>` +
+  [0, 1, 2].map(i => { const px = x - rx * .5 + i * rx * .5, py = y + (i % 2 ? -ry * .3 : ry * .2);
+    return `<ellipse cx="${px}" cy="${py}" rx="12" ry="6" fill="#7CC39A"/>` + (i % 2 ? '' : `<g transform="translate(${px + 3} ${py - 6})">${[-30, 0, 30].map(r => `<ellipse rx="4" ry="8" fill="#F7A8B8" transform="rotate(${r}) translate(0 -3)"/>`).join('')}<circle r="2.5" fill="#F6C453"/></g>`); }).join('');
+const house = (x, y, s = 1, roof = '#5C7C94') => g(x, y, s, `<rect x="-26" y="-30" width="52" height="30" fill="#FFF3E2"/><rect x="-8" y="-20" width="16" height="20" fill="#C9826B"/>
+  <path d="M-40 -28 Q -30 -34 -26 -44 L 26 -44 Q 30 -34 40 -28 Q 0 -36 -40 -28 Z" fill="${roof}"/>`);
+const hut = (x, y, s = 1) => g(x, y, s, `<rect x="-22" y="-26" width="44" height="26" fill="#EBD9B4"/><rect x="-7" y="-18" width="14" height="18" fill="#9C7A55"/><path d="M-34 -24 L0 -52 L34 -24 Z" fill="#C9A56B"/><path d="M-34 -24 L0 -52 L34 -24" stroke="#A88449" stroke-width="3" fill="none"/>`);
+const pagoda = (x, y, s = 1, c = '#F2836B') => g(x, y, s, [0, 1, 2].map(i => { const w = 34 - i * 8, yy = -i * 22;
+  return `<rect x="${-w / 2 + 4}" y="${yy - 16}" width="${w - 8}" height="16" fill="#FFF3E2"/><path d="M${-w / 2 - 8} ${yy - 14} Q ${-w / 2} ${yy - 18} ${-w / 2 + 2} ${yy - 24} L ${w / 2 - 2} ${yy - 24} Q ${w / 2} ${yy - 18} ${w / 2 + 8} ${yy - 14} Z" fill="${c}"/>`; }).join(''));
+const cloud = (x, y, s = 1, o = .9) => g(x, y, s, `<g fill="#FFFFFF" opacity="${o}"><ellipse rx="34" ry="12"/><circle cx="-12" cy="-8" r="13"/><circle cx="10" cy="-12" r="16"/></g>`);
+const rock = (x, y, s = 1) => g(x, y, s, `<ellipse rx="16" ry="9" fill="#C9D3CF"/><ellipse cx="-4" cy="-3" rx="8" ry="4" fill="#DCE4E1"/>`);
+const bush = (x, y, s = 1, c = ['#8ACB9E', '#7CC39A', '#95D2A8']) => g(x, y, s, `<circle cx="-12" r="14" fill="${c[0]}"/><circle cx="8" cy="-4" r="17" fill="${c[1]}"/><circle cx="22" cy="2" r="11" fill="${c[2]}"/>`);
+const pine = (x, y, s = 1) => g(x, y, s, `<rect x="-3" y="-14" width="6" height="16" fill="#7A6455"/>${[0, 1, 2].map(i => `<path d="M${-24 + i * 5} ${-12 - i * 18} L0 ${-40 - i * 18} L${24 - i * 5} ${-12 - i * 18} Z" fill="${['#5E8A82', '#6F9A90', '#82AAA0'][i]}"/>`).join('')}<path d="M-8 -66 L0 -76 L8 -66 Z" fill="#fff"/>`);
+const peak = (x, y, w, h, c) => `<path d="M${x - w} ${y} L${x - w * .2} ${y - h} L${x} ${y - h * .82} L${x + w * .25} ${y - h * 1.05} L${x + w} ${y} Z" fill="${c}"/><path d="M${x - w * .32} ${y - h * .86} L${x - w * .2} ${y - h} L${x - w * .05} ${y - h * .88} Z M${x + w * .16} ${y - h * .95} L${x + w * .25} ${y - h * 1.05} L${x + w * .36} ${y - h * .93} Z" fill="#fff" opacity=".9"/>`;
+const roof = (x, y, w) => `<path d="M${x - w} ${y} Q ${x - w * .7} ${y - 8} ${x - w * .6} ${y - 22} L ${x + w * .6} ${y - 22} Q ${x + w * .7} ${y - 8} ${x + w} ${y} Z" fill="#2B2236"/><rect x="${x - w * .55}" y="${y}" width="${w * 1.1}" height="40" fill="#3A2E3E"/>${[-.3, 0, .3].map(f => `<rect x="${x + w * f - 5}" y="${y + 10}" width="10" height="14" rx="2" fill="#F6C453" opacity=".85"/>`).join('')}`;
+const string = (y, x0, x1) => { const m = (x0 + x1) / 2; return `<path d="M${x0} ${y} Q ${m} ${y + 40} ${x1} ${y}" stroke="#7A5A48" stroke-width="2" fill="none"/>` + [.2, .4, .6, .8].map(t => { const x = x0 + (x1 - x0) * t, yy = y + 40 * 4 * t * (1 - t) * .5 + 6; return lantern(x, yy + 12, .6); }).join(''); };
+
+/* Phong cảnh theo vùng: nền + vật trang trí đặt ở phía trống của đường */
+function scenery(R, RH, nodes) {
+  seed = R.id.length * 31 + RH % 97;
+  let s = `<defs><linearGradient id="bg-${R.id}" x1="0" y1="${RH}" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${R.bg[0]}"/><stop offset="1" stop-color="${R.bg[1]}"/></linearGradient></defs>
+    <rect width="${W}" height="${RH}" fill="url(#bg-${R.id})"/>`;
+  const free = nd => nd.x < 200 ? 330 + rnd() * 40 : 30 + rnd() * 40;
+  if (R.id === 'tre') {
+    s += `<ellipse cx="80" cy="${RH - 40}" rx="200" ry="90" fill="#DCEBC6"/><ellipse cx="340" cy="${RH * .45}" rx="160" ry="380" fill="#E3EFD0" opacity=".7"/>`;
+    for (let y = RH - 260; y > 200; y -= 320) s += [0, 1, 2].map(i => `<path d="M${y % 640 ? 0 : 260} ${y + i * 14} q 70 -12 140 0" stroke="#C9DDA8" stroke-width="5" fill="none"/>`).join('');
+    nodes.forEach((nd, i) => { const x = free(nd); s += [bamboo, hut, bush, bamboo, rock][i % 5](x, nd.y + 40, .9 + rnd() * .2); });
+  } else if (R.id === 'sen') {
+    nodes.forEach((nd, i) => { const x = free(nd); s += i % 3 === 0 ? pond(x < 200 ? 70 : 330, nd.y + 30, 56, 26) : [blossom, lantern, bush][i % 3](x, nd.y + 40, 1); });
+    s += `<path d="M0 ${RH * .55} C 100 ${RH * .55 - 30} 160 ${RH * .55 + 40} 240 ${RH * .55 + 10} S 360 ${RH * .55 - 30} 400 ${RH * .55 - 10} L400 ${RH * .55 + 30} C 330 ${RH * .55 + 20} 280 ${RH * .55 + 60} 220 ${RH * .55 + 50} S 80 ${RH * .55 + 20} 0 ${RH * .55 + 42} Z" fill="#BFE3DE"/>`;
+  } else if (R.id === 'may') {
+    for (let y = RH - 80; y > 120; y -= 430) s += peak(70, y, 150, 220, '#C7D6E0') + peak(340, y - 140, 140, 260, '#B7CAD7') + peak(210, y - 40, 120, 150, '#D6E1E9');
+    nodes.forEach((nd, i) => { const x = free(nd); s += [pine, cloud, pine, rock][i % 4](x, nd.y + 40, 1); });
+    s += cloud(90, 160, 1.3, .8) + cloud(310, 240, 1.1, .8);
+  } else {
+    for (let i = 0; i < 46; i++) s += `<circle cx="${rnd() * W}" cy="${rnd() * RH * .55}" r="${.8 + rnd() * 1.4}" fill="#FFF3D6" opacity="${.4 + rnd() * .6}"/>`;
+    s += `<circle cx="320" cy="110" r="34" fill="#FFF1C9"/><circle cx="334" cy="102" r="30" fill="#2A2F4A" opacity=".25"/>`;
+    nodes.forEach((nd, i) => { const left = nd.x >= 200; s += roof(left ? 55 : 345, nd.y + 30, 60); if (i % 3 === 1) s += string(nd.y - 60, 20, 380); });
+  }
+  return s;
+}
+
+/* Cổng ở đỉnh mỗi vùng */
+function gateArt(R, y) {
+  if (R.id === 'tre') return g(200, y, 1, `<rect x="-62" y="-90" width="12" height="100" rx="5" fill="#69B184"/><rect x="50" y="-90" width="12" height="100" rx="5" fill="#69B184"/>
+    <rect x="-80" y="-98" width="160" height="12" rx="6" fill="#7FBF95"/><rect x="-46" y="-80" width="92" height="22" rx="4" fill="#FFFBF0" stroke="#D9C29A" stroke-width="2"/>`);
+  if (R.id === 'sen') return g(200, y, 1, `<rect x="-90" y="-82" width="180" height="92" rx="6" fill="#F3E6D3"/><path d="M-90 -82 h180 l-12 -16 h-156 z" fill="#5C7C94"/><circle cy="-30" r="42" fill="#DCE8EE"/><circle cy="-30" r="42" fill="none" stroke="#E2C99C" stroke-width="5"/>`);
+  if (R.id === 'may') return g(200, y, 1, `<rect x="-70" y="-96" width="12" height="106" fill="#8A6F5F"/><rect x="58" y="-96" width="12" height="106" fill="#8A6F5F"/><rect x="-24" y="-96" width="10" height="106" fill="#8A6F5F"/><rect x="14" y="-96" width="10" height="106" fill="#8A6F5F"/>
+    <path d="M-92 -96 Q -80 -104 -76 -116 L76 -116 Q 80 -104 92 -96 Z" fill="#2E9C93"/><rect x="-80" y="-84" width="160" height="10" fill="#C9A56B"/>`);
+  return g(200, y, 1, `<rect x="-110" y="-40" width="220" height="50" fill="#3A2E3E"/>${pagoda(0, -40, 1.6, '#E4573D')}${lantern(-80, -30, .9)}${lantern(80, -30, .9)}`);
+}
+
+const NS = 'http://www.w3.org/2000/svg';
+const meas = document.createElementNS(NS, 'svg'); meas.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden'); document.body.appendChild(meas);
+function pathD(style, P) {
+  let d = `M${P[0][0]} ${P[0][1]}`;
+  for (let i = 1; i < P.length; i++) {
+    const [x0, y0] = P[i - 1], [x1, y1] = P[i], dy = y0 - y1;
+    if (style === 'grid' && Math.abs(x1 - x0) > 2) { const r = Math.min(26, dy / 3), ym = (y0 + y1) / 2, sg = Math.sign(x1 - x0);
+      d += ` L${x0} ${ym + r} Q ${x0} ${ym} ${x0 + sg * r} ${ym} L${x1 - sg * r} ${ym} Q ${x1} ${ym} ${x1} ${ym - r} L${x1} ${y1}`; }
+    else { const k = style === 'switch' ? dy * .22 : Math.min(85, dy * .5); d += ` C ${x0} ${y0 - k} ${x1} ${y1 + k} ${x1} ${y1}`; }
+  }
+  return d;
+}
+const roadSvg = (d, c, w = 1) => `<path d="${d}" fill="none" stroke="${c[0]}" stroke-width="${34 * w}" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${d}" fill="none" stroke="${c[1]}" stroke-width="${26 * w}" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${d}" fill="none" stroke="${c[2]}" stroke-width="${6 * w}" stroke-linecap="round" stroke-dasharray="${w < 1 ? '2 12' : '3 14'}"/>`;
+
+/* ================= Bố cục một vùng ================= */
+function layout(ri) {
+  const R = REG[ri], N = R.lessons.length, on = open && open.r === ri ? open.n : null;
+  const us = []; let u = BOT;
+  for (let i = 0; i < N; i++) { us.push(u); u += on === i + 1 ? BH : GAP; }
+  const RH = us[N - 1] + TOP;
+  const nodes = us.map((uu, i) => ({ n: i + 1, x: R.xs[i % 2], y: RH - uu }));
+  return { R, RH, nodes, on };
+}
+
+const PANDA = `<ellipse cx="30" cy="66" rx="18" ry="4" fill="rgba(0,0,0,.18)"/><ellipse cx="30" cy="48" rx="17" ry="16" fill="#fff"/><ellipse cx="30" cy="50" rx="10" ry="9" fill="#F3EEE6"/>
+  <ellipse cx="15" cy="58" rx="6" ry="8" fill="#3A3642"/><ellipse cx="45" cy="58" rx="6" ry="8" fill="#3A3642"/><circle cx="16" cy="12" r="7" fill="#3A3642"/><circle cx="44" cy="12" r="7" fill="#3A3642"/><circle cx="30" cy="25" r="17" fill="#fff"/>
+  <ellipse cx="23" cy="25" rx="5" ry="6" fill="#3A3642" transform="rotate(-20 23 25)"/><ellipse cx="37" cy="25" rx="5" ry="6" fill="#3A3642" transform="rotate(20 37 25)"/>
+  <circle cx="24" cy="24" r="1.8" fill="#fff"/><circle cx="38" cy="24" r="1.8" fill="#fff"/><ellipse cx="30" cy="31" rx="2.6" ry="2" fill="#3A3642"/><circle cx="19" cy="32" r="3" fill="#F8C3CB"/><circle cx="41" cy="32" r="3" fill="#F8C3CB"/>
+  <path d="M20 44 q-8 -2 -10 -10" stroke="#3A3642" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+const GEAR = { // đồ của gấu trúc theo vùng
+  tre: `<ellipse cx="30" cy="9" rx="24" ry="5" fill="#D9B877"/><path d="M14 9 L30 -6 L46 9 Z" fill="#E8CB8C"/>`,
+  sen: `<g transform="translate(8 30)">${[-30, 0, 30].map(r => `<ellipse rx="4" ry="9" fill="#F7A8B8" transform="rotate(${r}) translate(0 -4)"/>`).join('')}<circle r="2.6" fill="#F6C453"/></g><rect x="7" y="32" width="2.5" height="14" fill="#5FA884"/>`,
+  may: `<path d="M16 38 Q30 46 44 38 L44 43 Q30 51 16 43 Z" fill="#E4573D"/><rect x="38" y="42" width="6" height="12" rx="2" fill="#E4573D"/>`,
+  thanh: `<line x1="9" y1="22" x2="9" y2="34" stroke="#7A5A48" stroke-width="2"/><rect x="2" y="34" width="14" height="17" rx="6" fill="#FF7A59"/><rect x="4" y="32" width="10" height="3" fill="#F6C453"/><circle cx="9" cy="42" r="12" fill="#FFB36B" opacity=".35"/>`,
+};
+const panda = (R, st) => `<svg class="panda" style="${st}" viewBox="0 -10 60 80" aria-hidden="true">${PANDA}${GEAR[R.id]}</svg>`;
+const P = (x, y, RH) => `left:${x / W * 100}%;top:${y / RH * 100}%`;
+
+function regionHTML(ri) {
+  const { R, RH, nodes, on } = layout(ri), locked = ri > CUR.r, done = ri < CUR.r;
+  // đường chính: vào từ đáy (giữa), qua các bài, ra ở đỉnh (giữa)
+  const main = [[200, RH + 4]];
+  nodes.forEach((nd, i) => { main.push([nd.x, nd.y]); if (on === nd.n && nodes[i + 1]) main.push([nd.x, nodes[i + 1].y + 110]); });
+  main.push([200, 150]); main.push([200, -4]);
+  let svg = scenery(R, RH, nodes) + gateArt(R, 150) + roadSvg(pathD(R.style, main), R.road);
+  let ov = `<div class="landname" style="${P(nodes[0].x < 200 ? 300 : 100, RH - 95, RH)}"><span class="brush">${R.seal}</span><b>${R.level} · ${R.name}</b></div>
+    <div class="sign" style="${P(nodes[0].x < 200 ? 290 : 110, RH - 230, RH)}"><span class="brush">${R.lhz}</span><b>${R.level} · ${R.lesson}</b><small>6 chặng · ~15′</small></div>`;
+  // hạt không khí
+  seed = ri * 13 + 3;
+  for (let i = 0; i < 7; i++) ov += `<span class="pt ${R.particle}" style="left:${rnd() * 90}%;top:${R.particle === 'lamp' ? 40 + rnd() * 55 : rnd() * 85}%;--dl:-${(rnd() * 9).toFixed(1)}s;--dur:${R.particle === 'mist' ? 16 + rnd() * 8 : 8 + rnd() * 5}s"></span>`;
+  // cổng
+  const nextLocked = ri + 1 > CUR.r, lastDone = done || (ri === CUR.r && false);
+  ov += `<div class="gate" style="${P(200, 60, RH)}">` + (R.next
+    ? (done ? `<div class="cheer">✓ Hoàn thành ${R.level} · ${R.lesson}<small>Chào mừng tới ${REG[ri + 1].level} · ${REG[ri + 1].name} ${REG[ri + 1].seal}</small></div>`
+      : `<button class="tag" data-gate="${ri}"><span class="brush">${REG[ri + 1].seal}</span>${nextLocked ? '🔒 ' : ''}Cổng sang ${REG[ri + 1].level} · ${REG[ri + 1].name}</button>`)
+    : `<span class="tag"><span class="brush">${R.seal}</span>Còn tiếp: Màn 5 →</span>`) + `</div>`;
+  // bài
+  let lastTopic = '';
+  nodes.forEach(nd => {
+    const [hz, title, topic] = R.lessons[nd.n - 1], s = lessonState(ri, nd.n), side = nd.x < 200 ? 'r' : 'l', st = s === 'done' ? stars(ri, nd.n) : 0;
+    const code = `${ri + 1}.${nd.n}`, sel = ri === selR && nd.n === selK;
+    ov += `<button class="node ${s} ${sel ? 'sel' : ''}" style="${P(nd.x, nd.y, RH)};--i:0" data-r="${ri}" data-n="${nd.n}" aria-pressed="${sel}"
+      aria-label="Chặng ${code}: ${title}, ${s === 'done' ? `đã xong, ${st} sao` : s === 'now' ? 'đang học' : s === 'todo' ? 'chưa tới' : 'chưa mở'}">
+      ${s === 'done' ? `<span class="stars" aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= st ? '' : 'off'}">★</i>`).join('')}</span>` : ''}
+      <span class="pad">${s === 'lock' ? '🔒' : code}</span>
+      <span class="label ${side}"><span class="hz">${hz}</span><span class="lt"><b>${title}</b><small>${s === 'todo' ? 'Tiếp theo' : SUBS[nd.n - 1][3]}</small></span></span></button>`;
+    if (s === 'now' && on !== nd.n) ov += panda(R, P(nd.x + (nd.x < 200 ? -50 : 50), nd.y + 24, RH));
+  });
+  // nhánh chặng con
+  if (on) {
+    const i = on - 1, nd = nodes[i], nx = nodes[i + 1] || { y: nd.y - BH + 60 }, left = nd.x < 200;
+    const XS = left ? [192, 224, 188, 226, 192, 220] : [208, 176, 212, 174, 208, 180];
+    const sp = SUBS.map((_, k) => [XS[k], nd.y - 175 - k * 132]);
+    const join = [nd.x, nx.y + 110];
+    svg += roadSvg(pathD('curve', [[nd.x, nd.y], ...sp, join]), R.road, .8);
+    ov += `<div class="sign fork" style="${P(left ? nd.x + 175 : nd.x - 175, nd.y - 95, RH)}"><span class="brush">${R.lessons[i][0]}</span><b>Nhánh bài ${on}</b><small>6 chặng · ~15′</small>
+      <button class="fold" data-close aria-label="Thu gọn nhánh">Thu gọn ✕</button></div>`;
+    sp.forEach(([x, y], k) => { const kk = k + 1, st = subState(ri, on, kk), sb = SUBS[k];
+      ov += `<button class="node sub ${st} ${selK === kk ? 'sel' : ''}" style="${P(x, y, RH)};--i:${k}" data-sub="${ri}.${on}.${kk}" aria-pressed="${selK === kk}"
+        aria-label="Chặng ${on}.${kk}: ${sb[1]}, ${st === 'done' ? 'đã xong' : st === 'now' ? 'đang làm' : st === 'todo' ? 'chưa tới' : 'chưa mở'}">
+        ${st === 'done' ? `<span class="stars" aria-hidden="true">${[1, 2, 3].map(j => `<i class="${j <= subStars(on, kk) ? '' : 'off'}">★</i>`).join('')}</span>` : ''}
+        <span class="pad">${on}.${kk}</span><span class="label ${left ? 'r' : 'l'}"><span class="hz">${sb[0]}</span><span class="lt"><b>${sb[1]}</b><small>${st === 'todo' ? 'Tiếp theo' : sb[3]}</small></span></span></button>`;
+      if (st === 'now') ov += panda(R, P(x + (left ? 34 : -34), y + 92, RH)); });
+  }
+  return `<section class="rblk ${locked ? 'locked' : ''}" data-region="${R.id}" data-ri="${ri}" style="aspect-ratio:${W}/${RH};contain-intrinsic-size:auto ${Math.round(RH * 1.1)}px" aria-label="${R.level} · ${R.name}">
+    <svg viewBox="0 0 ${W} ${RH}" preserveAspectRatio="none" aria-hidden="true">${svg}</svg><div class="ov">${ov}</div></section>`;
+}
+
+/* ================= Hiển thị & tương tác ================= */
+const world = document.getElementById('world');
+function renderAll() { world.innerHTML = REG.map((_, i) => regionHTML(i)).reverse().join(''); observe(); }
+function renderRegion(ri) { const old = world.querySelector(`.rblk[data-ri="${ri}"]`); old.outerHTML = regionHTML(ri); observe(); }
+
+const $ = s => document.querySelector(s);
+function dock(ri, k) {
+  const R = REG[ri], st = lessonState(ri, k), sb = SUBS[k - 1], code = `${ri + 1}.${k}`;
+  $('.go .ic').textContent = sb[0];
+  $('.go b').textContent = `${code} · ${sb[1]}`;
+  $('.go small').textContent = st === 'todo' ? `${R.level} · làm xong ${ri + 1}.${CUR.k} trước` : `${R.level} · ${R.lesson} · ${sb[3]}`;
+  $('.go .steps').innerHTML = SUBS.map((_, i) => { const s = lessonState(ri, i + 1); return `<i class="${s === 'done' ? 'on' : s === 'now' ? 'cur' : ''}"></i>`; }).join('');
+  const b = $('.go .cta'); b.textContent = st === 'done' ? 'Làm lại' : st === 'now' ? 'Học tiếp' : 'Chưa mở'; b.disabled = st === 'todo' || st === 'lock'; b.dataset.sub = code;
+}
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+
+function anchored(el, fn) { const sel = el && `[data-r="${el.dataset.r}"][data-n="${el.dataset.n}"]`, b = el?.getBoundingClientRect().top; fn();
+  const a = sel && world.querySelector(sel)?.getBoundingClientRect().top; if (b != null && a != null) scrollBy({ top: a - b, behavior: 'instant' }); }
+function centerOn(el) { if (!el) return; const r = el.getBoundingClientRect(), d = $('.dock').offsetHeight, top = 74;
+  scrollBy({ top: r.top + r.height / 2 - (top + (innerHeight - d - top) / 2), behavior: 'smooth' }); }
+function toggle(ri, n, el) {
+  const prev = open;
+  if (prev && prev.r === ri && prev.n === n) { anchored(el, () => { open = null; selK = null; renderRegion(ri); }); dock(CUR.r, CUR.n, CUR.k); return; }
+  anchored(el, () => { open = { r: ri, n }; selK = lessonState(ri, n) === 'now' ? CUR.k : 1; if (prev && prev.r !== ri) renderRegion(prev.r); renderRegion(ri); });
+  dock(ri, n, selK);
+  setTimeout(() => { const s = world.querySelector('.node.sub.sel'); centerOn(s); s && s.focus({ preventScroll: true }); }, 80);
+}
+
+/* Vùng ở giữa màn hình quyết định màu giao diện; vùng đang hiện mới chạy hiệu ứng hạt */
+let io;
+function observe() {
+  io && io.disconnect();
+  io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('inview', e.isIntersecting)), { rootMargin: '100px 0px' });
+  world.querySelectorAll('.rblk').forEach(b => io.observe(b));
+}
+let lastReg = null, ticking = false;
+function syncRegion() {
+  ticking = false;
+  const mid = innerHeight * .45, blk = [...world.querySelectorAll('.rblk')].find(b => { const r = b.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; });
+  if (!blk) return; const ri = +blk.dataset.ri; if (ri === lastReg) return; lastReg = ri;
+  const R = REG[ri]; document.body.dataset.region = R.id;
+  const dn = ri < CUR.r ? 6 : ri > CUR.r ? 0 : CUR.k - 1;
+  $('#seal').textContent = R.seal; $('#regName').textContent = `${R.level} · ${R.lesson}`;
+  $('#regSub').textContent = ri > CUR.r ? `${R.name} · 🔒 mở khi xong ${REG[ri - 1].level}` : `${R.name} · ${dn}/6 chặng`;
+  $('#regBar').style.width = `${dn / R.lessons.length * 100}%`;
+  document.querySelectorAll('.lands button').forEach(b => b.setAttribute('aria-current', +b.dataset.go === ri));
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(syncRegion); } }, { passive: true });
+
+$('#lands').innerHTML = REG.map((R, i) => `<button data-go="${i}"><span class="brush" data-region="${R.id}" style="background:var(--chip);color:var(--acc-d)">${R.seal}</span><span>${R.level} · ${R.lesson}<small>${R.name} · ${i < CUR.r ? '✓ đã qua' : i === CUR.r ? 'đang ở đây' : '🔒 chưa mở'}</small></span></button>`).reverse().join('');
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) { const el = world.querySelector('.node.open'); return toggle(open.r, open.n, el); }
+  const go = e.target.closest('.go .cta'); if (go) { if (!go.disabled) toast(`▶ Mở chặng ${go.dataset.sub}`); return; }
+  const sb = e.target.closest('[data-sub]');
+  if (sb) { const [ri, n, k] = sb.dataset.sub.split('.').map(Number), st = subState(ri, n, k);
+    if (selK === k && st !== 'todo' && st !== 'lock') return toast(`▶ Mở chặng ${n}.${k}`);
+    selK = k; world.querySelectorAll('.node.sub').forEach(b => { const on = b === sb; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+    dock(ri, n, k); if (st === 'todo') toast(`Làm xong ${n}.${CUR.k} trước để mở ${n}.${k}`); return; }
+  const nd = e.target.closest('[data-n]');
+  if (nd) { const ri = +nd.dataset.r, n = +nd.dataset.n, st = lessonState(ri, n), code = `${ri + 1}.${n}`;
+    if (st === 'lock') return toast(`🔒 ${REG[ri].level} · ${REG[ri].name} mở khi bạn xong ${REG[ri - 1].level}`);
+    if (selR === ri && selK === n && st !== 'todo') return toast(`▶ Mở chặng ${code}`);
+    selR = ri; selK = n;
+    world.querySelectorAll('.node').forEach(b => { const on = b === nd; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+    dock(ri, n); if (st === 'todo') toast(`Làm xong ${ri + 1}.${CUR.k} trước để mở ${code}`); return; }
+  const gt = e.target.closest('[data-gate]'); if (gt) { const R = REG[+gt.dataset.gate + 1]; return toast(`Cổng sang ${R.level} · ${R.name}: mở khi xong chặng ${+gt.dataset.gate + 1}.6`); }
+  const ld = e.target.closest('[data-go]'); if (ld) { const b = world.querySelector(`.rblk[data-ri="${ld.dataset.go}"]`); const r = b.getBoundingClientRect();
+    scrollBy({ top: r.bottom - innerHeight * .75, behavior: 'smooth' }); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const el = world.querySelector('.node.open'); toggle(open.r, open.n, el); } });
+
+renderAll(); dock(CUR.r, CUR.k);
+history.scrollRestoration = 'manual';
+const toNow = () => { const p = world.querySelector('.node.now .pad'); if (!p) return; const r = p.getBoundingClientRect(), d = $('.dock').offsetHeight, top = 74;
+  scrollTo({ top: scrollY + r.top + r.height / 2 - (top + (innerHeight - d - top) / 2), behavior: 'instant' }); syncRegion(); };
+addEventListener('load', toNow); document.fonts && document.fonts.ready.then(toNow);
+</script>
+</body>
+</html>

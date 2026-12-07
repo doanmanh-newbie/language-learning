@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương án C · Playlist — HánFlash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Phương án C — "Playlist": học như nghe nhạc. Mỗi chủ đề là một album (bìa = chữ Hán lớn),
+   mỗi bài là một "track", bài đang dở nằm ở thanh "đang phát" luôn hiện ở đáy màn hình. Nền tối, chữ gọn. */
+:root{
+  --bg:#0E0F12; --s:#16181D; --s2:#1F2229; --line:#2A2E36; --tx:#F3F0EA; --mute:#9BA0A8;
+  --acc:#FF4D2E; --ok:#C6F35B;
+  --c1:#B3261E; --c2:#C98A2B; --c3:#1F7A6E; --c4:#2C4A8A; --c5:#6B6F2A;
+  --r:12px; --s1:4px; --s2p:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  font-family:"Inter Tight",system-ui,sans-serif; color:var(--tx); background:var(--bg);
+}
+*{box-sizing:border-box} body{margin:0} button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+.hz{font-family:"Noto Serif SC",serif}
+:focus-visible{outline:2px solid var(--ok);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;left:-9999px}
+a{color:inherit;text-decoration:none}
+
+.app{min-height:100vh;padding-bottom:150px}
+.side{display:none}
+.top{display:flex;align-items:center;gap:var(--s3);padding:var(--s4)}
+.top h1{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-.03em}
+.top .sub{color:var(--mute);font-size:.85rem}
+.spacer{flex:1}
+.av{width:36px;height:36px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-weight:700;border:2px solid var(--ok)}
+.streak{font-size:.82rem;color:var(--mute);display:flex;align-items:center;gap:4px}
+
+main{padding:0 var(--s4)}
+
+/* Đang phát */
+.np{display:grid;grid-template-columns:112px 1fr;gap:var(--s4);align-items:center;background:linear-gradient(135deg,#3A1410 0%,var(--s) 70%);border-radius:var(--r);padding:var(--s4)}
+.cover{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;position:relative;overflow:hidden}
+.cover .hz{font-size:4rem;font-weight:900;color:rgba(255,255,255,.92);line-height:1}
+.cover::after{content:attr(data-lv);position:absolute;left:6px;bottom:5px;font-size:.62rem;font-weight:700;letter-spacing:.08em;color:rgba(255,255,255,.75)}
+.np .k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ok);font-weight:700}
+.np h2{margin:4px 0 2px;font-size:1.25rem;letter-spacing:-.02em}
+.np .meta{color:var(--mute);font-size:.85rem}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:var(--s3) 0 6px}
+.seg i{height:4px;border-radius:2px;background:var(--line)}
+.seg i.on{background:var(--tx)}
+.seg i.cur{background:linear-gradient(90deg,var(--acc) 40%,var(--line) 40%)}
+.segl{display:flex;justify-content:space-between;font-size:.66rem;color:var(--mute)}
+.ctrl{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3)}
+.playbtn{width:52px;height:52px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:1.2rem;color:#fff}
+.playbtn:hover{transform:scale(1.04)}
+.ctrl span{font-weight:600}
+
+/* Kệ chặng */
+.shelf{margin-top:var(--s6)}
+.sh-head{display:flex;align-items:end;gap:var(--s3);margin-bottom:var(--s3)}
+.sh-head h3{margin:0;font-size:1.2rem;letter-spacing:-.02em}
+.sh-head small{color:var(--mute)}
+.ring{--p:38;width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;font-size:.62rem;font-weight:700;flex:none}
+.ring::before{content:"";position:absolute}
+.ring span{width:30px;height:30px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.albums{display:flex;gap:var(--s3);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:var(--s2p);scrollbar-width:none;margin:0 calc(-1*var(--s4));padding-left:var(--s4);padding-right:var(--s4)}
+.album{flex:none;width:136px;scroll-snap-align:start;text-align:left}
+.album .cover{width:100%;margin-bottom:var(--s2p);transition:transform .15s}
+.album:hover .cover{transform:translateY(-2px)}
+.album[aria-pressed=true] .cover{outline:3px solid var(--tx);outline-offset:3px}
+.album b{display:block;font-size:.92rem}
+.album small{color:var(--mute);font-size:.78rem}
+.album.lock .cover{filter:grayscale(1) brightness(.45)}
+.album.lock .cover::before{content:"🔒";position:absolute;top:6px;right:8px;font-size:.9rem}
+.album.done small{color:var(--ok)}
+
+/* Danh sách bài (tracklist) */
+.tracks{margin-top:var(--s4);background:var(--s);border-radius:var(--r);padding:var(--s2p)}
+.tracks h4{margin:var(--s2p) var(--s3) var(--s2p);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.tr{display:grid;grid-template-columns:28px 1fr auto;gap:var(--s3);align-items:center;width:100%;padding:10px var(--s3);border-radius:8px;text-align:left}
+.tr:hover{background:var(--s2)}
+.tr .no{color:var(--mute);font-variant-numeric:tabular-nums;text-align:center}
+.tr b{display:block;font-weight:600}
+.tr small{color:var(--mute)}
+.tr .st{font-size:.78rem;color:var(--mute);white-space:nowrap}
+.tr.done .st{color:var(--ok)}
+.tr.now{background:var(--s2)}
+.tr.now b{color:var(--acc)}
+.tr.now .no{color:var(--acc)}
+.tr.lock{opacity:.5}
+.eq{display:inline-flex;gap:2px;align-items:end;height:14px}
+.eq i{width:3px;background:var(--acc);animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+@media (prefers-reduced-motion:reduce){.eq i{animation:none;height:10px}}
+.skip{display:flex;gap:var(--s3);align-items:center;margin-top:var(--s3);padding:var(--s4);border:1px dashed var(--line);border-radius:var(--r)}
+.skip .hz{font-size:2rem;color:var(--ok)}
+.skip span{flex:1}
+.skip small{color:var(--mute);display:block}
+.pill{border:1px solid var(--tx);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.88rem;white-space:nowrap}
+.pill.solid{background:var(--tx);color:var(--bg)}
+
+/* Thanh đang phát mini + tab (điện thoại) */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(14,15,18,.96);backdrop-filter:blur(8px)}
+.mini{display:grid;grid-template-columns:44px 1fr auto;gap:var(--s3);align-items:center;margin:0 var(--s2p);padding:var(--s2p);background:var(--s2);border-radius:10px;position:relative;overflow:hidden}
+.mini .cover{width:44px}
+.mini .cover .hz{font-size:1.6rem}
+.mini .cover::after{display:none}
+.mini b{font-size:.88rem;display:block}
+.mini small{color:var(--mute);font-size:.75rem}
+.mini .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--line)}
+.mini .bar i{display:block;height:100%;width:48%;background:var(--tx)}
+.mini .playbtn{width:38px;height:38px;font-size:.9rem}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.tabs a{display:grid;justify-items:center;gap:2px;font-size:.68rem;color:var(--mute);padding:6px 0}
+.tabs a .hz{font-size:1.15rem}
+.tabs a[aria-current=page]{color:var(--tx)}
+
+/* Hộp thông báo nhỏ */
+.toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:.88rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;white-space:nowrap}
+.toast.on{opacity:1}
+
+@media (min-width:960px){
+  .app{display:grid;grid-template-columns:260px 1fr;padding-bottom:96px}
+  .side{display:flex;flex-direction:column;gap:var(--s4);position:sticky;top:0;height:calc(100vh - 88px);padding:var(--s5) var(--s4);background:#000}
+  .side .brand{font-weight:800;font-size:1.1rem;display:flex;gap:var(--s2p);align-items:center}
+  .side .brand .hz{color:var(--acc);font-size:1.4rem}
+  .side nav a{display:flex;gap:var(--s3);padding:10px var(--s3);border-radius:8px;color:var(--mute);font-weight:600}
+  .side nav a[aria-current=page]{color:var(--tx);background:var(--s2)}
+  .side nav a .hz{width:22px}
+  .lib{background:var(--s);border-radius:var(--r);padding:var(--s3);display:grid;gap:4px}
+  .lib h5{margin:0 0 var(--s2p);color:var(--mute);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase}
+  .lib a{display:grid;grid-template-columns:40px 1fr;gap:var(--s3);align-items:center;padding:6px;border-radius:8px}
+  .lib a:hover{background:var(--s2)}
+  .lib .cover{width:40px}.lib .cover .hz{font-size:1.3rem}.lib .cover::after{display:none}
+  .lib small{color:var(--mute);display:block;font-size:.75rem}
+  .content{min-width:0;padding:0 var(--s6) var(--s6)}
+  .top{padding:var(--s5) 0}
+  main{padding:0}
+  .np{grid-template-columns:200px 1fr;padding:var(--s5)}
+  .np h2{font-size:2rem}
+  .album{width:168px}
+  .albums{margin:0;padding-left:0;padding-right:0}
+  .dock{grid-column:1/-1}
+  .tabs{display:none}
+  .mini{margin:var(--s2p) var(--s4);grid-template-columns:52px 1fr auto}
+  .mini .cover{width:52px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Thanh bên">
+    <div class="brand"><span class="hz">汉</span>HánFlash</div>
+    <nav aria-label="Điều hướng chính">
+      <a href="#" aria-current="page"><span class="hz">路</span>Hành trình</a>
+      <a href="#"><span class="hz">听</span>Nghe chép</a>
+      <a href="#"><span class="hz">聊</span>Nói chuyện AI</a>
+      <a href="#"><span class="hz">典</span>Từ điển</a>
+      <a href="#"><span class="hz">⋯</span>Thêm</a>
+    </nav>
+    <div class="lib"><h5>Thư viện chặng</h5>
+      <a href="#"><span class="cover" style="background:var(--c5)"><span class="hz">拼</span></span><span>Pinyin<small>✓ Đã học xong</small></span></a>
+      <a href="#"><span class="cover" style="background:var(--c1)"><span class="hz">一</span></span><span>HSK 1<small>38% · đang học</small></span></a>
+      <a href="#"><span class="cover" style="background:#2b2b2b"><span class="hz">二</span></span><span>HSK 2<small>🔒 chưa mở</small></span></a>
+      <a href="#"><span class="cover" style="background:#2b2b2b"><span class="hz">三</span></span><span>HSK 3<small>🔒 chưa mở</small></span></a>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="top">
+      <div><h1>Chào melan</h1><div class="sub">Hôm nay nghe tiếp “Người thân” nhé</div></div>
+      <span class="spacer"></span>
+      <span class="streak" title="Chuỗi ngày học">🔥 4 ngày</span>
+      <span class="av" title="Đã lưu vào tài khoản melan">M</span>
+    </header>
+
+    <main>
+      <section class="np" aria-labelledby="np-t">
+        <div class="cover" style="background:var(--c1)" data-lv="HSK 1"><span class="hz" aria-hidden="true">家</span></div>
+        <div>
+          <div class="k">Đang học dở</div>
+          <h2 id="np-t">Người thân trong nhà</h2>
+          <div class="meta">Gia đình · bài 2/4 · 8 từ</div>
+          <div class="seg" aria-label="Bước 3 trên 5"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i></div>
+          <div class="segl"><span>Ôn</span><span>Từ mới</span><span>Hội thoại</span><span>Nghe chép</span><span>Nhại</span></div>
+          <div class="ctrl"><button class="playbtn" aria-label="Học tiếp bước 3" data-toast="Mở bước 3 · Hội thoại">▶</button><span>Học tiếp · ~7 phút</span></div>
+        </div>
+      </section>
+
+      <section class="shelf" aria-labelledby="s1">
+        <div class="sh-head"><span class="ring" style="--p:38"><span>38%</span></span><div><h3 id="s1">HSK 1</h3><small>5/16 bài · chọn album để xem bài</small></div></div>
+        <div class="albums" id="albums" role="group" aria-label="Chủ đề HSK 1"></div>
+        <div class="tracks" id="tracks"></div>
+      </section>
+
+      <section class="shelf" aria-labelledby="s2">
+        <div class="sh-head"><span class="ring" style="--p:0"><span>🔒</span></span><div><h3 id="s2">HSK 2</h3><small>Mở khi xong HSK 1 — hoặc nhảy cóc</small></div></div>
+        <div class="skip"><span class="hz" aria-hidden="true">跳</span><span><b>Đã biết HSK 1?</b><small>Kiểm tra 5 phút, đạt 80% là mở luôn HSK 2.</small></span><button class="pill" data-toast="Mở bài kiểm tra nhảy cóc">Kiểm tra</button></div>
+      </section>
+
+      <section class="shelf" aria-labelledby="s0">
+        <div class="sh-head"><span class="ring" style="--p:100"><span>✓</span></span><div><h3 id="s0">Pinyin & thanh điệu</h3><small>Đã học xong · bấm để ôn lại</small></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="dock">
+    <div class="mini">
+      <div class="cover" style="background:var(--c1)"><span class="hz" aria-hidden="true">家</span></div>
+      <div><b>Người thân trong nhà</b><small>Bước 3/5 · Hội thoại</small></div>
+      <button class="playbtn" aria-label="Học tiếp" data-toast="Mở bước 3 · Hội thoại">▶</button>
+      <div class="bar"><i></i></div>
+    </div>
+    <nav class="tabs" aria-label="Điều hướng chính">
+      <a href="#" aria-current="page"><span class="hz">路</span>Hành trình</a>
+      <a href="#"><span class="hz">听</span>Nghe chép</a>
+      <a href="#"><span class="hz">聊</span>Nói AI</a>
+      <a href="#"><span class="hz">典</span>Từ điển</a>
+      <a href="#"><span class="hz">⋯</span>Thêm</a>
+    </nav>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const TOPICS = [
+  { id: 'chao', hz: '好', name: 'Chào hỏi', c: 'var(--c3)', state: 'done', note: '✓ Xong 4/4', tracks: [
+    ['Xin chào · tạm biệt', '6 từ', 'done'], ['Cảm ơn · xin lỗi', '5 từ', 'done'], ['Hỏi tên', '6 từ', 'done'], ['Quốc tịch', '7 từ', 'done']] },
+  { id: 'nha', hz: '家', name: 'Gia đình', c: 'var(--c1)', state: 'now', note: 'Đang học · 1/4', tracks: [
+    ['Nhà tôi có mấy người', '6 từ', 'done'], ['Người thân trong nhà', '8 từ', 'now'], ['Hỏi tuổi', '6 từ', 'lock'], ['Nghề nghiệp', '7 từ', 'lock']] },
+  { id: 'so', hz: '数', name: 'Số & thời gian', c: 'var(--c4)', state: 'lock', note: '🔒 Chưa mở', tracks: [
+    ['Đếm 1–100', '8 từ', 'lock'], ['Mấy giờ rồi?', '6 từ', 'lock'], ['Thứ, ngày, tháng', '8 từ', 'lock']] },
+  { id: 'an', hz: '吃', name: 'Ăn uống', c: 'var(--c2)', state: 'lock', note: '🔒 Chưa mở', tracks: [
+    ['Gọi món', '7 từ', 'lock'], ['Ngon không?', '6 từ', 'lock']] },
+];
+let sel = 'nha';
+const $ = s => document.querySelector(s);
+function render() {
+  $('#albums').innerHTML = TOPICS.map(t => `<button class="album ${t.state}" aria-pressed="${t.id === sel}" data-album="${t.id}">
+    <span class="cover" style="background:${t.c}" data-lv="HSK 1"><span class="hz" aria-hidden="true">${t.hz}</span></span><b>${t.name}</b><small>${t.note}</small></button>`).join('');
+  const t = TOPICS.find(x => x.id === sel);
+  $('#tracks').innerHTML = `<h4>${t.name} · ${t.tracks.length} bài</h4>` + t.tracks.map(([n, w, s], i) => `
+    <button class="tr ${s}" data-toast="${s === 'lock' ? '🔒 Học xong bài trước để mở' : s === 'done' ? 'Học lại: ' + n : 'Học tiếp: ' + n}">
+      <span class="no">${s === 'now' ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : i + 1}</span>
+      <span><b>${n}</b><small>${w} · hội thoại · nghe chép</small></span>
+      <span class="st">${s === 'done' ? '✓ Học lại' : s === 'now' ? 'Bước 3/5' : '🔒'}</span></button>`).join('');
+}
+render();
+let tt;
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-album]'); if (a) { sel = a.dataset.album; render(); return; }
+  const t = e.target.closest('[data-toast]');
+  if (t) { const el = $('#toast'); el.textContent = t.dataset.toast; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 1600); }
+});
+</script>
+</body>
+</html>

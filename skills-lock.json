@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "bmod-core-tools": {
+      "commit": "6f79ae327c59d65be3ee502c0fd0fd625caa7978",
+      "computedHash": "45f0a0f34a74ee74fd1ea949d03d179eecd4444afcb5aa7ce50e8271e8f07945",
+      "skillPath": "skills/core-tools/bmod-core-tools/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

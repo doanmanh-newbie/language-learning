@@ -1,0 +1,5 @@
+/* Bảng màu riêng HànFlash — ba màu luân phiên dùng chung cơ chế với HánFlash */
+:root { --muc: #2B3A67; --son: #9E3D5A; --kim: #3F7F78; --muc-soft: #E2E6F0; --son-soft: #F3E0E6; --kim-soft: #DDEDEA;
+  --font-hz: 'Noto Serif KR', 'Noto Serif SC', serif; --font-display: 'Cormorant Garamond', 'Noto Serif KR', serif; }
+:root[data-theme="dark"] { --muc: #95A6DA; --son: #DE7E9C; --kim: #7FC4BA; --muc-soft: #222A42; --son-soft: #3A2029; --kim-soft: #1D3330; }
+.seal { background: var(--son); }

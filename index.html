@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bộ ba Flash · Học tiếng Trung, Nhật, Hàn cho người Việt</title>
+  <meta name="description" content="HánFlash, NhậtFlash, HànFlash: ba ứng dụng học ngoại ngữ Á Đông miễn phí, tận dụng âm Hán Việt, mỗi ngôn ngữ một phương pháp riêng." />
+  <meta name="theme-color" content="#1F2A44" />
+  <meta property="og:title" content="Bộ ba Flash · Học tiếng Trung, Nhật, Hàn" />
+  <meta property="og:description" content="Ba lộ trình HSK, JLPT, TOPIK miễn phí, mỗi ngôn ngữ một cách học riêng cho người Việt." />
+  <meta property="og:image" content="zh/icons/icon-512.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="zh/icons/favicon-32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+SC:wght@600;900&family=Noto+Serif+JP:wght@600;900&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared/style.css?v=6" />
+  <style>
+    .portal { max-width: 1120px; margin: 0 auto; padding: 56px clamp(18px, 4vw, 48px) 64px; }
+    .portal-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; margin-bottom: 44px; }
+    .portal-head h1 { font-size: clamp(2.6rem, 5.4vw, 4.2rem); }
+    .portal-head h1 em { color: var(--son); }
+    .trio { display: flex; gap: 10px; }
+    .trio span { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 14px; color: #FFF6EA; font-weight: 900; font-size: 30px; transform: rotate(-4deg); }
+    .trio span:nth-child(2) { transform: rotate(3deg); }
+    .apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .app { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 30px; border-radius: 26px; text-decoration: none; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); transition: transform .25s, border-color .25s; }
+    .app:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .app::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .app .glyph { position: absolute; right: -16px; bottom: -46px; font-size: 190px; font-weight: 900; line-height: 1; color: var(--accent); opacity: .08; pointer-events: none; }
+    .app .seal { width: 54px; height: 54px; font-size: 30px; background: var(--accent); }
+    .app h2 { font-size: 2rem; }
+    .app .lv { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+    .app ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: .92rem; display: grid; gap: 4px; }
+    .app .prog { display: flex; gap: 18px; padding-top: 14px; border-top: 1px dashed var(--line-2); margin-top: auto; font-size: .85rem; color: var(--muted); }
+    .app .prog b { display: block; font-family: var(--font-display); font-size: 1.5rem; color: var(--text); line-height: 1; }
+    .app .go { color: var(--accent); font-weight: 600; }
+    .why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 56px; }
+    .why .card h3 { margin-bottom: 8px; }
+    .foot { margin-top: 56px; color: var(--muted); font-size: .85rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 22px; }
+    @media (max-width: 900px) { .portal-head, .apps, .why { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="portal">
+    <header class="portal-head">
+      <div>
+        <div class="trio" aria-hidden="true"><span style="background:#A8322A;font-family:'Noto Serif SC',serif">汉</span><span style="background:#B0486A;font-family:'Noto Serif JP',serif">日</span><span style="background:#3F7F78;font-family:'Noto Serif KR',serif">한</span></div>
+        <h1 style="margin-top:22px">Ba ngôn ngữ, <em>một</em> lợi thế Hán Việt.</h1>
+      </div>
+      <p class="lead">Tiếng Trung, Nhật, Hàn đều mượn rất nhiều từ gốc Hán. Người Việt có sẵn âm Hán Việt nên học nhanh hơn, nếu được dạy đúng cách. Bộ ba Flash dạy mỗi ngôn ngữ theo một phương pháp riêng, cùng chung một trải nghiệm.</p>
+    </header>
+
+    <section class="apps" aria-label="Chọn ngôn ngữ">
+      <a class="app" href="zh/" data-key="hanflash_progress_v1" style="--accent:#A8322A;--accent2:#A88334">
+        <span class="seal" style="font-family:'Noto Serif SC',serif">汉</span>
+        <span class="lv">Tiếng Trung · HSK 1–6</span>
+        <h2>HánFlash</h2>
+        <ul><li>Luyện nghe 4 thanh điệu, bảng biến điệu</li><li>Tập viết chữ Hán theo thứ tự nét</li><li>Pinyin tô màu, bộ thủ, lượng từ</li></ul>
+        <div class="prog"></div>
+        <span class="go">Học tiếng Trung →</span>
+        <span class="glyph" style="font-family:'Noto Serif SC',serif">汉</span>
+      </a>
+      <a class="app" href="ja/" data-key="nhatflash_progress_v1" style="--accent:#B0486A;--accent2:#6B7F2E">
+        <span class="seal" style="font-family:'Noto Serif JP',serif">日</span>
+        <span class="lv">Tiếng Nhật · JLPT N5–N1</span>
+        <h2>NhậtFlash</h2>
+        <ul><li>Bảng Kana và luyện đọc Hiragana, Katakana</li><li>Chia động từ tự động theo nhóm 1, 2, 3</li><li>Luyện trợ từ, kính ngữ, tập viết Kanji</li></ul>
+        <div class="prog"></div>
+        <span class="go">Học tiếng Nhật →</span>
+        <span class="glyph" style="font-family:'Noto Serif JP',serif">あ</span>
+      </a>
+      <a class="app" href="ko/" data-key="hanquocflash_progress_v1" style="--accent:#3F7F78;--accent2:#9E3D5A">
+        <span class="seal" style="font-family:'Noto Serif KR',serif">한</span>
+        <span class="lv">Tiếng Hàn · TOPIK 1–6</span>
+        <h2>HànFlash</h2>
+        <ul><li>Bảng Hangul và công cụ ghép khối chữ</li><li>Trợ từ theo patchim, quy tắc phát âm</li><li>Chia đuôi câu, hai hệ số đếm</li></ul>
+        <div class="prog"></div>
+        <span class="go">Học tiếng Hàn →</span>
+        <span class="glyph" style="font-family:'Noto Serif KR',serif">한</span>
+      </a>
+    </section>
+
+    <section class="why">
+      <div class="card"><h3>Mỗi ngôn ngữ một cách học</h3><p class="muted">Tiếng Trung khó ở thanh điệu và chữ viết, tiếng Nhật ở Kana và chia động từ, tiếng Hàn ở patchim và đuôi câu. Công cụ của mỗi bản nhắm đúng điểm khó đó.</p></div>
+      <div class="card"><h3>Cầu nối Hán Việt</h3><p class="muted">Học sinh: 学生 · 学生 · 학생 (學生). Một âm Hán Việt mở ra cả ba ngôn ngữ. Ứng dụng còn cảnh báo các từ “bẫy nghĩa” như 勉強 hay 공부.</p></div>
+      <div class="card"><h3>Riêng tư, không cần tài khoản</h3><p class="muted">Tiến độ lưu ngay trên trình duyệt, dùng được ngoại tuyến và cài được lên màn hình điện thoại như một ứng dụng.</p></div>
+    </section>
+
+    <footer class="foot"><span>Bộ ba Flash · HánFlash · NhậtFlash · HànFlash</span><span>Miễn phí · Không quảng cáo, không theo dõi người dùng</span></footer>
+  </main>
+  <script>
+    /* Hiện tiến độ từng ngôn ngữ (đọc localStorage của chính trình duyệt này) */
+    document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.lead = 'muc';
+    document.querySelectorAll('.app').forEach(a => {
+      let s = null;
+      try { s = JSON.parse(localStorage.getItem(a.dataset.key)); } catch (e) { /* bỏ qua dữ liệu hỏng */ }
+      const box = a.querySelector('.prog');
+      if (!s || !s.xp) { box.innerHTML = '<span>Chưa bắt đầu · nhấn để học bài đầu tiên</span>'; return; }
+      const words = Object.keys(s.wordMemory || {}).length;
+      box.innerHTML = '<span><b>' + s.xp + '</b>XP</span><span><b>' + (s.streak || 0) + '</b>ngày liên tiếp</span><span><b>' + words + '</b>từ đã học</span>';
+    });
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
+</body>
+</html>

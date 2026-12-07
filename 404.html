@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Không tìm thấy trang · Bộ ba Flash</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #F7F3EA; color: #211D18; font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif; text-align: center; padding: 24px; }
+    .seal { display: inline-grid; place-items: center; width: 88px; height: 88px; border-radius: 20px; background: #A8322A; color: #FFF6EA; font: 900 52px 'Noto Serif SC', 'SimSun', serif; transform: rotate(-4deg); }
+    h1 { font-family: 'Cormorant Garamond', 'Times New Roman', serif; font-size: 2.6rem; margin: 22px 0 8px; }
+    p { opacity: .75; max-width: 42ch; margin: 0 auto 24px; }
+    .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    a { display: inline-block; padding: 11px 20px; border-radius: 999px; text-decoration: none; font-weight: 600; background: #1F2A44; color: #fff; }
+    a.ghost { background: transparent; border: 1px solid #CDBF9F; color: #211D18; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #121419; color: #EEE7D9; }
+      a { background: #8EA3D6; color: #13151A; }
+      a.ghost { background: transparent; border-color: #3A4050; color: #EEE7D9; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="seal" aria-hidden="true">迷</span>
+    <h1>Lạc đường rồi</h1>
+    <p>Trang bạn tìm không tồn tại hoặc đã được chuyển chỗ. Hãy chọn một ngôn ngữ để học tiếp.</p>
+    <div class="row" id="links">
+      <a href="./" data-to="">Trang chủ Bộ ba Flash</a>
+      <a class="ghost" href="zh/" data-to="zh/">HánFlash</a>
+      <a class="ghost" href="ja/" data-to="ja/">NhậtFlash</a>
+      <a class="ghost" href="ko/" data-to="ko/">HànFlash</a>
+    </div>
+  </main>
+  <script>
+    /* Trang 404 có thể được phục vụ ở bất kỳ đường dẫn nào: tính lại gốc của site */
+    var p = location.pathname, m = p.match(/^(.*?\/)(zh|ja|ko)\//);
+    var base = m ? m[1] : p.replace(/[^/]*$/, '');
+    document.querySelectorAll('#links a').forEach(function (a) { a.href = base + a.getAttribute('data-to'); });
+  </script>
+</body>
+</html>

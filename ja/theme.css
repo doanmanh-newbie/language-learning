@@ -1,0 +1,5 @@
+/* Bảng màu riêng NhậtFlash — ba màu luân phiên dùng chung cơ chế với HánFlash */
+:root { --muc: #2B4B6F; --son: #B0486A; --kim: #6B7F2E; --muc-soft: #E3E9F1; --son-soft: #F5E1E8; --kim-soft: #ECEFD9;
+  --font-hz: 'Noto Serif JP', 'Noto Serif SC', serif; --font-display: 'Cormorant Garamond', 'Noto Serif JP', serif; }
+:root[data-theme="dark"] { --muc: #8FB0D9; --son: #E58AA6; --kim: #B5C46E; --muc-soft: #1F2A3A; --son-soft: #3A2230; --kim-soft: #2C3020; }
+.seal { background: var(--son); }

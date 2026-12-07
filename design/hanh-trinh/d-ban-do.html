@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương án D · Bản đồ phiêu lưu — HánFlash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Phương án D — "Bản đồ phiêu lưu": mỗi chặng là một vùng đất Trung Hoa vẽ tay bằng SVG
+   (Làng tre → Vườn sen → Núi mây → Kinh thành đèn lồng). Màu pastel dịu, bệ bài hình lá sen có 3 sao,
+   gấu trúc nhỏ đứng ở bài đang học. Tranh nằm riêng ở SVG nên sau này thay được bằng tranh họa sĩ. */
+:root{
+  --ink:#3A3642; --ink-2:#6B6675; --cream:#FFF8EE; --paper:#FFFFFF;
+  --jade:#5FB38E; --jade-d:#3F8F6D; --coral:#F2836B; --coral-d:#D9644D; --gold:#F6C453; --blush:#F8C3CB;
+  --mist:#E6F0F2; --mint:#E3F4EA; --sand:#FBEFDF;
+  font-family:"Nunito",system-ui,sans-serif; color:var(--ink); background:var(--mint);
+}
+*{box-sizing:border-box} body{margin:0} button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.hz{font-family:"Noto Sans SC",sans-serif}
+.brush{font-family:"Ma Shan Zheng","Noto Sans SC",serif;font-weight:400}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:12px}
+.sr{position:absolute;left:-9999px}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.side,.info{display:none}
+
+/* Thanh trên: nổi trên bản đồ */
+.top{position:sticky;top:0;z-index:8;padding:10px 12px;display:flex;gap:8px;align-items:center;background:linear-gradient(var(--mist) 60%,rgba(230,240,242,0))}
+.region{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border-radius:16px;padding:6px 12px 6px 6px;box-shadow:0 2px 0 rgba(58,54,66,.08)}
+.region .seal{width:38px;height:38px;border-radius:12px;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:1.5rem;flex:none}
+.region b{display:block;font-weight:900;line-height:1.1}
+.region small{color:var(--ink-2);font-weight:700;font-size:.74rem}
+.bar{height:6px;border-radius:3px;background:#E9E2D6;margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:38%;background:var(--jade);border-radius:3px}
+.pill{background:rgba(255,255,255,.85);border-radius:999px;padding:8px 10px;font-weight:800;font-size:.82rem;white-space:nowrap;box-shadow:0 2px 0 rgba(58,54,66,.08)}
+
+/* Bản đồ */
+.mapwrap{position:relative;max-width:520px;margin:-58px auto 0}
+.map{position:relative;width:100%}
+.map svg.scene{display:block;width:100%;height:auto}
+.node{position:absolute;transform:translate(-50%,-50%);width:76px;height:76px;display:grid;place-items:center}
+.pad{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.3rem;color:#fff;position:relative;
+  background:radial-gradient(circle at 35% 30%,#8FD8B4,var(--jade) 55%,var(--jade-d));box-shadow:0 6px 0 #2F7558,0 10px 14px rgba(47,117,88,.25)}
+.pad::before{content:"";position:absolute;inset:6px;border-radius:50%;border:2px dashed rgba(255,255,255,.55)}
+.node.now .pad{width:74px;height:74px;font-size:1.6rem;background:radial-gradient(circle at 35% 30%,#FFC3AE,var(--coral) 55%,var(--coral-d));box-shadow:0 7px 0 #B44A36,0 0 0 8px rgba(242,131,107,.22),0 0 34px 10px rgba(255,214,170,.85)}
+.node.now .pad::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:3px solid rgba(242,131,107,.5);animation:halo 2s ease-out infinite}
+@keyframes halo{from{transform:scale(.8);opacity:1}to{transform:scale(1.25);opacity:0}}
+.node.lock .pad{background:radial-gradient(circle at 35% 30%,#FFFFFF,#EEE7DC 60%,#DCD2C3);color:#B3A994;box-shadow:0 5px 0 #CBBFAC;font-size:1.05rem}
+.node.lock .pad::before{border-color:rgba(179,169,148,.5)}
+.stars{position:absolute;top:-12px;display:flex;gap:1px;font-size:.95rem;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15));z-index:1}
+.stars i{font-style:normal;color:var(--gold)} .stars i.off{color:rgba(255,255,255,.9)}
+.label{position:absolute;white-space:nowrap;background:rgba(255,255,255,.94);border-radius:999px;padding:4px 10px 4px 5px;font-weight:800;font-size:.78rem;display:flex;gap:6px;align-items:center;box-shadow:0 2px 0 rgba(58,54,66,.1);pointer-events:none}
+.label .hz{width:22px;height:22px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-size:.8rem;color:var(--coral-d)}
+.label.r{left:70px}.label.l{right:70px}
+.node.now .label{background:var(--ink);color:#fff}
+.node.now .label.r{left:80px}.node.now .label.l{right:80px}
+.node.now .label .hz{background:var(--coral);color:#fff}
+.node.lock .label{color:#9C937F}
+.topic-sign{position:absolute;transform:translate(-50%,-50%);background:#FFFDF8;border:2px solid #E2C99C;border-radius:10px;padding:3px 10px 5px;text-align:center;box-shadow:0 3px 0 #D8B985;pointer-events:none}
+.topic-sign b{font-size:.74rem;display:block;white-space:nowrap}
+.topic-sign .brush{font-size:1.3rem;color:var(--coral-d);line-height:1.1}
+.panda{position:absolute;width:52px;transform:translate(-50%,-100%);animation:bob 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes bob{50%{transform:translate(-50%,-106%)}}
+.gate-btn{position:absolute;transform:translate(-50%,-50%);background:var(--paper);border-radius:16px;padding:8px 14px;font-weight:900;font-size:.82rem;box-shadow:0 3px 0 #CBBFAC;display:flex;gap:6px;align-items:center;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.node.now .pad::after,.panda{animation:none}}
+
+/* Thẻ "Học tiếp" cố định + thanh tab */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 10px calc(8px + env(safe-area-inset-bottom));pointer-events:none}
+.go{pointer-events:auto;max-width:500px;margin:0 auto 8px;display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:20px;padding:10px;box-shadow:0 4px 0 rgba(58,54,66,.1),0 10px 24px rgba(58,54,66,.12)}
+.go .ic{width:52px;height:52px;border-radius:16px;background:var(--sand);display:grid;place-items:center;font-size:1.7rem;color:var(--coral-d)}
+.go b{display:block;font-weight:900}
+.go small{color:var(--ink-2);font-weight:700;font-size:.76rem}
+.steps{display:flex;gap:3px;margin-top:5px}
+.steps i{width:22px;height:5px;border-radius:3px;background:#E9E2D6}
+.steps i.on{background:var(--jade)} .steps i.cur{background:var(--coral)}
+.cta{background:var(--coral);color:#fff;font-weight:900;border-radius:14px;padding:12px 16px;box-shadow:0 4px 0 var(--coral-d)}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 var(--coral-d)}
+.tabs{pointer-events:auto;max-width:500px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);background:var(--paper);border-radius:20px;padding:6px;box-shadow:0 4px 0 rgba(58,54,66,.1)}
+.tabs a{display:grid;justify-items:center;gap:1px;padding:6px 0;text-decoration:none;color:var(--ink-2);font-weight:800;font-size:.66rem;border-radius:14px}
+.tabs a .hz{font-size:1.15rem}
+.tabs a[aria-current=page]{background:var(--mint);color:var(--jade-d)}
+
+/* Bảng chi tiết */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:520px;margin:0 auto;background:var(--cream);border-radius:26px 26px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.scrim{position:fixed;inset:0;background:rgba(58,54,66,.3);z-index:29;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet h2{margin:2px 0;font-weight:900}
+.sheet .k{color:var(--coral-d);font-weight:900;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.words span{background:var(--paper);border-radius:14px;padding:8px 10px;font-size:1.3rem;box-shadow:0 2px 0 rgba(58,54,66,.08)}
+.words small{display:block;font-family:"Nunito";font-weight:800;font-size:.68rem;color:var(--ink-2)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:var(--paper);border-radius:14px;padding:12px 16px;font-weight:900;box-shadow:0 3px 0 rgba(58,54,66,.1)}
+.sheet{max-height:86vh;overflow:auto}
+
+/* Nút đổi kiểu hiển thị chặng con (chỉ có trong bản mẫu) */
+.kind{position:fixed;top:66px;right:10px;z-index:9;display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.94);border-radius:999px;padding:3px;box-shadow:0 2px 0 rgba(58,54,66,.1);font-weight:800;font-size:.72rem}
+.kind span{padding:0 4px 0 8px;color:var(--ink-2)}
+.kind button{padding:6px 10px;border-radius:999px;font-weight:900}
+.kind button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* Kiểu 1 — Đá lót đường: chặng con là viên đá trên bản đồ */
+.stones{display:none}
+body[data-kind="1"] .stones{display:contents}
+.stone{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.62rem;background:#FFFDF8;color:#9C937F;border:2px solid #EADFCB;box-shadow:0 3px 0 #D8CFC0;z-index:2}
+.stone.done{background:var(--jade);color:#fff;border-color:#4FA07E;box-shadow:0 3px 0 #2F7558}
+.stone.now{width:36px;height:36px;font-size:.7rem;background:var(--coral);color:#fff;border-color:var(--coral-d);box-shadow:0 3px 0 #B44A36,0 0 0 6px rgba(242,131,107,.25)}
+.stone-tip{position:absolute;transform:translateY(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:.72rem;border-radius:999px;padding:4px 9px;white-space:nowrap;pointer-events:none;z-index:2}
+
+/* Kiểu 2 — Bậc thang: danh sách chặng con nối bằng đường dọc */
+.ladder{display:grid;margin:12px 0 14px}
+.rung{display:grid;grid-template-columns:44px 34px 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 6px;border-radius:14px;position:relative}
+.rung:hover{background:#fff}
+.rung .no{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.85rem;background:#FFFDF8;border:2px solid #EADFCB;color:#9C937F;position:relative;z-index:1}
+.rung:not(:last-child)::before{content:"";position:absolute;left:26px;top:50%;height:100%;width:4px;background:#EADFCB}
+.rung.done:not(:last-child)::before{background:var(--jade)}
+.rung.done .no{background:var(--jade);border-color:#4FA07E;color:#fff}
+.rung.now{background:#fff}
+.rung.now .no{background:var(--coral);border-color:var(--coral-d);color:#fff;box-shadow:0 0 0 5px rgba(242,131,107,.22)}
+.rung .ic{width:34px;height:34px;border-radius:10px;background:var(--sand);display:grid;place-items:center;color:var(--coral-d)}
+.rung b{display:block;font-weight:900}
+.rung small{color:var(--ink-2);font-weight:700;font-size:.74rem}
+.rung .st{font-size:.74rem;font-weight:900;color:var(--ink-2);white-space:nowrap}
+.rung.done .st{color:#D9A21F}
+.rung.now .st{color:var(--coral-d)}
+.rung.todo{opacity:.62}
+
+/* Kiểu 3 — Đảo nhỏ: phóng to bài thành bản đồ con có 6 lá sen */
+.island{position:fixed;inset:0;z-index:25;background:linear-gradient(#E6F0F2,#DFF1EA 35%,#CDEBE3);display:flex;flex-direction:column}
+.island[hidden]{display:none}
+.isl-top{display:flex;gap:10px;align-items:center;padding:12px;max-width:520px;width:100%;margin:0 auto}
+.isl-top .back{background:#fff;border-radius:14px;padding:10px 12px;font-weight:900;box-shadow:0 3px 0 rgba(58,54,66,.1)}
+.isl-top b{display:block;font-weight:900}
+.isl-top small{color:var(--ink-2);font-weight:700;font-size:.76rem}
+.isl-map{position:relative;flex:1;max-width:420px;width:100%;margin:0 auto}
+.isl-map svg{position:absolute;inset:0;width:100%;height:100%}
+.lily{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px}
+.lily .leaf{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;font-size:1rem;position:relative;
+  background:radial-gradient(circle at 35% 30%,#8FD8B4,var(--jade) 55%,var(--jade-d));box-shadow:0 5px 0 #2F7558}
+.lily .leaf::after{content:"";position:absolute;top:50%;right:-2px;width:22px;height:4px;background:#D6EEE7;transform:rotate(-30deg);transform-origin:right}
+.lily.now .leaf{width:72px;height:72px;background:radial-gradient(circle at 35% 30%,#FFC3AE,var(--coral) 55%,var(--coral-d));box-shadow:0 6px 0 #B44A36,0 0 26px 8px rgba(255,214,170,.9)}
+.lily.todo .leaf{background:radial-gradient(circle at 35% 30%,#fff,#EEE7DC 60%,#DCD2C3);color:#A99F8A;box-shadow:0 4px 0 #CBBFAC}
+.lily .cap{background:rgba(255,255,255,.94);border-radius:999px;padding:3px 9px;font-weight:800;font-size:.72rem;white-space:nowrap;box-shadow:0 2px 0 rgba(58,54,66,.08)}
+.lily.now .cap{background:var(--ink);color:#fff}
+.lily .st3{font-size:.72rem;color:var(--gold);height:.9rem}
+.isl-go{padding:10px 12px calc(14px + env(safe-area-inset-bottom));max-width:500px;width:100%;margin:0 auto}
+.isl-go .cta{width:100%;font-size:1rem}
+@media (min-width:960px){.kind{top:14px;right:316px}}
+
+/* Nhánh mọc ngay trên bản đồ */
+.node,.topic-sign,.panda{transition:left .35s ease,top .35s ease}
+.node.open .pad{box-shadow:0 6px 0 #2F7558,0 0 0 6px #fff,0 0 0 10px var(--ink)}
+.node.now.open .pad{box-shadow:0 7px 0 #B44A36,0 0 0 6px #fff,0 0 0 10px var(--ink),0 0 34px 10px rgba(255,214,170,.85)}
+body:not([data-kind]) .stones,.stones{display:none}
+.stone{animation:popin .25s ease-out backwards}
+.stone:nth-of-type(2){animation-delay:.04s}.stone:nth-of-type(3){animation-delay:.08s}.stone:nth-of-type(4){animation-delay:.12s}.stone:nth-of-type(5){animation-delay:.16s}.stone:nth-of-type(6){animation-delay:.2s}
+.stone.todo{background:#FFFDF8}
+.stone.lock{opacity:.6}
+.stone[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+@keyframes popin{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}}
+.fan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.bub{position:absolute;left:12px;right:12px;z-index:5;background:var(--cream);border-radius:22px;padding:12px 12px 12px;box-shadow:0 6px 0 rgba(58,54,66,.08),0 14px 30px rgba(58,54,66,.18);animation:bubin .22s ease-out}
+@keyframes bubin{from{opacity:0;margin-top:-8px}}
+.bub .arrow{position:absolute;top:-10px;width:22px;height:22px;background:var(--cream);transform:rotate(45deg);border-radius:4px}
+.bub.up .arrow{top:auto;bottom:-10px}
+.bub-h{display:flex;align-items:center;gap:8px;margin:0 2px 6px}
+.bub-h b{font-weight:900}
+.bub-h small{color:var(--ink-2);font-weight:700;font-size:.74rem;margin-left:auto}
+.bub .x{width:30px;height:30px;border-radius:50%;background:#fff;font-weight:900;flex:none;box-shadow:0 2px 0 rgba(58,54,66,.08)}
+.twig{display:grid;grid-template-columns:repeat(6,1fr);position:relative;margin:4px 0 10px}
+.twig::before{content:"";position:absolute;left:8%;right:8%;top:30px;height:4px;background:#EADFCB;border-radius:2px}
+.twig .fill{position:absolute;left:8%;top:30px;height:4px;background:var(--jade);border-radius:2px}
+.tw{display:grid;justify-items:center;gap:3px;position:relative;z-index:1;font-weight:800;font-size:.66rem;color:var(--ink-2);padding:0 0 2px;border-radius:12px}
+.tw i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:.72rem;background:#FFFDF8;border:2px solid #EADFCB;color:#9C937F}
+.tw.done i{background:var(--jade);border-color:#4FA07E;color:#fff}
+.tw.now i{background:var(--coral);border-color:var(--coral-d);color:#fff}
+.tw[aria-pressed=true]{color:var(--ink)}
+.tw[aria-pressed=true] i{box-shadow:0 0 0 3px var(--cream),0 0 0 6px var(--ink)}
+.tw .s{color:#E0A92A;font-size:.58rem;height:.75rem;line-height:.75rem}
+.bub-f{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px 10px 10px 12px}
+.bub-f span{flex:1;min-width:0}
+.bub-f b{display:block;font-weight:900}
+.bub-f small{color:var(--ink-2);font-weight:700;font-size:.74rem}
+.tip{position:absolute;transform:translate(-50%,calc(-100% - 44px));background:var(--ink);color:#fff;font-weight:800;font-size:.8rem;padding:8px 12px;border-radius:14px;white-space:nowrap;z-index:6;animation:bubin .2s ease-out;display:flex;gap:8px;align-items:center}
+.tip-go{background:var(--coral);color:#fff;border-radius:10px;padding:5px 10px;font-weight:900}
+.cta:disabled{background:#D8CFC0;box-shadow:0 4px 0 #BFB4A2;cursor:not-allowed}
+
+/* Bản đồ ghép từ nhiều khối: [phần trên] + [nhánh chèn vào] + [phần dưới] */
+.blk{position:relative;width:100%}
+.blk>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0}
+.blk.branch{animation:grow .45s ease-out}
+@keyframes grow{from{opacity:.2}}
+.blk.branch .grow{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .1s ease-out forwards;opacity:.75}
+@keyframes draw{to{stroke-dashoffset:0}}
+.label em{font-style:normal;margin-left:2px;color:var(--coral-d)}
+.node.now .label em{color:#FFD3C7}
+.node.open .label{background:var(--ink);color:#fff}
+
+/* Bệ chặng con trên nhánh */
+.node.sub{width:68px;height:68px;animation:popin .35s ease-out backwards;animation-delay:calc(.12s + var(--i) * .09s)}
+.node.sub .pad{width:54px;height:54px;font-size:1rem}
+.node.sub.now .pad{width:62px;height:62px;font-size:1.1rem}
+.node.sub.todo .pad{background:radial-gradient(circle at 35% 30%,#FFFFFF,#F4EEE4 60%,#E4DACB);color:#9C937F;box-shadow:0 5px 0 #CBBFAC}
+.node.sub.todo .pad::before{border-color:rgba(179,169,148,.45)}
+.node.sub.sel .pad{outline:3px solid var(--ink);outline-offset:4px}
+.node:focus-visible{outline:none}
+.node:focus-visible .pad{outline:3px solid var(--coral-d);outline-offset:5px}
+.node.sub .label{padding:5px 12px 5px 5px;border-radius:16px;white-space:normal;width:max-content;max-width:min(150px,38vw)}
+.node.sub .label.r{left:62px}.node.sub .label.l{right:62px}
+.mapwrap{overflow-x:clip}
+.node.sub .label .lt{display:grid;line-height:1.15}
+.node.sub .label .lt b{font-weight:900;font-size:.8rem}
+.node.sub .label .lt small{font-weight:700;font-size:.68rem;color:var(--ink-2)}
+.node.sub.sel .label{background:var(--ink);color:#fff}
+.node.sub.sel .label .lt small{color:#D9D3E0}
+.node.sub.todo .label{color:#8E8574}
+@keyframes popin{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
+.fork-sign{position:absolute;transform:translate(-50%,-50%);background:#FFFDF8;border:2px solid #E2C99C;border-radius:14px;padding:6px 12px 8px;text-align:center;box-shadow:0 3px 0 #D8B985;display:grid;justify-items:center;gap:1px;z-index:2}
+.fork-sign .brush{font-size:1.5rem;color:var(--coral-d);line-height:1}
+.fork-sign b{font-size:.8rem;font-weight:900;white-space:nowrap}
+.fork-sign small{font-size:.68rem;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.fork-sign.end{border-style:dashed;box-shadow:none;background:rgba(255,253,248,.9)}
+.fold{margin-top:5px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:.72rem}
+.toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:.86rem;padding:10px 16px;border-radius:14px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1}
+@media (min-width:960px){.toast{left:calc(230px + (100% - 530px) / 2)}}
+@media (prefers-reduced-motion:reduce){.node.sub,.blk.branch,.blk.branch .grow{animation:none}.blk.branch .grow{stroke-dashoffset:0}}
+
+@media (min-width:960px){
+  .app{grid-template-columns:230px minmax(0,1fr) 300px}
+  .side{display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;padding:20px 14px;background:var(--cream)}
+  .side .brand{display:flex;gap:10px;align-items:center;font-weight:900;font-size:1.1rem;margin-bottom:14px}
+  .side .brand .hz{width:36px;height:36px;border-radius:12px;background:var(--coral);color:#fff;display:grid;place-items:center}
+  .side a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;text-decoration:none;color:var(--ink-2);font-weight:800}
+  .side a[aria-current=page]{background:var(--mint);color:var(--jade-d)}
+  .tabs{display:none}
+  .info{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;padding:20px 16px;background:var(--cream)}
+  .card{background:var(--paper);border-radius:20px;padding:16px;box-shadow:0 3px 0 rgba(58,54,66,.08)}
+  .card h3{margin:0 0 10px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .lands{display:grid;gap:8px}
+  .lands div{display:flex;gap:10px;align-items:center;font-weight:800}
+  .lands .brush{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;flex:none}
+  .lands small{display:block;color:var(--ink-2);font-weight:700;font-size:.74rem}
+  .dock{left:230px;right:300px}
+}
+</style>
+</head>
+<body data-kind="1">
+<div class="app">
+  <aside class="side" aria-label="Thanh bên">
+    <div class="brand"><span class="hz">汉</span>HánFlash</div>
+    <a href="#" aria-current="page"><span class="hz">路</span>Hành trình</a>
+    <a href="#"><span class="hz">听</span>Nghe chép</a>
+    <a href="#"><span class="hz">聊</span>Nói chuyện AI</a>
+    <a href="#"><span class="hz">典</span>Từ điển</a>
+    <a href="#"><span class="hz">⋯</span>Thêm</a>
+  </aside>
+
+  <div>
+    <header class="top">
+      <div class="region"><span class="seal brush" aria-hidden="true">荷</span>
+        <div style="flex:1;min-width:0"><b>HSK 1 · Vườn Sen</b><small>5/13 bài · 13 ⭐</small><div class="bar"><i></i></div></div></div>
+      <span class="pill" title="Chuỗi ngày">🔥 4</span>
+      <span class="pill" title="Đã lưu vào tài khoản">☁ melan</span>
+    </header>
+    <h1 class="sr">Hành trình — HSK 1 Vườn Sen</h1>
+    <div class="mapwrap"><div class="map" id="map"></div></div>
+    <div style="height:180px"></div>
+  </div>
+
+  <aside class="info" aria-label="Thông tin">
+    <div class="card"><h3>Các vùng đất</h3>
+      <div class="lands">
+        <div><span class="brush" style="background:#E3F1DC;color:#4F8F5B">竹</span><span>Làng Tre · Pinyin<small>✓ Đã qua · 12/12 ⭐</small></span></div>
+        <div><span class="brush" style="background:#FDE3DC;color:var(--coral-d)">荷</span><span>Vườn Sen · HSK 1<small>Đang ở đây · 5/13 bài</small></span></div>
+        <div><span class="brush" style="background:#E3ECF2;color:#5C7C94">山</span><span>Núi Mây · HSK 2<small>🔒 hoặc nhảy cóc</small></span></div>
+        <div><span class="brush" style="background:#FBEBD0;color:#B9822A">城</span><span>Kinh Thành Đèn Lồng · HSK 3<small>🔒</small></span></div>
+      </div></div>
+    <div class="card"><h3>Tuần này</h3><b style="font-size:1.6rem">86</b> từ đã gặp · <b>42′</b> học</div>
+  </aside>
+</div>
+
+<div class="dock">
+  <div class="go">
+    <span class="ic brush" aria-hidden="true">家</span>
+    <div><b>6.3 · Từ mới (phần 2)</b><small>Bài 6 · Người thân trong nhà · còn ~10′</small>
+      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i></div></div>
+    <button class="cta" data-sub="6.3">Học tiếp</button>
+  </div>
+  <nav class="tabs" aria-label="Điều hướng chính">
+    <a href="#" aria-current="page"><span class="hz">路</span>Hành trình</a>
+    <a href="#"><span class="hz">听</span>Nghe chép</a>
+    <a href="#"><span class="hz">聊</span>Nói AI</a>
+    <a href="#"><span class="hz">典</span>Từ điển</a>
+    <a href="#"><span class="hz">⋯</span>Thêm</a>
+  </nav>
+</div>
+
+
+<script>
+/* ---------- Dữ liệu mẫu ---------- */
+const LESSONS = [
+  ['好', 'Xin chào', 'Chào hỏi', 3], ['谢', 'Cảm ơn', 'Chào hỏi', 3], ['名', 'Hỏi tên', 'Chào hỏi', 2], ['国', 'Quốc tịch', 'Chào hỏi', 3],
+  ['家', 'Nhà tôi', 'Gia đình', 2], ['妈', 'Người thân', 'Gia đình', -1], ['岁', 'Hỏi tuổi', 'Gia đình', 0], ['工', 'Nghề nghiệp', 'Gia đình', 0],
+  ['一', 'Đếm số', 'Số & thời gian', 0], ['点', 'Mấy giờ', 'Số & thời gian', 0], ['号', 'Ngày tháng', 'Số & thời gian', 0],
+  ['菜', 'Gọi món', 'Ăn uống', 0], ['茶', 'Uống trà', 'Ăn uống', 0],
+];
+const NOW = 6, W = 400, H = 2100;
+
+/* ---------- Vẽ phong cảnh (SVG) ---------- */
+const rnd = (a => () => (a = (a * 9301 + 49297) % 233280) / 233280)(7);
+const g = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
+const bamboo = (x, y, s = 1) => g(x, y, s, [0, 14, 26].map((dx, i) => {
+  const h = 120 - i * 18;
+  return `<rect x="${dx}" y="${-h}" width="7" height="${h}" rx="3" fill="${i % 2 ? '#7FBF95' : '#69B184'}"/>` +
+    [0.3, 0.55, 0.8].map(t => `<rect x="${dx - 1}" y="${-h * t}" width="9" height="2.5" rx="1" fill="#4E9A6C"/>`).join('') +
+    [0.25, 0.5].map((t, k) => `<ellipse cx="${dx + (k ? 16 : -10)}" cy="${-h * t}" rx="13" ry="4" fill="#8ACB9E" transform="rotate(${k ? -25 : 25} ${dx + (k ? 16 : -10)} ${-h * t})"/>`).join('');
+}).join(''));
+const blossom = (x, y, s = 1) => g(x, y, s, `<path d="M0 0 C 4 -30 -6 -50 4 -70 M2 -45 C 14 -55 22 -58 30 -70" stroke="#8C6A5A" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+  Array.from({ length: 16 }, () => { const a = rnd() * 6.28, r = 12 + rnd() * 26; return `<circle cx="${8 + Math.cos(a) * r}" cy="${-70 + Math.sin(a) * r * .7}" r="${7 + rnd() * 6}" fill="${rnd() > .4 ? '#F8C3CB' : '#FBD9DE'}"/>`; }).join(''));
+const lantern = (x, y, s = 1) => g(x, y, s, `<circle r="22" fill="#FFD9A8" opacity=".45"/><line x1="0" y1="-26" x2="0" y2="-16" stroke="#8C6A5A" stroke-width="2"/>
+  <rect x="-9" y="-16" width="18" height="24" rx="8" fill="#F2836B"/><rect x="-6" y="-18" width="12" height="3" rx="1" fill="#F6C453"/><rect x="-6" y="7" width="12" height="3" rx="1" fill="#F6C453"/><line x1="0" y1="10" x2="0" y2="18" stroke="#F6C453" stroke-width="2"/>`);
+const post = (x, y) => g(x, y, 1, `<rect x="-3" y="-60" width="6" height="60" fill="#B08A70"/><rect x="-14" y="-62" width="28" height="4" rx="2" fill="#8C6A5A"/>`) + lantern(x - 9, y - 34, .7) + lantern(x + 9, y - 34, .7);
+const pond = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#BFE3DE"/><ellipse cx="${x}" cy="${y - 3}" rx="${rx - 8}" ry="${ry - 6}" fill="#CFEDE8"/>` +
+  Array.from({ length: 4 }, (_, i) => { const px = x - rx * .55 + i * rx * .38, py = y + (i % 2 ? -ry * .3 : ry * .25);
+    return `<ellipse cx="${px}" cy="${py}" rx="13" ry="7" fill="#7CC39A"/><path d="M${px} ${py} l12 -2" stroke="#5FA884" stroke-width="1.5"/>` +
+      (i % 2 ? '' : `<g transform="translate(${px + 3} ${py - 6})">${[-30, 0, 30].map(r => `<ellipse rx="4" ry="8" fill="#F7A8B8" transform="rotate(${r}) translate(0 -3)"/>`).join('')}<circle r="2.5" fill="#F6C453"/></g>`); }).join('');
+const house = (x, y, s = 1) => g(x, y, s, `<rect x="-26" y="-30" width="52" height="30" fill="#FFF3E2"/><rect x="-8" y="-20" width="16" height="20" fill="#C9826B"/>
+  <path d="M-40 -28 Q -30 -34 -26 -44 L 26 -44 Q 30 -34 40 -28 Q 0 -36 -40 -28 Z" fill="#5C7C94"/><rect x="-24" y="-48" width="48" height="5" rx="2" fill="#4A6880"/>`);
+const pagoda = (x, y, s = 1) => g(x, y, s, [0, 1, 2].map(i => { const w = 34 - i * 8, yy = -i * 22;
+  return `<rect x="${-w / 2 + 4}" y="${yy - 16}" width="${w - 8}" height="16" fill="#FFF3E2"/><path d="M${-w / 2 - 8} ${yy - 14} Q ${-w / 2} ${yy - 18} ${-w / 2 + 2} ${yy - 24} L ${w / 2 - 2} ${yy - 24} Q ${w / 2} ${yy - 18} ${w / 2 + 8} ${yy - 14} Z" fill="#F2836B"/>`; }).join('') + `<line x1="0" y1="-70" x2="0" y2="-84" stroke="#F6C453" stroke-width="3"/>`);
+const cloud = (x, y, s = 1) => g(x, y, s, `<g fill="#FFFFFF" opacity=".9"><ellipse cx="0" cy="0" rx="34" ry="12"/><circle cx="-12" cy="-8" r="13"/><circle cx="10" cy="-12" r="16"/></g>`);
+const rock = (x, y, s = 1) => g(x, y, s, `<ellipse rx="16" ry="9" fill="#C9D3CF"/><ellipse cx="-4" cy="-3" rx="8" ry="4" fill="#DCE4E1"/>`);
+const bush = (x, y, s = 1) => g(x, y, s, `<circle cx="-12" r="14" fill="#8ACB9E"/><circle cx="8" cy="-4" r="17" fill="#7CC39A"/><circle cx="22" cy="2" r="11" fill="#95D2A8"/>`);
+
+/* Phần tranh dùng chung: trả về nội dung bên trong <svg>, để cắt thành nhiều khối khi bản đồ mở nhánh */
+function sceneInner(pathD, extra) {
+  const mountains = [['#DCE8EE', 300, .9], ['#C9DCE4', 360, .9], ['#B5CFD9', 430, 1]].map(([c, base, o], i) =>
+    `<path d="M0 ${base} ${Array.from({ length: 5 }, (_, k) => `Q ${k * 80 + 40} ${base - 140 - (k + i) % 3 * 50} ${k * 80 + 80} ${base - 20}`).join(' ')} L400 ${base + 140} L0 ${base + 140} Z" fill="${c}" opacity="${o}"/>`).join('');
+  return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="${H}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E6F0F2"/><stop offset=".3" stop-color="#EAF5EE"/><stop offset=".75" stop-color="#E3F4EA"/><stop offset="1" stop-color="#FBEFDF"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#sky)"/>
+  ${mountains}
+  <path d="M0 540 C 90 490 160 520 220 505 S 340 470 400 520 L400 760 L0 760 Z" fill="#E4F1EA"/>
+  <path d="M0 600 C 120 560 260 590 400 570 L400 760 L0 760 Z" fill="#E6F4EC"/>
+  ${pagoda(318, 300, 1)}${cloud(80, 150, 1)}${cloud(300, 210, .8)}${cloud(150, 360, .7)}
+  <text x="60" y="260" font-family="Ma Shan Zheng" font-size="44" fill="#9DB6C2" opacity=".8">山</text>
+  <g transform="translate(200 470)"><rect x="-80" y="-70" width="160" height="80" rx="6" fill="#F3E6D3"/><path d="M-80 -70 h160 l-10 -14 h-140 z" fill="#5C7C94"/>
+    <circle cy="-22" r="38" fill="#CFE3EA"/><circle cy="-22" r="38" fill="none" stroke="#E2C99C" stroke-width="5"/></g>
+  ${post(110, 580)}${post(300, 620)}
+  ${pond(310, 770, 70, 34)}${blossom(60, 840, 1.1)}${bamboo(335, 1000, .9)}${bush(50, 1030, 1)}
+  ${pond(85, 1170, 62, 30)}${blossom(335, 1230, 1)}${lantern(372, 1110, 1)}${lantern(30, 930, .9)}
+  <path d="M0 1330 C 100 1300 160 1370 240 1340 S 360 1300 400 1320 L400 1360 C 350 1345 300 1390 230 1380 S 90 1350 0 1372 Z" fill="#BFE3DE"/>
+  ${rock(40, 1398)}${rock(372, 1302, .8)}
+  ${blossom(330, 1520, .9)}${bush(335, 1580, .9)}${pond(70, 1510, 54, 26)}${lantern(375, 1650, .8)}
+  <text x="295" y="1700" font-family="Ma Shan Zheng" font-size="38" fill="#A9C9A4" opacity=".9">竹</text>
+  ${house(325, 1830, 1)}${house(70, 1910, .9)}${bamboo(14, 1800, 1)}${bamboo(350, 2000, 1.1)}${bamboo(26, 2075, .9)}${bush(265, 2010)}${rock(150, 2060)}
+  ${road(pathD)}${extra}`;
+}
+const road = (dd, w = 1) => `<path d="${dd}" fill="none" stroke="#E8D6B5" stroke-width="${34 * w}" stroke-linecap="round"/>
+  <path d="${dd}" fill="none" stroke="#FFF8EA" stroke-width="${26 * w}" stroke-linecap="round"/>
+  <path d="${dd}" fill="none" stroke="#FFE3B0" stroke-width="${7 * w}" stroke-linecap="round" stroke-dasharray="2 14"/>`;
+
+/* ---------- Đường chính uốn lượn từ dưới lên ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const pts = [];
+for (let i = 0, y = H - 70; y > 560; i++, y -= 150) pts.push([i % 2 ? 285 : 115, y]);
+pts.push([200, 470]);
+let d = `M${pts[0][0]} ${pts[0][1]}`;
+for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; d += ` C ${x0} ${y0 - 80} ${x1} ${y1 + 80} ${x1} ${y1}`; }
+const meas = document.createElementNS(NS, 'svg'); meas.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); meas.appendChild(path); document.body.appendChild(meas);
+const len = path.getTotalLength();
+const at = t => { const p = path.getPointAtLength(len * t); return [p.x, p.y]; };
+const BRIDGE = (() => { let best = 0, bd = 1e9; for (let t = 0; t <= 1; t += .002) { const [, y] = at(t), dd = Math.abs(y - 1350); if (dd < bd) { bd = dd; best = t; } }
+  const [bx, by] = at(best);
+  return `<g transform="translate(${bx} ${by + 4})"><path d="M-30 6 Q 0 -18 30 6" stroke="#C9826B" stroke-width="7" fill="none"/>
+  <path d="M-30 -6 Q 0 -30 30 -6" stroke="#F2836B" stroke-width="4" fill="none"/>${[-20, -7, 7, 20].map(x => `<line x1="${x}" y1="${x * x / 60 - 16}" x2="${x}" y2="${x * x / 60 - 4}" stroke="#C9826B" stroke-width="3"/>`).join('')}</g>`; })();
+const INNER = sceneInner(d, BRIDGE);
+
+/* ---------- Dữ liệu chặng con: mỗi bài = 6 chặng 2–3 phút ---------- */
+const SUBS = [
+  ['温', 'Ôn nhanh', '5 từ cũ sắp quên', '2′'],
+  ['新', 'Từ mới · phần 1', '爸爸 · 妈妈 · 哥哥', '3′'],
+  ['新', 'Từ mới · phần 2', '姐姐 · 弟弟 · 妹妹', '3′'],
+  ['话', 'Hội thoại', '“Nhà bạn có mấy người?” · 4 câu', '3′'],
+  ['听', 'Nghe chép', 'Nghe 3 câu, gõ pinyin + số thanh', '2′'],
+  ['说', 'Nhại & nói', 'Đọc theo, máy chấm thanh điệu', '2′'],
+];
+const NOWSUB = 3;
+const lessonState = n => n < NOW ? 'done' : n === NOW ? 'now' : 'lock';
+const subState = (n, k) => n < NOW ? 'done' : n > NOW ? 'lock' : k < NOWSUB ? 'done' : k === NOWSUB ? 'now' : 'todo';
+const subStars = (n, k) => (n * 7 + k * 3) % 5 === 0 ? 2 : 3;
+const subInfo = (n, k) => n === 6 || (k !== 2 && k !== 3) ? SUBS[k - 1][2] : '3 từ mới';
+
+const NODES = LESSONS.map(([hz, title, topic, stars], i) => { const [x, y] = at(.03 + i * .88 / (LESSONS.length - 1)); return { n: i + 1, hz, title, topic, stars, x, y }; });
+const PANDA = `<ellipse cx="30" cy="66" rx="18" ry="4" fill="rgba(58,54,66,.15)"/>
+  <ellipse cx="30" cy="48" rx="17" ry="16" fill="#fff"/><ellipse cx="30" cy="50" rx="10" ry="9" fill="#F3EEE6"/>
+  <ellipse cx="15" cy="58" rx="6" ry="8" fill="#3A3642"/><ellipse cx="45" cy="58" rx="6" ry="8" fill="#3A3642"/>
+  <circle cx="16" cy="12" r="7" fill="#3A3642"/><circle cx="44" cy="12" r="7" fill="#3A3642"/><circle cx="30" cy="25" r="17" fill="#fff"/>
+  <ellipse cx="23" cy="25" rx="5" ry="6" fill="#3A3642" transform="rotate(-20 23 25)"/><ellipse cx="37" cy="25" rx="5" ry="6" fill="#3A3642" transform="rotate(20 37 25)"/>
+  <circle cx="24" cy="24" r="1.8" fill="#fff"/><circle cx="38" cy="24" r="1.8" fill="#fff"/>
+  <ellipse cx="30" cy="31" rx="2.6" ry="2" fill="#3A3642"/><circle cx="19" cy="32" r="3" fill="#F8C3CB"/><circle cx="41" cy="32" r="3" fill="#F8C3CB"/>
+  <path d="M20 44 q-8 -2 -10 -10" stroke="#3A3642" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <rect x="6" y="20" width="4" height="16" rx="2" fill="#69B184" transform="rotate(-20 8 28)"/>`;
+const panda = (style) => `<svg class="panda" style="${style}" viewBox="0 0 60 70" aria-hidden="true">${PANDA}</svg>`;
+
+let openN = null, selK = null;
+const map = document.getElementById('map');
+
+/* Một khối bản đồ = một lát tranh (y0 → y0+h) + lớp nút bấm phủ lên */
+const block = (y0, h, svgInner, overlay, cls = '') =>
+  `<div class="blk ${cls}" style="aspect-ratio:${W}/${h}"><svg viewBox="0 ${y0} ${W} ${h}" preserveAspectRatio="none" aria-hidden="true">${svgInner}</svg><div class="ov">${overlay}</div></div>`;
+const P = (x, y, y0, h) => `left:${x / W * 100}%;top:${(y - y0) / h * 100}%`;
+
+function mainOverlay(y0, h) {
+  const inside = y => y >= y0 && y < y0 + h;
+  let html = '', lastTopic = '';
+  NODES.forEach(nd => {
+    const { n, hz, title, topic, stars, x, y } = nd, s = lessonState(n), side = x < 200 ? 'r' : 'l';
+    if (topic !== lastTopic) { lastTopic = topic; const sy = y + 55;
+      if (inside(sy)) html += `<div class="topic-sign" style="${P(x < 200 ? Math.min(330, x + 170) : Math.max(70, x - 170), sy, y0, h)}"><span class="brush">${hz}</span><b>${topic}</b></div>`; }
+    if (!inside(y)) return;
+    html += `<button class="node ${s} ${openN === n ? 'open' : ''}" style="${P(x, y, y0, h)}" data-node="${n}" aria-expanded="${openN === n}"
+      aria-label="Bài ${n}: ${title}, ${s === 'done' ? `đã xong, ${stars} sao` : s === 'now' ? 'đang học' : 'chưa mở'}. Bấm để ${openN === n ? 'thu gọn' : 'mở'} nhánh 6 chặng">
+      ${s !== 'lock' ? `<span class="stars" aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= stars ? '' : 'off'}">★</i>`).join('')}</span>` : ''}
+      <span class="pad">${s === 'lock' ? '🔒' : n}</span>
+      <span class="label ${side}"><span class="hz">${hz}</span>${title}${s !== 'lock' ? `<em>${openN === n ? '▾' : '▸'}</em>` : ''}</span></button>`;
+    if (s === 'now' && openN !== n) html += panda(P(x + (x < 200 ? -48 : 48), y + 22, y0, h));
+  });
+  const [gx, gy] = at(1);
+  if (inside(gy - 110)) html += `<button class="gate-btn" style="${P(gx, gy - 110, y0, h)}" data-gate><span class="brush" style="font-size:1.2rem;color:#5C7C94">山</span>Cổng Núi Mây · Nhảy cóc HSK 2</button>`;
+  return html;
+}
+
+/* ---------- Nhánh đường: chèn một đoạn bản đồ mới ngay trên bài được mở ---------- */
+const BH = 1260;
+/* Màu trời tại độ cao y (khớp dải màu của tranh) để đoạn nhánh nối liền mạch */
+function skyAt(y) {
+  const S = [[0, [0xE6, 0xF0, 0xF2]], [.3, [0xEA, 0xF5, 0xEE]], [.75, [0xE3, 0xF4, 0xEA]], [1, [0xFB, 0xEF, 0xDF]]], t = y / H;
+  const i = Math.max(0, S.findIndex(s => s[0] >= t) - 1), [a, ca] = S[i], [b, cb] = S[i + 1] || S[i], f = b > a ? (t - a) / (b - a) : 0;
+  return `rgb(${ca.map((c, j) => Math.round(c + (cb[j] - c) * f)).join(',')})`;
+}
+function branchBlock(n) {
+  const nd = NODES[n - 1];
+  // Cắt bản đồ giữa bài n và bài n+1 (ưu tiên chỗ đường đi thẳng đứng để nối liền mạch)
+  const nx = NODES[n] || { y: nd.y - 300 };
+  const turn = pts.map(p => p[1]).filter(y => y < nd.y - 45 && y > nx.y + 45);
+  const cut = turn.length ? Math.max(...turn) : Math.round((nd.y + nx.y) / 2);
+  let xc = 200, best = 1e9;
+  for (let t = 0; t <= 1; t += .001) { const [px, py] = at(t); if (Math.abs(py - cut) < best) { best = Math.abs(py - cut); xc = px; } }
+  const left = xc < 200;                       // đường chính bên trái → nhánh uốn sang phải
+  // bệ chặng con uốn lượn ở nửa còn lại, nhãn quay ra mép ngoài để không đè lên đường chính
+  const XS = left ? [192, 222, 188, 224, 192, 218] : [208, 178, 212, 176, 208, 182];
+  const sp = SUBS.map((_, i) => [XS[i], BH - 230 - i * 160]);
+  const chain = [[xc, BH - 20], ...sp, [xc, 20]];
+  let bd = `M${chain[0][0]} ${chain[0][1]}`;
+  for (let i = 1; i < chain.length; i++) { const [x0, y0] = chain[i - 1], [x1, y1] = chain[i]; bd += ` C ${x0} ${y0 - 85} ${x1} ${y1 + 85} ${x1} ${y1}`; }
+  // Đường chính chạy thẳng qua đoạn chèn để vẫn liền mạch
+  const main = `M${xc} ${BH + 20} L${xc} -20`;
+  const dx = left ? 1 : -1, ex = left ? 0 : 400;  // phía mép ngoài để đặt cảnh
+  const decor = `<rect width="${W}" height="${BH}" fill="${skyAt(cut)}"/>
+    <ellipse cx="${left ? 330 : 70}" cy="${BH * .55}" rx="150" ry="420" fill="#E9F6EE"/>
+    ${pond(left ? 345 : 55, BH - 470, 46, 22)}${pond(left ? 205 : 195, 300, 58, 26)}
+    ${blossom(left ? 370 : 30, 640, .9)}${bamboo(left ? 355 : 20, BH - 90, .9)}${bush(left ? 360 : 40, 210, .9)}
+    ${bamboo(ex + dx * 10, 560, .85)}${lantern(ex + dx * 40, 860, .9)}${blossom(ex + dx * 46, 380, .8)}${rock(ex + dx * 50, BH - 300)}
+    <text x="${left ? 300 : 40}" y="${BH * .36}" font-family="Ma Shan Zheng" font-size="46" fill="#B9D9C6">${nd.hz}</text>
+    ${road(main)}
+    <g class="branch-road">${road(bd, .82)}</g>
+    <path d="${bd}" pathLength="1" class="grow" fill="none" stroke="#F2B9A6" stroke-width="5" stroke-linecap="round"/>`;
+  let ov = `<div class="fork-sign" style="${P(xc + dx * 92, BH - 60, 0, BH)}"><span class="brush">${nd.hz}</span><b>Nhánh bài ${n}</b><small>6 chặng · ~15′</small>
+      <button class="fold" data-close aria-label="Thu gọn nhánh bài ${n}">Thu gọn ✕</button></div>
+    <div class="fork-sign end" style="${P(xc + dx * 96, 70, 0, BH)}"><b>↑ Nhập đường chính</b><small>tiếp tới bài ${n + 1}</small></div>`;
+  sp.forEach(([x, y], i) => {
+    const k = i + 1, st = subState(n, k), sb = SUBS[i], side = left ? 'r' : 'l';
+    ov += `<button class="node sub ${st} ${selK === k ? 'sel' : ''}" style="${P(x, y, 0, BH)};--i:${i}" data-sub="${n}.${k}" aria-pressed="${selK === k}"
+        aria-label="Chặng ${n}.${k}: ${sb[1]}, ${st === 'done' ? 'đã xong' : st === 'now' ? 'đang làm' : st === 'todo' ? 'chưa tới' : 'chưa mở'}">
+      ${st === 'done' ? `<span class="stars" aria-hidden="true">${[1, 2, 3].map(j => `<i class="${j <= subStars(n, k) ? '' : 'off'}">★</i>`).join('')}</span>` : ''}
+      <span class="pad">${n}.${k}</span>
+      <span class="label ${side}"><span class="hz">${sb[0]}</span><span class="lt"><b>${sb[1]}</b><small>${st === 'todo' ? 'Tiếp theo' : sb[3]}</small></span></span></button>`;
+    if (st === 'now') ov += panda(P(x + (left ? 34 : -34), y + 92, 0, BH));
+  });
+  return { cut, html: block(0, BH, decor, ov, 'branch') };
+}
+
+function render() {
+  if (!openN) { map.innerHTML = block(0, H, INNER, mainOverlay(0, H)); return; }
+  const br = branchBlock(openN);
+  map.innerHTML = block(0, br.cut, INNER, mainOverlay(0, br.cut)) + br.html + block(br.cut, H - br.cut, INNER, mainOverlay(br.cut, H - br.cut));
+}
+
+/* Thẻ cố định ở đáy đi theo chặng đang chọn */
+function dock(n, k) {
+  const st = subState(n, k), [, title] = LESSONS[n - 1], sb = SUBS[k - 1];
+  document.querySelector('.go .ic').textContent = sb[0];
+  document.querySelector('.go b').textContent = `${n}.${k} · ${sb[1]}`;
+  document.querySelector('.go small').textContent = st === 'todo' ? `Bài ${n} · làm xong ${n}.${NOWSUB} trước` : `Bài ${n} · ${title} · ${subInfo(n, k)} · ${sb[3]}`;
+  document.querySelector('.go .steps').innerHTML = SUBS.map((_, i) => { const s = subState(n, i + 1); return `<i class="${s === 'done' ? 'on' : s === 'now' ? 'cur' : ''}"></i>`; }).join('');
+  const b = document.querySelector('.go .cta');
+  b.textContent = st === 'done' ? 'Làm lại' : st === 'now' ? 'Học tiếp' : 'Chưa mở';
+  b.disabled = st === 'todo' || st === 'lock'; b.dataset.sub = `${n}.${k}`;
+}
+
+/* Thông báo nhỏ nổi phía trên thẻ "Học tiếp" — không chuyển màn */
+let toastT;
+function toast(msg, ms = 2200) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms);
+}
+
+/* Giữ nguyên vị trí bài đang bấm trên màn hình khi bản đồ dài ra / ngắn lại */
+function anchored(n, change) {
+  const before = map.querySelector(`.node[data-node="${n}"]`)?.getBoundingClientRect().top;
+  change();
+  const after = map.querySelector(`.node[data-node="${n}"]`)?.getBoundingClientRect().top;
+  if (before != null && after != null) scrollBy({ top: after - before, behavior: 'instant' });
+}
+function centerOn(el) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(), d = document.querySelector('.dock').offsetHeight, top = 70;
+  scrollBy({ top: r.top + r.height / 2 - (top + (innerHeight - d - top) / 2), behavior: 'smooth' });
+}
+function openLesson(n) {
+  if (openN) collapse(true);
+  anchored(n, () => { openN = n; selK = n === NOW ? NOWSUB : 1; render(); });
+  dock(n, selK);
+  setTimeout(() => { const s = map.querySelector('.node.sub.sel'); centerOn(s); s && s.focus({ preventScroll: true }); }, 80);
+}
+function collapse(silent) {
+  const n = openN; if (!n) return;
+  anchored(n, () => { openN = null; selK = null; render(); });
+  if (!silent) { dock(NOW, NOWSUB); map.querySelector(`.node[data-node="${n}"]`)?.focus({ preventScroll: true }); }
+}
+function selectSub(code) {
+  const [n, k] = code.split('.').map(Number), st = subState(n, k);
+  if (selK === k && (st === 'done' || st === 'now')) return toast(`▶ Mở chặng ${code}`);
+  selK = k;
+  map.querySelectorAll('.node.sub').forEach(b => { const on = b.dataset.sub === code; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+  dock(n, k);
+  if (st === 'todo') toast(`Làm xong ${n}.${NOWSUB} trước để mở ${code}`);
+}
+
+render(); dock(NOW, NOWSUB);
+
+/* Cuộn tới bài đang học khi mở app */
+history.scrollRestoration = 'manual';
+const toNow = () => { const p = map.querySelector('.node.now .pad'); if (!p) return;
+  const r = p.getBoundingClientRect(), dd = document.querySelector('.dock').offsetHeight, top = 70;
+  scrollTo({ top: scrollY + r.top + r.height / 2 - (top + (innerHeight - dd - top) / 2), behavior: 'instant' }); };
+addEventListener('load', toNow); document.fonts && document.fonts.ready.then(toNow);
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) return collapse();
+  const go = e.target.closest('.go .cta'); if (go) { if (!go.disabled) toast(`▶ Mở chặng ${go.dataset.sub}`); return; }
+  const sb = e.target.closest('[data-sub]'); if (sb) return selectSub(sb.dataset.sub);
+  const nd = e.target.closest('[data-node]');
+  if (nd) { const n = +nd.dataset.node;
+    if (lessonState(n) === 'lock') return toast(`🔒 Học xong bài ${n - 1} để mở bài ${n}`);
+    return openN === n ? collapse() : openLesson(n); }
+  if (e.target.closest('[data-gate]')) return toast('Cổng Núi Mây: kiểm tra 5 phút, đạt 80% là sang HSK 2');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && openN) collapse(); });
+</script>
+</body>
+</html>

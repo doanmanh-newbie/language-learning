@@ -1,0 +1,37 @@
+# Personal editor launch configuration
+.claude/
+
+# Python runtime artifacts
+__pycache__/
+*.py[cod]
+
+# Source datasets are large; fetch them separately before rebuilding the DB.
+data/raw/
+
+# Local BMad setup and generated product work
+_bmad/
+_bmad-output/
+.bmad-*.toml
+.agents/skills/bmod-core-tools/
+
+# SQLite transient files (the generated database itself stays tracked)
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+
+# Local secrets and logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Deployment debug/runtime state
+firebase-debug.log
+firebase-debug.*.log
+functions/node_modules/
+functions/*.local
+
+# Local tool caches
+.firebase/
+.playwright-mcp/
+node_modules/

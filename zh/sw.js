@@ -1,0 +1,58 @@
+/* HánFlash service worker — lưu đệm để dùng ngoại tuyến.
+   Đổi VERSION mỗi khi phát hành để người dùng nhận bản mới. */
+/* Mỗi ứng dụng chỉ dọn bộ đệm mang tiền tố của chính nó, để không xóa bộ đệm ngoại tuyến của hai ứng dụng còn lại (cùng tên miền). */
+const VERSION = 'hanflash-zh-v18';
+const CORE = [
+  './', './index.html', '../shared/style.css?v=7', './learn.css?v=1', './js/data.js?v=5', './js/learn-data.js?v=1', './js/app.js?v=8', './js/learn.js?v=5', './js/sync.js?v=4', './js/ai-tutor.js?v=2',
+  '../shared/journey/journey.css?v=1', '../shared/journey/journey-art.js?v=1', './journey-play.css?v=1', './js/journey-data.js?v=1', './js/journey.js?v=1', './js/journey-play.js?v=1',
+  './vendor/hanzi-writer.min.js', './data/hsk.json', './data/work.json', './data/chars.json',
+  './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => (k.startsWith('hanflash-zh-') || k === 'hanflash-v4') && k !== VERSION).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const sameOrigin = url.origin === location.origin;
+  if (sameOrigin && url.pathname.endsWith('/js/ai-tutor-config.js')) {
+    e.respondWith(fetch(req)); // Firebase config can change without clearing offline caches.
+    return;
+  }
+  const cdn = /fonts\.(googleapis|gstatic)\.com$|cdn\.jsdelivr\.net$/.test(url.hostname);
+  if (!sameOrigin && !cdn) return;
+  if (url.pathname.includes('/api/')) return; // API từ điển: luôn lấy từ máy chủ
+
+  // Trang HTML: ưu tiên mạng để luôn có bản mới, mất mạng thì dùng bản lưu.
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(res => {
+      const copy = res.clone();
+      caches.open(VERSION).then(c => c.put('./index.html', copy));
+      return res;
+    }).catch(() => caches.match('./index.html')));
+    return;
+  }
+
+  // Tài nguyên tĩnh, phông chữ, dữ liệu nét chữ: lấy từ bộ đệm, cập nhật ngầm.
+  e.respondWith(caches.match(req).then(hit => {
+    const net = fetch(req).then(res => {
+      if (res && (res.ok || res.type === 'opaque')) {
+        const copy = res.clone();
+        caches.open(VERSION).then(c => c.put(req, copy));
+      }
+      return res;
+    }).catch(() => hit);
+    return hit || net;
+  }));
+});

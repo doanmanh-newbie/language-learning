@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương án A · Tuyến tàu — HánFlash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Phương án A — "Tuyến tàu": lộ trình là sơ đồ tàu điện. Mỗi chặng là một tuyến màu, mỗi bài là một ga.
+   Sáng, phẳng, chữ đậm kiểu biển báo; màu chỉ để phân tuyến, trạng thái luôn có chữ/biểu tượng đi kèm. */
+:root{
+  --bg:#F4F1EA; --paper:#FFFFFF; --ink:#14161A; --ink-2:#4A4F57; --mute:#7C818A; --rule:#DAD5CA;
+  --py:#E4572E; --h1:#0F8A7F; --h2:#E9A21B; --h3:#2F5BD3;
+  --line:var(--h1);
+  --r:10px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  font-family:"Space Grotesk",system-ui,sans-serif; color:var(--ink); background:var(--bg);
+}
+*{box-sizing:border-box} body{margin:0} button{font:inherit;color:inherit;cursor:pointer}
+.hz{font-family:"Noto Sans SC",sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sr{position:absolute;left:-9999px}
+
+/* Khung */
+.app{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto}
+main,section{min-width:0}
+.top{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);background:var(--bg);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--rule)}
+.logo{display:flex;align-items:center;gap:var(--s2);font-weight:700;letter-spacing:-.02em}
+.logo .mark{width:30px;height:30px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:17px}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1.5px solid var(--ink);border-radius:999px;font-size:.82rem;font-weight:600;background:var(--paper)}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--h1)}
+
+main{padding:var(--s4);max-width:1180px;width:100%;margin:0 auto}
+
+/* Chọn tuyến */
+.lines{display:flex;gap:var(--s2);overflow-x:auto;padding-bottom:var(--s2);scrollbar-width:none}
+.lines button{flex:none;display:flex;align-items:center;gap:var(--s2);padding:8px 12px 8px 8px;border:1.5px solid var(--rule);border-radius:999px;background:var(--paper);font-weight:600;font-size:.88rem}
+.lines button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.badge{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.8rem;flex:none}
+.lines .state{font-weight:500;color:var(--mute);font-size:.78rem}
+
+/* Vé "chuyến tiếp theo" */
+.ticket{margin-top:var(--s4);background:var(--ink);color:var(--bg);border-radius:var(--r);display:grid;grid-template-columns:1fr auto;overflow:hidden;position:relative}
+.ticket::before,.ticket::after{content:"";position:absolute;right:109px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.ticket::before{top:-9px}.ticket::after{bottom:-9px}
+.t-main{padding:var(--s4) var(--s4) var(--s4) var(--s5)}
+.t-kicker{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#B9BDC4}
+.t-title{font-size:1.25rem;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em}
+.t-route{display:flex;align-items:center;gap:6px;font-size:.86rem;color:#D9DCE0}
+.t-route .badge{width:20px;height:20px;font-size:.68rem;background:var(--h1)}
+.steps{display:flex;gap:6px;margin-top:var(--s3);flex-wrap:wrap}
+.steps span{font-size:.72rem;padding:3px 8px;border-radius:999px;border:1px solid #3A3E45;color:#B9BDC4}
+.steps .done{background:#2A2E35;color:#E8EAED;border-color:#2A2E35}
+.steps .now{background:var(--h1);border-color:var(--h1);color:#fff;font-weight:600}
+.t-go{width:118px;border-left:2px dashed #3A3E45;display:grid;place-items:center;padding:var(--s3)}
+.t-go button{width:100%;aspect-ratio:1;border:0;border-radius:50%;background:var(--h1);color:#fff;font-weight:700;font-size:.95rem;line-height:1.15}
+.t-go button:hover{filter:brightness(1.1)}
+
+/* Sơ đồ ga */
+.map{margin-top:var(--s4)}
+.district{display:grid;grid-template-columns:56px 1fr;column-gap:var(--s3)}
+.d-head{grid-column:1/-1;display:flex;align-items:baseline;gap:var(--s3);margin:var(--s5) 0 var(--s2)}
+.d-head .hz{font-size:2.4rem;font-weight:900;line-height:1;color:var(--line)}
+.district.lock .d-head .hz{color:var(--rule)}
+.d-head h2{margin:0;font-size:1.05rem;letter-spacing:-.01em}
+.d-head small{color:var(--mute);font-weight:500}
+.st{display:contents}
+.st-dot{position:relative;height:64px;display:grid;place-items:center}
+.st-dot::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:10px;margin-left:-5px;background:var(--line)}
+.st.lock .st-dot::before{background:repeating-linear-gradient(var(--rule) 0 10px,transparent 10px 18px)}
+.st.now .st-dot::before{background:linear-gradient(var(--line) 50%,var(--rule) 50%)}
+.st-dot i{position:relative;width:26px;height:26px;border-radius:50%;background:var(--paper);border:5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:.7rem;font-weight:700;z-index:1}
+.st.done .st-dot i{background:var(--ink);color:#fff}
+.st.now .st-dot i{width:38px;height:38px;border-width:6px;border-color:var(--line);background:#fff}
+.st.now .st-dot i::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid var(--line);animation:ping 1.8s ease-out infinite}
+.st.lock .st-dot i{border-color:var(--rule);background:var(--bg)}
+@keyframes ping{from{transform:scale(.7);opacity:.9}to{transform:scale(1.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.st.now .st-dot i::after{animation:none}}
+.st-card{align-self:center;display:flex;align-items:center;gap:var(--s3);padding:10px 12px;border-radius:var(--r);border:1.5px solid transparent;background:transparent;text-align:left;width:100%}
+.st-card:hover{background:var(--paper);border-color:var(--rule)}
+.st-card b{display:block;font-size:.98rem}
+.st-card small{color:var(--ink-2)}
+.st.now .st-card{background:var(--paper);border-color:var(--ink)}
+.st.lock .st-card{color:var(--mute)} .st.lock .st-card small{color:var(--mute)}
+.tag{margin-left:auto;font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.st.now .tag{background:var(--line);border-color:var(--line);color:#fff}
+.transfer{display:flex;align-items:center;gap:var(--s3);margin:var(--s5) 0;padding:var(--s3) var(--s4);border:2px dashed var(--ink);border-radius:var(--r);background:var(--paper);flex-wrap:wrap}
+.transfer .badge{background:var(--h2);color:var(--ink)}
+.transfer b{display:block}
+.transfer small{color:var(--ink-2)}
+.transfer span:nth-child(2){flex:1;min-width:200px}
+.transfer button{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:8px 14px;font-weight:600;white-space:nowrap}
+
+/* Cột phải (máy tính) */
+.side{display:none}
+.stat{background:var(--paper);border:1.5px solid var(--rule);border-radius:var(--r);padding:var(--s4)}
+.stat h3{margin:0 0 var(--s3);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.kpis div{border-left:3px solid var(--ink);padding-left:var(--s2)}
+.kpis b{font-size:1.4rem;display:block;letter-spacing:-.02em}
+.kpis small{color:var(--ink-2);font-size:.78rem}
+.legend{display:grid;gap:var(--s2);font-size:.86rem}
+.legend span{display:flex;align-items:center;gap:var(--s2)}
+.legend i{width:16px;height:16px;border-radius:50%;display:inline-block;flex:none}
+
+/* Thanh điều hướng dưới (điện thoại) */
+.tabs{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--paper);border-top:1.5px solid var(--ink);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+.tabs a{display:grid;justify-items:center;gap:2px;padding:6px 2px;text-decoration:none;font-size:.7rem;font-weight:600;color:var(--ink-2);border-radius:8px}
+.tabs a .hz{font-size:1.15rem;font-weight:700}
+.tabs a[aria-current=page]{color:var(--ink);background:var(--bg)}
+.tabs a[aria-current=page] .hz{color:var(--h1)}
+
+/* Bảng chi tiết ga */
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:2px solid var(--ink);border-radius:16px 16px 0 0;padding:var(--s5) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;z-index:20;max-width:560px;margin:0 auto;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.scrim{position:fixed;inset:0;background:rgba(20,22,26,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:19}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet h2{margin:0 0 4px}
+.words{display:flex;gap:var(--s2);flex-wrap:wrap;margin:var(--s3) 0}
+.words span{padding:8px 10px;border:1.5px solid var(--rule);border-radius:8px;font-size:1.3rem}
+.words span small{display:block;font-family:"Space Grotesk";font-size:.7rem;color:var(--ink-2)}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:700;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap}
+
+@media (min-width:960px){
+  .app{grid-template-columns:220px 1fr;grid-template-rows:auto 1fr}
+  .top{grid-column:1/-1}
+  .tabs{position:sticky;top:61px;align-self:start;grid-row:2;grid-column:1;grid-template-columns:1fr;border-top:0;border-right:1.5px solid var(--ink);height:calc(100vh - 61px);align-content:start;gap:4px;padding:var(--s4) var(--s3);background:var(--bg)}
+  .tabs a{grid-template-columns:28px 1fr;justify-items:start;align-items:center;font-size:.92rem;padding:10px 12px}
+  main{grid-row:2;grid-column:2;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--s6);padding:var(--s5) var(--s6)}
+  .side{display:grid;gap:var(--s4);align-content:start;position:sticky;top:85px}
+  .ticket.mobile{display:none}
+}
+@media (max-width:959px){.ticket.desk{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><span class="mark hz">汉</span>HánFlash</div>
+    <span class="spacer"></span>
+    <span class="chip" title="Chuỗi ngày học">🔥 4 ngày</span>
+    <span class="chip" title="Tiến độ đang lưu vào tài khoản"><span class="dot"></span>melan</span>
+  </header>
+
+  <main>
+    <section aria-labelledby="t-map">
+      <h1 id="t-map" class="sr">Hành trình</h1>
+      <div class="lines" role="group" aria-label="Chọn tuyến (chặng)">
+        <button aria-pressed="false"><span class="badge" style="background:var(--py)">P</span>Pinyin <span class="state">✓ xong</span></button>
+        <button aria-pressed="true"><span class="badge" style="background:var(--h1)">1</span>HSK 1 <span class="state">38%</span></button>
+        <button aria-pressed="false"><span class="badge" style="background:var(--h2);color:var(--ink)">2</span>HSK 2 <span class="state">🔒</span></button>
+        <button aria-pressed="false"><span class="badge" style="background:var(--h3)">3</span>HSK 3 <span class="state">🔒</span></button>
+      </div>
+
+      <div class="ticket mobile">
+        <div class="t-main">
+          <div class="t-kicker">Chuyến tiếp theo</div>
+          <div class="t-title">Người thân trong nhà</div>
+          <div class="t-route"><span class="badge">1</span>HSK 1 · Gia đình · ga 2/4</div>
+          <div class="steps" aria-label="Bước trong bài"><span class="done">Ôn</span><span class="done">Từ mới</span><span class="now">Hội thoại</span><span>Nghe chép</span><span>Nhại</span></div>
+        </div>
+        <div class="t-go"><button data-open="nguoithan">Học<br>tiếp →</button></div>
+      </div>
+
+      <div class="map" id="map"></div>
+    </section>
+
+    <aside class="side" aria-label="Tóm tắt">
+      <div class="ticket desk">
+        <div class="t-main">
+          <div class="t-kicker">Chuyến tiếp theo</div>
+          <div class="t-title">Người thân trong nhà</div>
+          <div class="t-route"><span class="badge">1</span>Gia đình · ga 2/4</div>
+          <div class="steps"><span class="done">Ôn</span><span class="done">Từ mới</span><span class="now">Hội thoại</span><span>Nghe chép</span><span>Nhại</span></div>
+        </div>
+        <div class="t-go"><button data-open="nguoithan">Học<br>tiếp →</button></div>
+      </div>
+      <div class="stat"><h3>Tuần này</h3>
+        <div class="kpis"><div><b>86</b><small>từ đã gặp</small></div><div><b>42′</b><small>phút học</small></div><div><b>4</b><small>ngày liền</small></div></div>
+      </div>
+      <div class="stat"><h3>Chú thích</h3>
+        <div class="legend">
+          <span><i style="background:var(--ink)"></i>Ga đã qua — bấm để học lại</span>
+          <span><i style="border:4px solid var(--h1)"></i>Bạn đang ở đây</span>
+          <span><i style="border:4px solid var(--rule)"></i>Chưa mở</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="tabs" aria-label="Điều hướng chính">
+    <a href="#" aria-current="page"><span class="hz">路</span>Hành trình</a>
+    <a href="#"><span class="hz">听</span>Nghe chép</a>
+    <a href="#"><span class="hz">聊</span>Nói AI</a>
+    <a href="#"><span class="hz">典</span>Từ điển</a>
+    <a href="#"><span class="hz">⋯</span>Thêm</a>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title"></div>
+
+<script>
+const MAP = [
+  { hz: '好', name: 'Chào hỏi', note: 'xong 4/4', state: 'done', stations: [
+    ['chao', 'Xin chào · tạm biệt', '6 từ', 'done'], ['camon', 'Cảm ơn · xin lỗi', '5 từ', 'done'],
+    ['ten', 'Hỏi tên', '6 từ', 'done'], ['quoc', 'Quốc tịch', '7 từ', 'done']] },
+  { hz: '家', name: 'Gia đình', note: 'ga 2/4', state: 'now', stations: [
+    ['nha', 'Nhà tôi có mấy người', '6 từ', 'done'], ['nguoithan', 'Người thân trong nhà', '8 từ', 'now'],
+    ['tuoi', 'Hỏi tuổi', '6 từ', 'lock'], ['nghe', 'Nghề nghiệp', '7 từ', 'lock']] },
+  { hz: '数', name: 'Số & thời gian', note: 'chưa mở', state: 'lock', stations: [
+    ['so', 'Đếm 1–100', '8 từ', 'lock'], ['gio', 'Mấy giờ rồi?', '6 từ', 'lock'], ['ngay', 'Thứ, ngày, tháng', '8 từ', 'lock']] },
+  { hz: '吃', name: 'Ăn uống', note: 'chưa mở', state: 'lock', stations: [
+    ['goimon', 'Gọi món', '7 từ', 'lock'], ['vi', 'Ngon không?', '6 từ', 'lock']] },
+];
+const WORDS = { nguoithan: [['爸爸','bố'],['妈妈','mẹ'],['哥哥','anh trai'],['姐姐','chị gái'],['弟弟','em trai'],['妹妹','em gái'],['爷爷','ông nội'],['奶奶','bà nội']] };
+const tagOf = s => s === 'done' ? '✓ Học lại' : s === 'now' ? 'Bạn ở đây' : '🔒';
+const label = s => s === 'done' ? 'đã xong' : s === 'now' ? 'đang học' : 'chưa mở';
+document.getElementById('map').innerHTML = MAP.map(d => `
+  <div class="district ${d.state}">
+    <div class="d-head"><span class="hz" aria-hidden="true">${d.hz}</span><h2>${d.name}</h2><small>${d.note}</small></div>
+    ${d.stations.map(([id, t, w, s]) => `
+      <div class="st ${s}">
+        <div class="st-dot"><i aria-hidden="true">${s === 'done' ? '✓' : ''}</i></div>
+        <button class="st-card" data-open="${id}" aria-label="${t}, ${label(s)}">
+          <span><b>${t}</b><small>${w} · hội thoại · nghe chép</small></span><span class="tag">${tagOf(s)}</span></button>
+      </div>`).join('')}
+  </div>`).join('') + `
+  <div class="transfer"><span class="badge">2</span><span><b>Ga đổi tuyến · HSK 2</b><small>Đã biết HSK 1? Làm bài kiểm tra 5 phút để mở luôn HSK 2.</small></span><button>Kiểm tra nhảy cóc</button></div>`;
+
+const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
+let lastFocus;
+function open(id) {
+  const st = MAP.flatMap(d => d.stations.map(s => ({ d, s }))).find(x => x.s[0] === id);
+  if (!st) return;
+  const [, title, w, s] = st.s;
+  const words = (WORDS[id] || [['你好','xin chào'],['谢谢','cảm ơn'],['再见','tạm biệt']]).map(([h, v]) => `<span class="hz">${h}<small>${v}</small></span>`).join('');
+  sheet.innerHTML = `<p style="margin:0;color:var(--mute);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase">HSK 1 · ${st.d.name}</p>
+    <h2 id="sh-title">${title}</h2><p style="margin:0;color:var(--ink-2)">${w} · khoảng 12 phút · ôn 5 từ cũ ở đầu bài</p>
+    <div class="words">${words}</div>
+    ${s === 'lock' ? '<p>🔒 Hoàn thành ga trước để mở ga này.</p><div class="row"><button class="btn ghost" data-close>Đóng</button></div>'
+      : `<div class="row"><button class="btn">${s === 'now' ? 'Học tiếp từ bước 3 →' : 'Học lại'}</button><button class="btn ghost" data-close>Đóng</button></div>`}`;
+  lastFocus = document.activeElement;
+  sheet.classList.add('open'); scrim.classList.add('open');
+  sheet.querySelector('button').focus();
+}
+function close() { sheet.classList.remove('open'); scrim.classList.remove('open'); lastFocus && lastFocus.focus(); }
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) return open(o.dataset.open);
+  if (e.target.closest('[data-close]') || e.target === scrim) close();
+  const l = e.target.closest('.lines button'); if (l) document.querySelectorAll('.lines button').forEach(b => b.setAttribute('aria-pressed', b === l));
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+</script>
+</body>
+</html>

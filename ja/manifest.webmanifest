@@ -1,0 +1,34 @@
+{
+  "name": "NhậtFlash · Học tiếng Nhật theo từng âm",
+  "short_name": "NhậtFlash",
+  "description": "Lộ trình JLPT N5–N1: bảng Kana, chia động từ tự động, luyện trợ từ và học Kanji qua âm Hán Việt cho người Việt.",
+  "lang": "vi",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F3EA",
+  "theme_color": "#B0486A",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

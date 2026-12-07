@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương án B · Bàn cờ — HánFlash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Phương án B — "Bàn cờ": hành trình là bàn cờ rắn bò, mỗi bài là một ô vuông.
+   Phong cách neo-brutalism: viền đen dày, bóng đổ cứng, màu phẳng rực, chữ rất đậm — cảm giác trò chơi bàn. */
+:root{
+  --bg:#FFF4D6; --ink:#111111; --paper:#FFFFFF; --mute:#5B5B5B;
+  --sun:#FFD23F; --mint:#5FD6A4; --hot:#FF5A36; --sky:#4C8DFF; --pink:#FF8FB1;
+  --b:3px solid var(--ink); --sh:4px 4px 0 var(--ink); --sh-s:2px 2px 0 var(--ink);
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  font-family:"Be Vietnam Pro",system-ui,sans-serif; color:var(--ink); background:var(--bg);
+}
+*{box-sizing:border-box} body{margin:0} button{font:inherit;color:inherit;cursor:pointer}
+.hz{font-family:"Noto Sans SC",sans-serif}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.sr{position:absolute;left:-9999px}
+
+header{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4)}
+.logo{font-weight:900;font-size:1.15rem;letter-spacing:-.03em;display:flex;align-items:center;gap:var(--s2)}
+.logo .hz{background:var(--hot);color:#fff;border:var(--b);box-shadow:var(--sh-s);width:34px;height:34px;display:grid;place-items:center;transform:rotate(-6deg)}
+.spacer{flex:1}
+.stk{border:var(--b);box-shadow:var(--sh-s);background:var(--paper);padding:5px 10px;font-weight:800;font-size:.85rem;display:inline-flex;gap:6px;align-items:center}
+.stk.sun{background:var(--sun)}
+.topnav{display:none}
+
+main{padding:0 var(--s4) 110px;max-width:1200px;margin:0 auto}
+
+/* Thẻ "lượt tiếp theo" */
+.turn{border:var(--b);box-shadow:var(--sh);background:var(--hot);color:#fff;padding:var(--s4);display:grid;gap:var(--s3);margin-top:var(--s2)}
+.turn .lv{display:flex;gap:var(--s2);align-items:center;font-weight:800;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.turn .lv span{background:var(--ink);padding:3px 8px}
+.turn h2{margin:0;font-size:1.6rem;font-weight:900;line-height:1.05;letter-spacing:-.03em}
+.pips{display:flex;gap:6px}
+.pips i{flex:1;height:10px;border:2px solid var(--ink);background:#fff}
+.pips i.on{background:var(--ink)}
+.turn small{font-weight:700}
+.play{justify-self:start;border:var(--b);box-shadow:var(--sh);background:var(--sun);color:var(--ink);font-weight:900;font-size:1.05rem;padding:12px 22px;text-transform:uppercase;letter-spacing:.02em;transition:transform .08s,box-shadow .08s}
+.play:active{transform:translate(4px,4px);box-shadow:none}
+
+/* Bàn cờ */
+.levelbar{display:flex;gap:var(--s2);margin:var(--s5) 0 var(--s3);overflow-x:auto;scrollbar-width:none;padding:2px 4px 6px 0}
+.levelbar button{flex:none;border:var(--b);background:var(--paper);box-shadow:var(--sh-s);padding:6px 12px;font-weight:800;font-size:.85rem}
+.levelbar button[aria-pressed=true]{background:var(--ink);color:var(--sun)}
+.levelbar button:disabled{opacity:.55;cursor:not-allowed}
+.board{position:relative;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:22px;padding:var(--s2) 0}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.topic{grid-column:1/-1;display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3)}
+.topic .hz{font-size:1.6rem;border:var(--b);background:var(--sun);box-shadow:var(--sh-s);width:46px;height:46px;display:grid;place-items:center;transform:rotate(-4deg)}
+.topic b{font-weight:900;font-size:1.1rem;letter-spacing:-.02em}
+.topic small{display:block;font-weight:700;color:var(--mute)}
+.topic.lock .hz{background:var(--paper);color:#BBB}
+.tile{position:relative;z-index:1;aspect-ratio:1;border:var(--b);box-shadow:var(--sh);background:var(--paper);display:grid;align-content:space-between;padding:8px;text-align:left;transition:transform .08s,box-shadow .08s}
+.tile:active{transform:translate(4px,4px);box-shadow:none}
+.tile .n{font-weight:900;font-size:.78rem}
+.tile .hz{font-size:clamp(1.5rem,6vw,2.2rem);line-height:1;justify-self:center}
+.tile .t{font-weight:800;font-size:.72rem;line-height:1.2}
+.tile.done{background:var(--mint)}
+.tile.done .n::after{content:" ✓"}
+.tile.now{background:var(--hot);color:#fff;transform:rotate(-3deg) scale(1.04)}
+.tile.now::after{content:"BẠN Ở ĐÂY";position:absolute;top:-14px;right:-8px;background:var(--ink);color:var(--sun);font-weight:900;font-size:.6rem;padding:3px 6px;letter-spacing:.06em}
+.tile.lock{background:repeating-linear-gradient(45deg,#fff 0 8px,#F1EBDA 8px 16px);color:#9A9A9A;box-shadow:none}
+.tile.lock .n::after{content:" 🔒"}
+.tile.skip{background:var(--sky);color:#fff;grid-column:span 2;aspect-ratio:auto}
+.tile.skip .hz{justify-self:start}
+
+/* Cột trái (máy tính) */
+.panel{display:none}
+.card{border:var(--b);box-shadow:var(--sh);background:var(--paper);padding:var(--s4)}
+.card h3{margin:0 0 var(--s3);font-weight:900;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.nums div{border:2px solid var(--ink);padding:8px}
+.nums b{font-size:1.5rem;font-weight:900;display:block;letter-spacing:-.03em}
+.nums small{font-weight:700;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:var(--s2)}
+.week span{border:2px solid var(--ink);aspect-ratio:1;display:grid;place-items:center;font-weight:800;font-size:.7rem}
+.week span.on{background:var(--mint)}
+.week span.today{background:var(--hot);color:#fff}
+
+/* Điều hướng dưới: thanh nổi */
+.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);border:var(--b);box-shadow:var(--sh);background:var(--paper);z-index:10}
+.dock a{display:grid;justify-items:center;padding:8px 2px 6px;text-decoration:none;color:var(--ink);font-weight:800;font-size:.66rem;gap:2px;border-right:2px solid var(--ink)}
+.dock a:last-child{border-right:0}
+.dock a .hz{font-size:1.2rem}
+.dock a[aria-current=page]{background:var(--sun)}
+
+/* Hộp chi tiết ô */
+.pop{position:fixed;inset:0;display:none;place-items:center;background:rgba(17,17,17,.45);z-index:30;padding:var(--s4)}
+.pop.open{display:grid}
+.pop .box{width:min(440px,100%);border:var(--b);box-shadow:8px 8px 0 var(--ink);background:var(--paper);padding:var(--s5);position:relative}
+.pop .box .x{position:absolute;top:10px;right:10px;border:var(--b);background:var(--paper);width:36px;height:36px;font-weight:900}
+.pop h2{margin:0;font-weight:900;font-size:1.5rem;letter-spacing:-.03em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s3) 0 var(--s4)}
+.chips span{border:2px solid var(--ink);padding:6px 8px;font-size:1.2rem;background:var(--bg)}
+.chips span small{display:block;font-family:"Be Vietnam Pro";font-size:.66rem;font-weight:700}
+.flow{display:flex;flex-wrap:wrap;gap:4px;font-weight:800;font-size:.72rem;margin-bottom:var(--s4)}
+.flow span{border:2px solid var(--ink);padding:3px 7px}
+.flow span.on{background:var(--ink);color:#fff}
+
+@media (min-width:960px){
+  header{padding:var(--s4) var(--s6);max-width:1200px;margin:0 auto}
+  .topnav{display:flex;gap:var(--s2);margin-left:var(--s5)}
+  .topnav a{border:var(--b);padding:6px 12px;font-weight:800;text-decoration:none;color:var(--ink);background:var(--paper);box-shadow:var(--sh-s);font-size:.88rem}
+  .topnav a[aria-current=page]{background:var(--sun)}
+  .dock{display:none}
+  main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--s6);padding:var(--s3) var(--s6) var(--s6)}
+  .panel{display:grid;gap:var(--s5);align-content:start;position:sticky;top:var(--s4)}
+  .turn.m{display:none}
+}
+@media (max-width:959px){.panel .turn{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="hz">汉</span>HánFlash</div>
+  <nav class="topnav" aria-label="Điều hướng chính">
+    <a href="#" aria-current="page">路 Hành trình</a><a href="#">听 Nghe chép</a><a href="#">聊 Nói AI</a><a href="#">典 Từ điển</a><a href="#">⋯ Thêm</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="stk sun" title="Chuỗi ngày">🔥 4</span>
+  <span class="stk" title="Điểm kinh nghiệm">⭐ 320</span>
+  <span class="stk" title="Đã lưu vào tài khoản melan">☁ melan</span>
+</header>
+
+<main>
+  <aside class="panel" aria-label="Lượt chơi và thống kê">
+    <section class="turn" aria-label="Lượt tiếp theo">
+      <div class="lv"><span>HSK 1</span>Gia đình · ô 6</div>
+      <h2>Người thân trong nhà</h2>
+      <div class="pips" aria-label="Đã xong 2 trên 5 bước"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <small>Bước 3/5 · Hội thoại · còn ~7 phút</small>
+      <button class="play" data-open="6">▶ Chơi tiếp</button>
+    </section>
+    <section class="card"><h3>Bảng điểm</h3>
+      <div class="nums"><div><b>86</b><small>từ đã gặp</small></div><div><b>5/16</b><small>ô HSK 1</small></div></div>
+      <div class="week" aria-label="7 ngày gần nhất"><span class="on">T2</span><span class="on">T3</span><span>T4</span><span class="on">T5</span><span class="on">T6</span><span class="today">T7</span><span>CN</span></div>
+    </section>
+  </aside>
+
+  <section aria-labelledby="h-board">
+    <h1 id="h-board" class="sr">Hành trình</h1>
+    <section class="turn m" aria-label="Lượt tiếp theo">
+      <div class="lv"><span>HSK 1</span>Gia đình · ô 6</div>
+      <h2>Người thân trong nhà</h2>
+      <div class="pips" aria-label="Đã xong 2 trên 5 bước"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <small>Bước 3/5 · Hội thoại · còn ~7 phút</small>
+      <button class="play" data-open="6">▶ Chơi tiếp</button>
+    </section>
+    <div class="levelbar" role="group" aria-label="Chọn cấp">
+      <button aria-pressed="false">Pinyin ✓</button><button aria-pressed="true">HSK 1</button><button aria-pressed="false" disabled>HSK 2 🔒</button><button aria-pressed="false" disabled>HSK 3 🔒</button>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+</main>
+
+<nav class="dock" aria-label="Điều hướng chính">
+  <a href="#" aria-current="page"><span class="hz">路</span>Hành trình</a>
+  <a href="#"><span class="hz">听</span>Nghe chép</a>
+  <a href="#"><span class="hz">聊</span>Nói AI</a>
+  <a href="#"><span class="hz">典</span>Từ điển</a>
+  <a href="#"><span class="hz">⋯</span>Thêm</a>
+</nav>
+
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-t"><div class="box" id="box"></div></div>
+
+<script>
+const TOPICS = [
+  { hz: '好', name: 'Chào hỏi', sub: '4/4 ô', tiles: [['你好', 'Xin chào'], ['谢谢', 'Cảm ơn'], ['名字', 'Hỏi tên'], ['国', 'Quốc tịch']] },
+  { hz: '家', name: 'Gia đình', sub: '1/4 ô · đang chơi', tiles: [['家', 'Nhà tôi'], ['妈妈', 'Người thân'], ['岁', 'Hỏi tuổi'], ['工作', 'Nghề nghiệp']] },
+  { hz: '数', name: 'Số & thời gian', sub: 'chưa mở', tiles: [['一', 'Đếm số'], ['点', 'Mấy giờ'], ['号', 'Ngày tháng']] },
+  { hz: '吃', name: 'Ăn uống', sub: 'chưa mở', tiles: [['菜', 'Gọi món'], ['好吃', 'Ngon không?']] },
+];
+const NOW = 6;
+const board = document.getElementById('board');
+function render() {
+  const cols = innerWidth >= 960 ? 5 : 3;
+  board.style.setProperty('--cols', cols);
+  let n = 0, html = '';
+  TOPICS.forEach(t => {
+    const lock = n + 1 > NOW;
+    html += `<div class="topic ${lock ? 'lock' : ''}"><span class="hz" aria-hidden="true">${t.hz}</span><span><b>${t.name}</b><small>${t.sub}</small></span></div>`;
+    // ô xếp kiểu rắn bò: hàng chẵn trái→phải, hàng lẻ phải→trái
+    const cells = t.tiles.map(([hz, title]) => { n++; return { n, hz, title, s: n < NOW ? 'done' : n === NOW ? 'now' : 'lock' }; });
+    for (let r = 0; r * cols < cells.length; r++) {
+      let row = cells.slice(r * cols, r * cols + cols);
+      const pad = cols - row.length;
+      if (r % 2) row = row.reverse();
+      const blanks = '<span aria-hidden="true"></span>'.repeat(pad);
+      html += (r % 2 ? blanks : '') + row.map(c => `<button class="tile ${c.s}" data-open="${c.n}" data-i="${c.n}" aria-label="Ô ${c.n}: ${c.title}, ${c.s === 'done' ? 'đã xong' : c.s === 'now' ? 'đang học' : 'chưa mở'}">
+        <span class="n">${c.n}</span><span class="hz" aria-hidden="true">${c.hz}</span><span class="t">${c.title}</span></button>`).join('') + (r % 2 ? '' : blanks);
+    }
+  });
+  html += `<button class="tile skip" data-open="skip"><span class="n">HSK 2</span><span class="hz" aria-hidden="true">跳</span><span class="t">Ô nhảy cóc — kiểm tra 5 phút để mở luôn HSK 2</span></button>`;
+  board.innerHTML = html + '<svg aria-hidden="true"></svg>';
+  drawPath();
+}
+function drawPath() {
+  const svg = board.querySelector('svg'), b = board.getBoundingClientRect();
+  const pts = [...board.querySelectorAll('[data-i]')].sort((a, c) => a.dataset.i - c.dataset.i).map(el => {
+    const r = el.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, s: el.classList[1] };
+  });
+  let d = '';
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], c = pts[i], col = c.s === 'lock' ? '#BDB6A3' : '#111';
+    d += `<line x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}" stroke="${col}" stroke-width="8" ${c.s === 'lock' ? 'stroke-dasharray="10 10"' : ''}/>`;
+  }
+  svg.innerHTML = d;
+}
+render(); addEventListener('resize', render);
+
+const pop = document.getElementById('pop'), box = document.getElementById('box');
+let last;
+const FLOW = ['Ôn', 'Từ mới', 'Hội thoại', 'Nghe chép', 'Nhại'];
+function open(id) {
+  last = document.activeElement;
+  if (id === 'skip') {
+    box.innerHTML = `<button class="x" data-close aria-label="Đóng">✕</button><h2 id="pop-t">Ô nhảy cóc HSK 2</h2>
+      <p>20 câu nghe và chọn, khoảng 5 phút. Đạt 80% là mở luôn toàn bộ HSK 2, các ô HSK 1 còn lại vẫn học lại được.</p>
+      <button class="play">▶ Làm bài kiểm tra</button>`;
+  } else {
+    const all = TOPICS.flatMap(t => t.tiles.map(x => ({ t, x }))), c = all[+id - 1], s = +id < NOW ? 'done' : +id === NOW ? 'now' : 'lock';
+    box.innerHTML = `<button class="x" data-close aria-label="Đóng">✕</button>
+      <div class="lv" style="font-weight:800;font-size:.78rem;text-transform:uppercase">Ô ${id} · ${c.t.name}</div>
+      <h2 id="pop-t">${c.x[1]}</h2>
+      <div class="chips">${(id == 6 ? [['爸爸','bố'],['妈妈','mẹ'],['哥哥','anh'],['姐姐','chị'],['弟弟','em trai'],['妹妹','em gái']] : [[c.x[0], '…']]).map(([h, v]) => `<span class="hz">${h}<small>${v}</small></span>`).join('')}</div>
+      <div class="flow">${FLOW.map((f, i) => `<span class="${s === 'done' || (s === 'now' && i < 2) ? 'on' : ''}">${f}</span>`).join('')}</div>
+      ${s === 'lock' ? '<p style="font-weight:700">🔒 Đi tới ô này bằng cách hoàn thành ô trước.</p>' : `<button class="play">${s === 'now' ? '▶ Chơi tiếp bước 3' : '↻ Chơi lại'}</button>`}`;
+  }
+  pop.classList.add('open'); box.querySelector('button').focus();
+}
+function close() { pop.classList.remove('open'); last && last.focus(); }
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) return open(o.dataset.open);
+  if (e.target.closest('[data-close]') || e.target === pop) close();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HánFlash · Học tiếng Trung theo từng nét</title>
+  <meta name="description" content="Học tiếng Trung từ pinyin, luyện thanh điệu, từ điển Trung–Việt và gia sư hội thoại theo HSK cho người Việt." />
+  <meta name="theme-color" content="#A8322A" />
+  <meta property="og:title" content="HánFlash · Học tiếng Trung theo từng nét" />
+  <meta property="og:description" content="Lộ trình HSK 1–6 miễn phí: ngữ pháp, thẻ từ có âm Hán Việt, luyện thanh điệu và tập viết chữ Hán." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="icons/icon-512.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/style.css?v=7" />
+  <link rel="stylesheet" href="learn.css?v=1" />
+  <link rel="stylesheet" href="../shared/journey/journey.css?v=1" />
+  <link rel="stylesheet" href="journey-play.css?v=1" />
+</head>
+<body>
+  <a class="skip" href="#main">Bỏ qua tới nội dung</a>
+  <div class="shell">
+    <aside class="rail" aria-label="Điều hướng chính">
+      <a class="brand" href="#/">
+        <span class="seal" aria-hidden="true">汉</span>
+        <span class="brand-text"><b>HánFlash</b><small>Học theo từng nét</small></span>
+      </a>
+      <div class="lang-switch" aria-label="Chọn ngôn ngữ"><a href="../zh/" class="on" title="Tiếng Trung">中</a><a href="../ja/" title="Tiếng Nhật">日</a><a href="../ko/" title="Tiếng Hàn">한</a></div>
+      <nav class="nav" id="nav">
+        <a href="#/" data-nav="home"><span class="nav-hz">路</span><span>Hành trình</span></a>
+        <a href="#/practice/dictation" data-nav="dictation"><span class="nav-hz">听</span><span>Nghe chép</span></a>
+        <a href="#/tutor" data-nav="tutor"><span class="nav-hz">聊</span><span>Nói AI</span></a>
+        <a href="#/tools/dict" data-nav="dict"><span class="nav-hz">典</span><span>Từ điển</span></a>
+        <a href="#/them" data-nav="them"><span class="nav-hz">⋯</span><span>Thêm</span><em class="badge" id="dueBadge" hidden></em></a>
+      </nav>
+      <div class="rail-foot" id="railFoot"></div>
+    </aside>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal" id="modal" hidden>
+    <div class="modal-back" data-action="close-modal"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" id="modalCard"></div>
+  </div>
+  <script src="js/data.js?v=5"></script>
+  <script src="js/learn-data.js?v=1"></script>
+  <script src="js/app.js?v=8"></script>
+  <script src="js/ai-tutor-config.js?v=2"></script>
+  <script src="js/sync.js?v=4"></script>
+  <script src="js/learn.js?v=5"></script>
+  <script src="js/ai-tutor.js?v=2"></script>
+  <script src="../shared/journey/journey-art.js?v=1"></script>
+  <script src="js/journey-data.js?v=1"></script>
+  <script src="js/journey.js?v=1"></script>
+  <script src="js/journey-play.js?v=1"></script>
+</body>
+</html>

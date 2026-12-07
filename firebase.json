@@ -1,0 +1,39 @@
+{
+  "hosting": {
+    "site": "language-learning-53688",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      ".firebaserc",
+      "firebase-debug.log",
+      "**/.*",
+      "**/node_modules/**",
+      "**/__pycache__/**",
+      "data/**",
+      "tools/**",
+      "server/**",
+      "functions/**",
+      "_bmad/**",
+      "design/**",
+      "_bmad-output/**",
+      ".agents/**",
+      ".claude/**",
+      "ja/**",
+      "ko/**"
+    ],
+    "headers": [
+      { "source": "**/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "zh/js/ai-tutor-config.js", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "functions": {
+    "source": "functions",
+    "codebase": "default",
+    "runtime": "nodejs22",
+    "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log", "*.local"]
+  }
+}
