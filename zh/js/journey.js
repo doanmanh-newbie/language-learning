@@ -1,62 +1,126 @@
 /* =========================================================
-   HánFlash — Hành trình (trang chủ dạng bản đồ) + trang "Thêm"
-   Bản đồ: phương án A "Tầng thế giới" (bản mẫu design/hanh-trinh/m-a.html), CSS .hj-* trong journey-play.css.
-   Dữ liệu bài: js/journey-data.js (+ journey-data-3.js). Lộ trình dài hạn theo docs/bao-cao-lo-trinh-chi-tiet.docx.
-   Tiến độ: S.journey = { cur:'1.3', step:1..6, stars:{'1.1':3,...}, sect:'hsk'|'bct' }
+   HánFlash — Hành trình dạng Saga map + trang "Thêm"
+   Bản đồ: phương án A "Tầng thế giới" (design/hanh-trinh/m-a.html), CSS .hj-* trong journey-play.css.
+   Dữ liệu: data/saga.json (dựng bằng tools/build_saga.cjs) — hai lộ trình HSK 3.0 và HSK 2.0,
+   mỗi lộ trình 3 cấp I, II, III (= HSK 1, 2, 3), mỗi cấp chia thành nhiều màn 10–15 từ.
+   Mỗi màn có 3 bước: N.1 Từ vựng · N.2 Nghe chép & dịch · N.3 Đặt câu (trình học: journey-play.js).
+   Tiến độ: S.saga = { std:'hsk3'|'hsk2', pos:{ hsk3:{m,sub,b} }, mem:{ hz:{ l:1..6, d:ms } }, sect }
+     m = số thứ tự màn trong lộ trình (đếm từ 0), sub = bước 1..3, b = nhóm 5 từ đang học ở bước 1.
+   Trí nhớ 6 cấp: 1 Mới học (ôn sau 20 phút) · 2 Biết (10 giờ) · 3 Gần thuộc (1 ngày) · 4 Đã thuộc (3 ngày)
+     · 5 Nhớ dai (7 ngày) · 6 Không quên (21 ngày). Sao của màn = cấp nhớ thấp nhất trong màn (tối đa 6).
+   Có từ 4 màn đến hạn ôn trở lên thì không mở màn mới.
    ========================================================= */
 (function () {
-  const D = window.JOURNEY_DATA || { levels: [] };
-  const FLAT = D.levels.flatMap(lv => lv.lessons.map(l => ({ ...l, lv })));
-  const IDX = Object.fromEntries(FLAT.map((l, i) => [l.id, i]));
-  const STEP_NAMES = ['Ôn nhanh', 'Từ mới · phần 1', 'Từ mới · phần 2', 'Hội thoại', 'Nghe chép', 'Nhại & nói'];
+  const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
+  const IV = [0, 20 * MIN, 10 * HOUR, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
+  const MEM_NAMES = ['Chưa học', 'Mới học', 'Biết', 'Gần thuộc', 'Đã thuộc', 'Nhớ dai', 'Không quên'];
+  const SUB_NAMES = ['Từ vựng', 'Nghe chép & dịch', 'Đặt câu'];
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+  const BLOCK_AT = 4;
+  const STDS = { hsk3: 'HSK 3.0', hsk2: 'HSK 2.0' };
 
-  const lesson = id => FLAT[IDX[id]] || null;
-  const levelOf = id => (lesson(id) || {}).lv || null;
-  function progress() {
-    if (!S.journey || !lesson(S.journey.cur)) S.journey = { cur: FLAT[0] && FLAT[0].id, step: 1, stars: {} };
-    S.journey.stars = S.journey.stars || {};
-    return S.journey;
+  let DATA = null, loading = null;
+  const TR = {}; // lộ trình đã dựng: { levels:[{code, n, mans:[...]}], flat:[màn] }
+
+  function prepare(d) {
+    const words = d.words.map(([hz, py, hv, vs, vi, si]) => {
+      const s = si >= 0 && d.sents[si];
+      return { hz, py, hv, vs, vi: vi || vs, s: s ? { zh: s[0], py: s[1], vi: s[2], tiles: s[3].split('|'), en: s[4] || '' } : null };
+    });
+    for (const [key, t] of Object.entries(d.tracks)) {
+      const flat = [];
+      const levels = t.levels.map((lv, li) => {
+        const L = { code: li + 1, roman: ROMAN[li], n: lv.n, mans: [] };
+        lv.man.forEach((ids, k) => { const m = { g: flat.length, lv: L, k, no: k + 1, words: ids.map(i => words[i]) }; L.mans.push(m); flat.push(m); });
+        return L;
+      });
+      TR[key] = { name: t.name, levels, flat };
+    }
+    DATA = d;
   }
-  const isCurrent = id => progress().cur === id;
-  const nextId = id => { const i = IDX[id]; return i != null && FLAT[i + 1] ? FLAT[i + 1].id : null; };
-  function stateOf(id) {
-    const p = progress(), i = IDX[id], c = IDX[p.cur];
-    if (i == null) return 'lock';
-    if (i < c) return 'done';
-    if (i === c) return 'now';
-    return i === c + 1 ? 'todo' : 'lock';
+  function load() {
+    if (DATA) return Promise.resolve(DATA);
+    return loading || (loading = fetch('data/saga.json?v=s1').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(d => { prepare(d); return d; }).catch(e => { loading = null; throw e; }));
   }
-  function saveStep(id, step) {
-    const p = progress();
-    if (p.cur === id) { p.step = Math.max(1, Math.min(6, step)); save(); }
+
+  /* ---------- Tiến độ & trí nhớ ---------- */
+  function st() {
+    if (!S.saga) S.saga = { std: 'hsk3', pos: {}, mem: {}, sect: (S.journey && S.journey.sect) || 'hsk' };
+    const g = S.saga; g.pos = g.pos || {}; g.mem = g.mem || {};
+    if (!STDS[g.std]) g.std = 'hsk3';
+    return g;
   }
-  function finish(id, stars) {
-    const p = progress();
-    p.stars[id] = Math.max(p.stars[id] || 0, stars);
-    if (p.cur === id) { const n = nextId(id); if (n) p.cur = n; p.step = 1; }
-    study(30);
+  const track = () => TR[st().std];
+  function pos() {
+    const g = st(), t = track();
+    let p = g.pos[g.std];
+    if (!p || !t || p.m < 0 || p.m > t.flat.length) p = g.pos[g.std] = { m: 0, sub: 1, b: 0 };
+    return p;
+  }
+  const mem = hz => st().mem[hz] || null;
+  const now = () => Date.now();
+  function setMem(hz, l, at = now()) {
+    l = Math.max(1, Math.min(6, l));
+    const m = st().mem[hz] = { l, d: at + IV[l] };
+    // Giữ "Từ đã học"/Ôn tập cũ của app nhận ra từ này
+    S.wordMemory[hz] = { box: Math.min(7, l - 1), due: fmtDate(new Date(m.d)) };
+    return m;
+  }
+  /* Học xong một từ ở bước 1 → cấp 1 (ôn sau 20 phút). Từ đã nhớ cao hơn thì giữ nguyên */
+  function learned(hz) { const m = mem(hz); if (!m || m.l < 1) setMem(hz, 1); }
+  /* Bấm "Đã biết" khi xem thẻ → cấp 3 (ôn sau 1 ngày) */
+  function known(hz) { const m = mem(hz); if (!m || m.l < 3) setMem(hz, 3); }
+  /* Ôn đúng ngay lần đầu → lên 1 cấp */
+  function promote(hz) { const m = mem(hz); setMem(hz, (m ? m.l : 0) + 1); }
+  /* Ôn sai: mặc định giữ cấp, hẹn lại theo cấp hiện tại; người học có thể tự chọn tụt 1 cấp */
+  function keep(hz) { const m = mem(hz); setMem(hz, m ? m.l : 1); }
+  function drop(hz) { const m = mem(hz); setMem(hz, (m ? m.l : 2) - 1); }
+
+  const isDue = hz => { const m = mem(hz); return !!m && m.d <= now(); };
+  const manStarted = m => m.words.some(w => mem(w.hz));
+  function manState(m) {
+    const p = pos();
+    if (m.g < p.m) return 'done';
+    if (m.g === p.m) return 'now';
+    return m.g === p.m + 1 ? 'todo' : 'lock';
+  }
+  /* Sao của màn: cấp nhớ thấp nhất trong màn (0 nếu còn từ chưa học) */
+  const manStars = m => m.words.reduce((s, w) => Math.min(s, (mem(w.hz) || { l: 0 }).l), 6);
+  const dueWordsOf = m => m.words.filter(w => isDue(w.hz));
+  const dueMans = () => (track() ? track().flat.filter(m => m.g <= pos().m && dueWordsOf(m).length) : []);
+  const nextDueAt = () => { let t = Infinity; for (const m of track().flat) for (const w of m.words) { const x = mem(w.hz); if (x && x.d < t) t = x.d; } return t; };
+  /* Màn mới (chưa học từ nào) bị khoá khi có từ 4 màn đến hạn ôn trở lên */
+  function blocked() {
+    const p = pos(), cur = track().flat[p.m];
+    if (!cur || p.sub > 1 || p.b > 0 || manStarted(cur)) return false;
+    return dueMans().length >= BLOCK_AT;
+  }
+  const manOf = (code, no) => { const L = track() && track().levels[code - 1]; return L ? L.mans[no - 1] || null : null; };
+  const label = m => `${m.lv.roman} · Màn ${m.no}`;
+  const href = m => `${m.lv.code}-${m.no}`;
+  function savePos(o) { Object.assign(pos(), o); save(); }
+  function finishMan(m) {
+    const p = pos();
+    if (m.g === p.m) { p.m = Math.min(track().flat.length, p.m + 1); p.sub = 1; p.b = 0; }
     save();
-    if (window.HF_SYNC) HF_SYNC.afterLesson();
+    if (window.HF_SYNC && HF_SYNC.afterLesson) HF_SYNC.afterLesson();
   }
-  /* Từ của các bài trước, ưu tiên từ đến hạn ôn rồi tới bài gần nhất — cho chặng "Ôn nhanh" */
-  function previousWords(id) {
-    const i = IDX[id] || 0, out = [];
-    for (let k = i - 1; k >= 0; k--) out.push(...FLAT[k].words.slice().reverse());
-    const due = out.filter(w => S.wordMemory[w.hz] && S.wordMemory[w.hz].due <= today());
-    const seen = new Set();
-    return [...due, ...out].filter(w => !seen.has(w.hz) && seen.add(w.hz));
-  }
+  function skipTo(code) { const L = track().levels[code - 1]; if (L) { savePos({ m: L.mans[0].g, sub: 1, b: 0 }); } }
 
-  window.JOURNEY_APP = { lesson, levelOf, progress, isCurrent, stateOf, saveStep, finish, nextId, previousWords, STEP_NAMES, FLAT };
+  window.JOURNEY_APP = {
+    load, ready: () => !!DATA, track, pos, st, mem, isDue, manState, manStars, manStarted, dueWordsOf, dueMans, blocked, manOf, label, href,
+    learned, known, promote, keep, drop, savePos, finishMan, skipTo, IV, MEM_NAMES, SUB_NAMES, ROMAN, BLOCK_AT, nextDueAt,
+  };
 
   /* ---------- Trang chủ: bản đồ dạng các dải thế giới xếp chồng ----------
-     Thời gian tính bằng tháng/năm: 3 thế giới thân chung (14 tháng) → cổng Sơn Môn chọn tông môn
-     → 6 cảnh giới Tu Tiên (đến tháng 66). Các chặng sau Cấp 3 chưa có bài nên chỉ xem trước. */
-  const WORLD = {
-    truong: { m: [1, 3], c: '#5bae5e', img: 'img/journey/w1.webp' },
-    daihoc: { m: [4, 7], c: '#c94f3d', img: 'img/journey/w2.webp' },
-    vanphong: { m: [8, 14], c: '#2f7fc1', img: 'img/journey/w3.webp' },
-  };
+     Thời gian tính bằng tháng/năm: 3 cấp thân chung (14 tháng) → cổng Sơn Môn chọn tông môn
+     → 6 cảnh giới Tu Tiên (đến tháng 66). Các chặng sau cấp III chưa có bài nên chỉ xem trước. */
+  const WORLDS = [
+    { place: 'Trường học', m: [1, 3], c: '#5bae5e', img: 'img/journey/w1.webp', region: 'truong' },
+    { place: 'Đại học', m: [4, 7], c: '#c94f3d', img: 'img/journey/w2.webp', region: 'daihoc' },
+    { place: 'Văn phòng', m: [8, 14], c: '#2f7fc1', img: 'img/journey/w3.webp', region: 'vanphong' },
+  ];
   const Rl = (name, hz, seal, c, tint, hsk, bct) => ({ kind: 'realm', name, hz, seal, c, tint, hsk, bct });
   const LATER = [
     { kind: 'gate', name: 'Sơn Môn', hz: '山门', seal: '门', c: '#b8452e', tint: '#7d8f86', hsk: { sub: 'Cổng rẽ nhánh · chọn tông môn', m: [14, 14] } },
@@ -70,11 +134,12 @@
   const GATE_STEPS = ['Kiểm tra tổng thân chung', 'Chọn tông môn', 'Nhập môn'];
   const ym = m => { const y = Math.floor(m / 12), r = m % 12; return [y && `${y} năm`, r && `${r} tháng`].filter(Boolean).join(' '); };
   const when = ([a, b]) => a === b ? `Cuối tháng ${a}` : `Tháng ${a}–${b}`;
-  const sectOf = () => progress().sect === 'bct' ? 'bct' : 'hsk';
+  const sectOf = () => st().sect === 'bct' ? 'bct' : 'hsk';
   const laterInfo = t => sectOf() === 'bct' && t.bct ? t.bct : { ...t.hsk, sub: t.hsk.sub + (sectOf() === 'bct' && t.kind === 'realm' ? ' · chuyển sang Văn Uyên' : '') };
-  /* Đường đi lượn sóng trong một dải: t 0..1 (dưới → trên), trả % */
-  const pt = (t, ph) => ({ x: 50 + 24 * Math.sin(t * Math.PI * 2.2 + ph), y: 92 - t * 84 });
-  const trail = ph => { let d = ''; for (let k = 0; k <= 40; k++) { const q = pt(k / 40, ph); d += (k ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); } return d; };
+  /* Đường đi lượn sóng trong một dải: t 0..1 (dưới → trên), trả %; nhiều màn thì nhiều khúc lượn hơn */
+  const pt = (t, ph, waves) => ({ x: 50 + 24 * Math.sin(t * Math.PI * waves + ph), y: 96 - t * 90 });
+  const trail = (ph, waves) => { let d = ''; const n = Math.max(40, Math.round(waves * 16)); for (let k = 0; k <= n; k++) { const q = pt(k / n, ph, waves); d += (k ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(2); } return d; };
+  const wavesOf = n => Math.max(2.2, n / 4);
   /* Tranh thủy mặc SVG cho cổng/cảnh giới: 3 dãy núi mực nhạt dần vào sương, mặt trời đỏ son, rừng thông */
   const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function peaks(r, base, h, n, fill, op, id) {
@@ -99,8 +164,9 @@
       ${peaks(r, 26, 18, 4, t.tint, .55, id + 'a')}${peaks(r, 38, 20, 5, t.tint, .8, id + 'b')}${peaks(r, 52, 16, 6, '#2e2c2a', .85, id + 'c')}
       ${gate}<g fill="#2b2622" opacity=".85">${pines}</g></svg>`;
   }
+  const dueIn = ms => { const d = ms - now(); if (d <= 0) return 'bây giờ'; if (d < HOUR) return `${Math.ceil(d / MIN)} phút nữa`; if (d < DAY) return `${Math.round(d / HOUR)} giờ nữa`; return `${Math.round(d / DAY)} ngày nữa`; };
 
-  let open = null, lastLv = null; // open: chỉ số dải đang mở (0..n-1 = cấp có bài, sau đó là các chặng xem trước)
+  let open = null, lastLv = null, lastStd = null; // open: chỉ số dải đang mở (0..2 = cấp có bài, sau đó là các chặng xem trước)
   /* Gấp/trải bản đồ: View Transitions nếu có và người dùng không tắt chuyển động */
   function setOpen(i) {
     open = i;
@@ -112,65 +178,84 @@
     return t.finished.finally(() => document.documentElement.classList.remove('jh-vt'));
   }
   function viewJourney() {
-    if (!FLAT.length) return render(`<div class="empty"><span class="hz">路</span><h2>Chưa tải được hành trình</h2><p>Hãy tải lại trang.</p></div>`);
-    const p = progress(), cur = lesson(p.cur), lv = cur.lv, curI = D.levels.indexOf(lv), nL = D.levels.length;
-    // Lên cấp mới thì dải đang mở chuyển theo cấp hiện tại (không giữ cấp cũ đã trải ra)
+    if (!DATA) {
+      render(`<div class="empty"><span class="hz">路</span><h2>Đang mở bản đồ…</h2></div>`);
+      const here = location.hash;
+      return load().then(() => { if (location.hash === here) viewJourney(); })
+        .catch(() => render(`<div class="empty"><span class="hz">路</span><h2>Chưa tải được hành trình</h2><p>Kiểm tra mạng rồi tải lại trang.</p></div>`));
+    }
+    const g = st(), T = track(), p = pos(), done = p.m >= T.flat.length;
+    const cur = T.flat[Math.min(p.m, T.flat.length - 1)], lv = cur.lv, curI = lv.code - 1, nL = T.levels.length;
+    if (lastStd !== g.std) { open = null; lastStd = g.std; lastLv = null; }
     if (lastLv !== lv.code) { if (lastLv != null && open != null) open = curI; lastLv = lv.code; }
-    const doneIn = lv.lessons.filter(l => stateOf(l.id) === 'done').length;
-    const got = Object.values(p.stars).reduce((a, b) => a + b, 0);
-    const lvStars = l => l.lessons.reduce((s, x) => s + (stateOf(x.id) === 'done' ? p.stars[x.id] || 3 : 0), 0);
+    const W0 = WORLDS[curI];
+    const got = T.flat.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? manStars(m) : 0), 0);
+    const lvStars = L => L.mans.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? manStars(m) : 0), 0);
     const lvState = i => i < curI ? 'done' : i === curI ? 'now' : 'lock';
-    const tiers = [...D.levels.map((l, i) => ({ kind: 'world', l, i })), ...LATER.map((t, k) => ({ ...t, i: nL + k }))];
+    const dues = dueMans(), block = blocked();
+    const tiers = [...T.levels.map((l, i) => ({ kind: 'world', l, i })), ...LATER.map((t, k) => ({ ...t, i: nL + k }))];
 
-    const tier = T => {
-      const i = T.i, isOpen = open === i, ph = i * 1.3, s = lvState(i), real = T.kind === 'world';
-      const L = real ? T.l.lessons : Array.from({ length: T.kind === 'gate' ? 3 : 6 }, (_, k) => ({ id: `${T.seal}${k + 1}`, title: T.kind === 'gate' ? GATE_STEPS[k] : `${T.name} · công pháp ${k + 1}` }));
-      const W = real ? WORLD[T.l.theme] || {} : {};
-      const inf = real ? { sub: `${esc(T.l.name)} · HSK${T.l.code}`, m: W.m || [1, 1] } : laterInfo(T);
-      const n = isOpen ? L.length : 5;
+    const tier = X => {
+      const i = X.i, isOpen = open === i, ph = i * 1.3, s = lvState(i), real = X.kind === 'world';
+      const L = real ? X.l.mans : Array.from({ length: X.kind === 'gate' ? 3 : 6 }, (_, k) => ({ no: `${X.seal}${k + 1}`, title: X.kind === 'gate' ? GATE_STEPS[k] : `${X.name} · công pháp ${k + 1}` }));
+      const W = real ? WORLDS[i] || WORLDS[2] : {};
+      const inf = real ? { sub: `HSK ${X.l.code} · ${X.l.n} từ · ${L.length} màn`, m: W.m } : laterInfo(X);
+      const n = isOpen ? L.length : 5, waves = isOpen ? wavesOf(n) : 2.2;
       const stones = Array.from({ length: n }, (_, k) => {
-        const q = pt((k + .5) / n, ph), pos = `left:${q.x}%;top:${q.y}%`;
-        if (!isOpen) return `<i class="hj-pebble" style="${pos}"></i>`;
-        const x = L[k], ss = real ? stateOf(x.id) : 'lock';
-        const said = real ? (ss === 'done' ? `đã xong, ${p.stars[x.id] || 3} sao` : ss === 'now' ? `đang học, chặng ${p.step}/6` : ss === 'todo' ? 'bài tiếp theo' : 'chưa mở') : 'sắp có';
-        return `<button class="hj-stone ${ss}${real ? '' : ' later'}" data-code="${x.id}" style="${pos}" aria-label="Bài ${x.id} ${esc(x.title)}, ${said}">
-          <span class="hj-num">${ss === 'done' ? '✓' : ss === 'lock' && real ? '🔒' : x.id}</span>
-          ${ss === 'done' ? `<span class="hj-st" aria-hidden="true">${'★'.repeat(p.stars[x.id] || 3)}</span>` : ''}
+        const q = pt((k + .5) / n, ph, waves), ps = `left:${q.x}%;top:${q.y}%`;
+        if (!isOpen) return `<i class="hj-pebble" style="${ps}"></i>`;
+        const m = L[k];
+        if (!real) return `<button class="hj-stone lock later" data-code="${m.no}" style="${ps}" aria-label="${esc(m.title)}, sắp có"><span class="hj-num">${m.no}</span></button>`;
+        const ss = manState(m), stars = manStars(m), due = (ss === 'done' || ss === 'now') && dueWordsOf(m).length;
+        const said = ss === 'done' ? `đã xong, ${stars}/6 sao${due ? ', cần ôn' : ''}` : ss === 'now' ? `đang học, bước ${p.sub}/3` : ss === 'todo' ? 'màn tiếp theo' : 'chưa mở';
+        return `<button class="hj-stone ${ss}${due ? ' due' : ''}" data-man="${href(m)}" style="${ps}" aria-label="Màn ${m.no}, ${said}">
+          <span class="hj-num">${ss === 'done' && !due ? '✓' : ss === 'lock' ? '🔒' : m.no}</span>
+          ${ss === 'done' ? `<span class="hj-st" aria-hidden="true">★${stars}</span>` : ''}
+          ${due ? '<span class="hj-due" aria-hidden="true">Ôn</span>' : ''}
           ${ss === 'now' ? '<span class="hj-you">Bạn ở đây</span>' : ''}</button>`;
       }).join('');
-      const title = real ? `Cấp ${T.l.code} · ${esc(T.l.place)}` : `${T.name} ${T.hz}`;
-      const seal = real ? esc(T.l.seal) : T.seal;
-      const range = real ? ` · ${L[0].id}–${L[L.length - 1].id}` : '';
-      const nx = real && D.levels[i + 1];
-      const badge = real ? (i <= curI + 1 ? T.l.code : '🔒') : '🔒';
-      const sect = isOpen && T.kind === 'gate' ? `<div class="hj-sect" role="group" aria-label="Chọn tông môn">
+      const title = real ? `${X.l.roman} · ${W.place}` : `${X.name} ${X.hz}`;
+      const seal = real ? X.l.roman : X.seal;
+      const nx = real && T.levels[i + 1];
+      const badge = real ? (i <= curI + 1 ? X.l.roman : '🔒') : '🔒';
+      const sect = isOpen && X.kind === 'gate' ? `<div class="hj-sect" role="group" aria-label="Chọn tông môn">
           <button data-sect="hsk" aria-pressed="${sectOf() === 'hsk'}"><b>文 Văn Uyên</b><small>HSK4→9 · đến tháng 66 (5 năm 6 tháng)</small></button>
           <button data-sect="bct" aria-pressed="${sectOf() === 'bct'}"><b>商 Thương Minh</b><small>BCT · đến tháng 32 (2 năm 8 tháng)</small></button></div>` : '';
-      return `<section class="hj-tier ${isOpen ? 'open' : ''} ${s} ${T.kind}" data-tier="${i}" style="--c:${real ? W.c || '#e8892f' : T.c}">
-        <div class="hj-art"${real && W.img ? ` style="background-image:url(${W.img})"` : ''}>${real ? '' : inkArt(T, i)}</div>
-        <div class="hj-trail"><svg class="hj-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${trail(ph)}"/></svg>${stones}</div>
+      return `<section class="hj-tier ${isOpen ? 'open' : ''} ${s} ${X.kind}" data-tier="${i}" style="--c:${real ? W.c : X.c};--n:${n}">
+        <div class="hj-art"${real ? ` style="--img:url(${W.img})"` : ''}>${real ? '' : inkArt(X, i)}</div>
+        <div class="hj-trail"><svg class="hj-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${trail(ph, waves)}"/></svg>${stones}</div>
         <div class="hj-label"><span class="hj-seal brush" aria-hidden="true">${seal}</span><span><b>${title}</b>
-          <small>${inf.sub} · ${when(inf.m)}${range}</small>
+          <small>${inf.sub} · ${when(inf.m)}</small>
           <small>⏳ xong sau ${ym(inf.m[1])} · <button class="hj-open" data-lv="${i}">${isOpen ? 'Thu map ▴' : 'Mở map ▾'}</button></small></span></div>
-        <button class="hj-badge ${s}" data-lv="${i}" aria-label="${title}"><b>${badge}</b><small>${real ? `★ ${lvStars(T.l)}/${L.length * 3}` : when(inf.m).replace('Tháng ', 'T')}</small></button>
-        ${sect}${isOpen && nx && i === curI ? `<button class="hj-gate" data-jh="gate">⛩ Thi nhảy cóc sang Cấp ${nx.code} · ${esc(nx.place)}</button>` : ''}
+        <button class="hj-badge ${s}" data-lv="${i}" aria-label="${title}"><b>${badge}</b><small>${real ? `★ ${lvStars(X.l)}/${L.length * 6}` : when(inf.m).replace('Tháng ', 'T')}</small></button>
+        ${sect}${isOpen && nx && i === curI ? `<button class="hj-gate" data-jh="gate">⛩ Thi nhảy cóc sang ${nx.roman} · HSK ${nx.code}</button>` : ''}
       </section>`;
     };
-    const steps = STEP_NAMES.map((_, i) => `<i class="${i < p.step - 1 ? 'on' : i === p.step - 1 ? 'cur' : ''}"></i>`).join('');
-    render(`<div class="hj" data-region="${lv.theme}">
-      <header class="hj-top"><div class="hj-brand"><span class="hj-seal brush" aria-hidden="true">${esc(lv.seal)}</span><span><b>Cấp ${lv.code} · ${esc(lv.place)}</b><small>${doneIn}/${lv.lessons.length} bài · đích ${sectOf() === 'bct' ? 'BCT' : 'HSK9'}</small></span></div>
-        <div class="hj-stats"><span class="hj-pill" title="Chuỗi ngày học">🔥 ${S.streak || 0}</span><span class="hj-pill" title="Tổng sao">⭐ ${got}/${FLAT.length * 3}</span></div></header>
-      <h1 class="sr-only">Hành trình: Cấp ${lv.code} ${esc(lv.name)} (${esc(lv.place)})</h1>
-      <nav class="hj-rail" aria-label="Chọn chặng">${tiers.slice().reverse().map(T => `<button data-lv="${T.i}" class="${T.i === open ? 'on' : ''} ${lvState(T.i)} ${T.kind}" title="${T.kind === 'world' ? `Cấp ${T.l.code} · ${esc(T.l.place)}` : T.name}">${T.kind === 'world' ? T.l.code : T.seal}</button>`).join('')}</nav>
+    const steps = SUB_NAMES.map((_, k) => `<i class="${k < p.sub - 1 ? 'on' : k === p.sub - 1 ? 'cur' : ''}"></i>`).join('');
+    const firstDue = dues[0];
+    const goText = done ? `Đã xong ${T.name} cấp III` : `${label(cur)} · ${cur.words.length} từ`;
+    const goSub = done ? 'Ôn lại các màn để giữ sao' : block ? `🔒 ${dues.length} màn đến hạn ôn — ôn trước để mở màn mới`
+      : `Bước ${p.sub}/3 · ${cur.no}.${p.sub} ${SUB_NAMES[p.sub - 1]}${p.sub === 1 && p.b ? ` · nhóm ${p.b + 1}/${Math.ceil(cur.words.length / 5)}` : ''}`;
+    const cta = block || done ? (firstDue ? `<a class="hj-btn go" href="#/on/${href(firstDue)}">Ôn ${label(firstDue)}</a>` : '')
+      : `<a class="hj-btn go" href="#/hoc/${href(cur)}">${p.sub > 1 || p.b > 0 ? 'Học tiếp' : 'Bắt đầu'}</a>`;
+    const nd = !dues.length && T.flat.some(m => manStarted(m)) ? nextDueAt() : Infinity;
+    render(`<div class="hj" data-region="${W0.region}">
+      <header class="hj-top"><div class="hj-brand"><span class="hj-seal brush" aria-hidden="true">${lv.roman}</span><span><b>${lv.roman} · HSK ${lv.code}</b><small>${done ? 'Hoàn thành' : `Màn ${cur.no}/${lv.mans.length}`} · ${T.name}</small></span></div>
+        <div class="hj-stats"><span class="hj-pill" title="Chuỗi ngày học">🔥 ${S.streak || 0}</span><span class="hj-pill" title="Tổng sao (mỗi màn tối đa 6)">⭐ ${got}</span></div></header>
+      <h1 class="sr-only">Hành trình ${T.name}: cấp ${lv.roman} (HSK ${lv.code})</h1>
+      <div class="hj-std" role="group" aria-label="Chọn chuẩn HSK">${Object.entries(STDS).map(([k, n]) => `<button data-std="${k}" aria-pressed="${g.std === k}">${n}</button>`).join('')}</div>
+      ${dues.length ? `<a class="hj-duebar ${block ? 'block' : ''}" href="#/on/${href(firstDue)}">⏰ ${dues.length} màn đến hạn ôn${block ? ' · phải ôn trước khi học màn mới' : ` · ôn ${label(firstDue)}`} →</a>`
+        : nd < Infinity ? `<p class="hj-duebar calm">Lần ôn tới: ${dueIn(nd)}</p>` : ''}
+      <nav class="hj-rail" aria-label="Chọn chặng">${tiers.slice().reverse().map(X => `<button data-lv="${X.i}" class="${X.i === open ? 'on' : ''} ${lvState(X.i)} ${X.kind}" title="${X.kind === 'world' ? `${X.l.roman} · HSK ${X.l.code}` : X.name}">${X.kind === 'world' ? X.l.roman : X.seal}</button>`).join('')}</nav>
       <div class="hj-world">${tiers.slice().reverse().map(tier).join('')}</div>
       <div class="hj-go">
-        <span class="hj-ic hz" aria-hidden="true">${esc(cur.hz.slice(0, 1))}</span>
-        <div class="hj-got"><b>${cur.id} · ${esc(cur.title)}</b><small>Cấp ${lv.code} · Chặng ${p.step}/6 · ${STEP_NAMES[p.step - 1]}</small><div class="hj-steps" aria-hidden="true">${steps}</div></div>
-        <button class="hj-btn ghost" data-jh="fold" aria-pressed="${open === curI}">${open === curI ? 'Thu map' : `Mở map ${lv.code}`}</button>
-        <a class="hj-btn go" href="#/hoc/${cur.id}">${p.step > 1 ? 'Học tiếp' : 'Bắt đầu'}</a>
+        <span class="hj-ic hz" aria-hidden="true">${esc(cur.words[0].hz.slice(0, 1))}</span>
+        <div class="hj-got"><b>${goText}</b><small>${goSub}</small><div class="hj-steps" aria-hidden="true">${steps}</div></div>
+        <button class="hj-btn ghost" data-jh="fold" aria-pressed="${open === curI}">${open === curI ? 'Thu map' : `Mở map ${lv.roman}`}</button>
+        ${cta}
       </div>
     </div>`);
-    // Đưa bài đang học (hoặc dải đang mở) vào giữa màn hình
+    // Đưa màn đang học (hoặc dải đang mở) vào giữa màn hình
     const world = $('.hj-world');
     const focus = () => {
       const ob = open != null && world.querySelector(`.hj-tier[data-tier="${open}"]`);
@@ -192,34 +277,38 @@
   }
 
   document.addEventListener('click', e => {
-    if (!e.target.closest('.hj')) return;
-    const curI = D.levels.indexOf(levelOf(progress().cur));
+    if (!e.target.closest('.hj') || !DATA) return;
+    const T = track(), p = pos(), curI = T.flat[Math.min(p.m, T.flat.length - 1)].lv.code - 1;
     if (e.target.closest('[data-jh="fold"]')) return setOpen(open === curI ? null : curI);
+    const sd = e.target.closest('[data-std]');
+    if (sd) { st().std = sd.dataset.std; save(); return viewJourney(); }
     const cta = e.target.closest('.hj-btn.go');
-    if (cta && open !== curI) { e.preventDefault(); const href = cta.getAttribute('href');
-      return setOpen(curI).then(() => { location.hash = href; }); }
-    if (e.target.closest('[data-jh="gate"]')) { const nx = D.levels[curI + 1]; if (nx) location.hash = `#/nhay/${nx.id}`; return; }
+    if (cta && open !== curI) { e.preventDefault(); const h = cta.getAttribute('href');
+      return setOpen(curI).then(() => { location.hash = h; }); }
+    if (e.target.closest('[data-jh="gate"]')) { const nx = T.levels[curI + 1]; if (nx) location.hash = `#/nhay/${nx.code}`; return; }
     const sb = e.target.closest('[data-sect]');
-    if (sb) { progress().sect = sb.dataset.sect; save(); return setOpen(open); }
+    if (sb) { st().sect = sb.dataset.sect; save(); return setOpen(open); }
     const b = e.target.closest('[data-lv]');
     if (b) {
-      const i = +b.dataset.lv, L = D.levels[i];
+      const i = +b.dataset.lv, L = T.levels[i];
       if (!L || i <= curI) return setOpen(open === i ? null : i); // cấp đã/đang học, hoặc chặng sau thân chung (xem trước)
-      if (i === curI + 1) { location.hash = `#/nhay/${L.id}`; return; }
-      return toast(`🔒 Cấp ${L.code} mở sau Cấp ${L.code - 1}`);
+      if (i === curI + 1) { location.hash = `#/nhay/${L.code}`; return; }
+      return toast(`🔒 Cấp ${L.roman} mở sau cấp ${T.levels[i - 1].roman}`);
     }
     const nd = e.target.closest('.hj-stone');
     if (!nd) return;
-    const id = nd.dataset.code;
-    if (nd.classList.contains('later')) return toast(`🔒 ${id} đang được soạn, mở sau khi xong thân chung`);
-    const s = stateOf(id);
-    if (s === 'done' || s === 'now') location.hash = `#/hoc/${id}`;
-    else if (s === 'todo') toast(`Học xong bài ${progress().cur} trước để mở bài ${id}`);
-    else toast(`🔒 Bài ${id} mở khi bạn học tới đó`);
+    if (nd.classList.contains('later')) return toast(`🔒 ${nd.dataset.code} đang được soạn, mở sau khi xong thân chung`);
+    const [c, no] = nd.dataset.man.split('-').map(Number), m = manOf(c, no), s = manState(m);
+    if (s === 'done') location.hash = `#/on/${href(m)}`;
+    else if (s === 'now') { if (blocked()) toast(`🔒 Có ${dueMans().length} màn đến hạn ôn — ôn trước rồi học màn mới`); else location.hash = `#/hoc/${href(m)}`; }
+    else if (s === 'todo') toast(`Học xong ${label(T.flat[p.m])} trước để mở màn ${m.no}`);
+    else toast(`🔒 Màn ${m.no} mở khi bạn học tới đó`);
   });
 
-  routes.unshift([/^$/, viewJourney], [/^them$/, viewMore], [/^homnay$/, () => viewHome()]);
+  load().catch(() => {}); // nạp sớm để bản đồ mở nhanh
+  routes.unshift([/^$/, viewJourney], [/^them$/, viewMore], [/^homnay$/, () => viewHome()],
+    [/^hoc\/\d+\.\d+$/, () => { location.hash = '#/'; }]); // đường dẫn bài cũ (1.1, 1.2…) → về bản đồ
   /* Đánh dấu mục menu đang chọn cho các đường dẫn mới */
   const baseNavKey = navKey;
-  navKey = h => !h || /^hoc\//.test(h) ? 'home' : h === 'tools/dict' ? 'dict' : h === 'practice/dictation' ? 'dictation' : h === 'them' ? 'them' : h === 'homnay' ? 'them' : baseNavKey(h);
+  navKey = h => !h || /^(hoc|on|nhay)\//.test(h) ? 'home' : h === 'tools/dict' ? 'dict' : h === 'practice/dictation' ? 'dictation' : h === 'them' ? 'them' : h === 'homnay' ? 'them' : baseNavKey(h);
 })();
