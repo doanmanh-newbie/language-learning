@@ -14,14 +14,15 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mp-tier{position:relative;aspect-ratio:16/9;max-height:var(--fold-h,none);overflow:visible;transition:none}
 .mp-tier.open{aspect-ratio:auto;height:var(--open-h,640px);max-height:none}
 .mp-art{position:absolute;inset:0;background:center/cover no-repeat #2c3e50;overflow:hidden}
-.mp-tier.lock .mp-art{filter:saturate(.55) brightness(.82)}
-.mp-tier.soon:not(.mp-tier[data-tier="5"]) .mp-art{filter:saturate(.4) brightness(.75)}
-.mp-tier[data-tier="5"] .mp-art{background:radial-gradient(120% 80% at 70% 10%,#3b4f8a,#141d3d 70%)}
-.mp-moon{position:absolute;left:12%;top:16%;width:34px;height:34px;border-radius:50%;box-shadow:9px -4px 0 0 #ffe9a8}
-.mp-mtn{position:absolute;inset:auto 0 0;height:62%;background:
- linear-gradient(160deg,transparent 48%,#2a3766 49%) 0 0/50% 100% no-repeat,
- linear-gradient(200deg,transparent 48%,#2a3766 49%) 100% 0/50% 100% no-repeat,
- linear-gradient(transparent 55%,#c9d4f2 56%,#8fa3d6)}
+.mp-tier.world.lock .mp-art{filter:saturate(.6) brightness(.85)}
+.mp-ink{display:block;width:100%;height:100%}
+.mp-tier:not(.world) .mp-path path{stroke:#5a5048;opacity:.28}
+.mp-tier:not(.world) .mp-pebble{background:#5a5048;box-shadow:0 2px 0 #2b2622;opacity:.7}
+.mp-tier:not(.world) .mp-num{background:#f6f0e2;color:#3a3330;box-shadow:0 4px 0 #8a7d68,0 6px 10px rgba(0,0,0,.2);font-family:"Noto Sans SC",sans-serif}
+.mp-sect{position:absolute;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;width:min(94%,520px)}
+.mp-sect button{flex:1;text-align:left;background:#fffaf0;border:2px solid #d8c9a8;border-radius:14px;padding:8px 10px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.mp-sect button[aria-pressed=true]{border-color:#b8452e;background:#fff1e6}
+.mp-sect b{display:block;font-size:.9rem}.mp-sect small{font-size:.7rem;font-weight:700;color:#6b5f55}
 .mp-trail{position:absolute;inset:0;z-index:2}
 .mp-path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mp-path path{fill:none;stroke:var(--trail,#f3e6c6);stroke-width:12;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.7}
@@ -43,8 +44,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mp-open{font-weight:900;text-decoration:underline;text-underline-offset:2px}
 .mp-badge{position:absolute;z-index:5;display:grid;place-items:center}
 .mp-gate{position:absolute;z-index:5;left:50%;top:10px;transform:translateX(-50%);font-weight:900;font-size:.8rem;padding:8px 14px;border-radius:999px;background:#fff;color:#7a3c00;box-shadow:0 4px 0 rgba(0,0,0,.2);white-space:nowrap}
-.mp-rail{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:25;display:grid;gap:6px;padding:6px;border-radius:999px}
-.mp-rail button{width:32px;height:32px;border-radius:50%;font-weight:900;font-size:.85rem}
+.mp-rail{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:25;display:grid;gap:4px;padding:5px;border-radius:999px}
+.mp-rail button{width:30px;height:30px;border-radius:50%;font-weight:900;font-size:.82rem}
+.mp-rail button:not(.world){font-family:"Noto Sans SC",sans-serif;font-weight:700}
+.mp-rail .gate{margin:4px 0}
 .mp-side{display:none}
 .mp-go{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));z-index:40;display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px;border-radius:20px}
 .mp-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-family:"Noto Sans SC",sans-serif;font-size:1.4rem;font-weight:700}

@@ -38,7 +38,7 @@ body{background:#f4efe6;color:#26303d}
   .mp-world{grid-area:world;grid-template-columns:1fr 1fr;align-content:start;margin:0;width:100%}
   .mp-tier{aspect-ratio:16/10}
   .mp-tier.open{grid-column:1/-1;order:-1;aspect-ratio:auto;height:760px}
-  .mp-tier[data-tier="5"]:not(.open){grid-column:1/-1;aspect-ratio:3/1}
+  .mp-tier.gate:not(.open){grid-column:1/-1;aspect-ratio:3/1}
   .mp-tier.open .mp-trail{left:20%;right:20%}
   .mp-side{grid-area:side;display:block;position:sticky;top:70px;align-self:start;background:#fff;border-radius:24px;padding:18px;box-shadow:0 14px 30px rgba(38,48,61,.12);margin-bottom:150px}
   .mp-side h2{display:flex;gap:10px;align-items:center;margin:0;font-size:1.2rem}
