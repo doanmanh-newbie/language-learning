@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương án G-B · Toàn cảnh rồi phóng to — HánFlash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/journey/journey.css">
+<link rel="stylesheet" href="g-chung.css">
+<style>
+/* B · Toàn cảnh: cả hành trình thu nhỏ vừa một màn (bản đồ nhỏ bên trái + chú thích bên phải); bấm học thì phóng to vào bài */
+.zoomer{position:relative;overflow:hidden;padding-top:64px;box-sizing:content-box}
+.zin{transform-origin:0 0;will-change:transform}
+body:not(.expanded) .zin{border-radius:26px;overflow:hidden;box-shadow:0 0 0 6px var(--ui-card),0 14px 30px rgba(0,0,0,.18)}
+body:not(.expanded) .world{padding:0 0 0 14px}
+.jr-label,.jr-sign,.jr-stars,.jr-land,.jr-dest,.jr-gate{transition:opacity .3s}
+body:not(.expanded) :is(.jr-label,.jr-sign,.jr-stars,.jr-land,.jr-dest,.jr-gate){opacity:0;pointer-events:none}
+.legend{position:absolute;inset:64px 0 0 auto;width:calc((1 - var(--s)) * 100% - 24px);transition:opacity .3s;pointer-events:none}
+body.expanded .legend{opacity:0}
+.legend .lg{position:absolute;left:0;right:0;transform:translateY(-50%);background:var(--ui-card);border-radius:16px;padding:10px 12px;box-shadow:0 3px 0 rgba(0,0,0,.08);pointer-events:auto}
+.legend .lg .brush{font-size:1.6rem;color:var(--acc-d);float:left;margin-right:8px;line-height:1}
+.legend .lg b{display:block;font-weight:900;font-size:.86rem;line-height:1.15}.legend .lg small{color:var(--ui-mute);font-weight:700;font-size:.72rem}
+.legend .lg.now{background:var(--ui-ink);color:var(--ui-bg)}.legend .lg.now small{color:inherit;opacity:.75}
+.legend .hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:800;font-size:.74rem;color:var(--ui-mute)}
+.legend::before{content:"";position:absolute;left:-14px;top:0;bottom:0;border-left:2px dashed var(--chip)}
+</style>
+</head>
+<body data-region="truong">
+<script src="../../shared/journey/journey-art.js"></script>
+<script src="g-chung.js"></script>
+<script>
+const { lessons, DEST, GATE, HEAD, world, P, $, reduce } = PROTO;
+let H = 0, S0 = .4;
+const fit = () => { const d = $('.dock').offsetHeight, avail = innerHeight - 74 - d - 16; return Math.min(.8, Math.max(.36, avail / H)); };
+function apply(k) { const z = $('.zoomer'), zin = $('.zin'); zin.style.transform = `scale(${k})`; z.style.height = H * k + 'px'; z.style.setProperty('--s', k); }
+window.PA = {
+  name: 'G-B · Toàn cảnh rồi phóng to', note: 'B · Toàn cảnh — chạm hoặc "Học tiếp" để phóng to', tapExpands: true, ctaExpands: true,
+  home: () => scrollTo(0, 0),
+  render(exp) {
+    if (!$('.zoomer')) {
+      world.innerHTML = `<div class="zoomer"><div class="zin">${JOURNEY.region('daihoc', { idx: 1, far: true, height: 520, dest: DEST }) +
+        JOURNEY.region('truong', { idx: 0, gap: 108, lessons: lessons(), selected: P.sel, heading: HEAD, gateHtml: GATE })}</div>
+        <div class="legend" aria-hidden="true">
+          <div class="lg" style="top:16%"><span class="brush">大</span><b>Cấp 2 · Sơ cấp</b><small>Đại học · 10 bài · 🔒 sau Cấp 1</small></div>
+          <div class="lg" style="top:47%"><span class="brush">门</span><b>Cổng</b><small>Xong 1.8 hoặc nhảy cóc</small></div>
+          <div class="lg now" style="top:74%"><span class="brush">学</span><b>Cấp 1 · Cơ bản</b><small>Trường học · 2/8 · đang ở 1.3</small></div>
+          <div class="hint">Chạm bản đồ để phóng to</div></div></div>`;
+      H = $('.zin').offsetHeight; S0 = fit();
+    }
+    apply(exp ? 1 : S0);
+  },
+  /* Phóng to/thu nhỏ bằng JS: giữ bài đang chọn trượt dần về giữa màn hình trong lúc phóng */
+  animate(on, code) {
+    document.body.classList.toggle('expanded', on); $('#modeBtn').textContent = on ? '⤡ Thu gọn' : '⤢ Mở rộng';
+    const zin = $('.zin'), z = $('.zoomer'), from = +z.style.getPropertyValue('--s') || S0, to = on ? 1 : S0;
+    const pad = zin.querySelector(`.jr-node[data-code="${code}"] .jr-pad`), zr = zin.getBoundingClientRect(), pr = pad.getBoundingClientRect();
+    const ny = (pr.top + pr.height / 2 - zr.top) / from, zTop = z.getBoundingClientRect().top + scrollY + 64;
+    const y0 = pr.top + pr.height / 2, d = $('.dock').offsetHeight, y1 = 74 + (innerHeight - d - 74) / 2;
+    if (reduce()) { apply(to); scrollTo(0, zTop + ny * to - y1); return Promise.resolve(); }
+    return new Promise(res => { const t0 = performance.now(), dur = 700;
+      const step = now => { const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3), k = from + (to - from) * e;
+        apply(k); scrollTo(0, zTop + ny * k - (y0 + (y1 - y0) * e)); t < 1 ? requestAnimationFrame(step) : res(); };
+      requestAnimationFrame(step); });
+  },
+};
+PROTO.start();
+addEventListener('resize', () => { if (!H) return; S0 = fit(); if (!P.expanded) apply(S0); });
+</script>
+</body>
+</html>

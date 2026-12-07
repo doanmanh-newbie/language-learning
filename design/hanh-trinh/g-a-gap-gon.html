@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phương án G-A · Gấp gọn rồi trải ra — HánFlash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/journey/journey.css">
+<link rel="stylesheet" href="g-chung.css">
+<style>
+/* A · Gấp gọn: Cấp 2 gấp thành một dải bưu thiếp, các bài Cấp 1 xếp sát; bấm vào bản đồ thì "trải" ra đầy đủ */
+.fold{position:relative;height:230px;overflow:hidden;padding-top:64px}
+.fold>.jr-blk{position:absolute;left:0;right:0;top:calc(50% + 32px);transform:translateY(-46%)}
+.fold::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;pointer-events:none;
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.13)),repeating-linear-gradient(90deg,transparent 0 14px,rgba(255,255,255,.5) 14px 16px)}
+.fold{cursor:zoom-in}
+.fold-hint{position:absolute;right:12px;bottom:30px;z-index:4;background:var(--ui-card);border-radius:999px;padding:6px 12px;font-weight:900;font-size:.76rem;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+body:not(.expanded) .jr-node:not(.now) .jr-label small{display:none}
+body:not(.expanded) .jr-label{padding-block:2px}
+body:not(.expanded) .jr-sign{display:none}
+</style>
+</head>
+<body data-region="truong">
+<script src="../../shared/journey/journey-art.js"></script>
+<script src="g-chung.js"></script>
+<script>
+const { lessons, DEST, GATE, HEAD, world, P } = PROTO;
+window.PA = {
+  name: 'G-A · Gấp gọn rồi trải ra', note: 'A · Gấp gọn — chạm bản đồ để trải ra', tapExpands: true, ctaExpands: true,
+  render(exp) {
+    const c1 = { idx: 0, lessons: lessons(), selected: P.sel, heading: HEAD, gateHtml: GATE };
+    world.innerHTML = exp
+      ? JOURNEY.region('daihoc', { idx: 1, far: true, height: 520, dest: DEST }) + JOURNEY.region('truong', { ...c1, gap: 108 })
+      : `<div class="fold" data-vt data-expand>${JOURNEY.region('daihoc', { idx: 1, far: true, height: 520, dest: DEST })}</div>` +
+        JOURNEY.region('truong', { ...c1, gap: 62, top: 210, bot: 150 });
+  },
+};
+PROTO.start();
+</script>
+</body>
+</html>

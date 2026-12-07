@@ -108,3 +108,9 @@
 .jt-miss span:last-child { min-width: 0; font-weight: 800; color: var(--ui-ink); }
 .jt-miss small { display: block; color: var(--ui-mute); font-weight: 700; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .jt-bar i { transition: none; } }
+/* ---------- Bản đồ gấp gọn ↔ trải ra (View Transitions) ---------- */
+.jh-fold { border: 0; font: inherit; font-weight: 800; color: inherit; cursor: pointer; }
+.jh-world.folded .jr-sign { display: none; }
+.jh-world.folded .jr-node .jr-pad { font-size: 1.5rem; }
+html.jh-vt::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+@media (prefers-reduced-motion: reduce) { html.jh-vt::view-transition-group(*), html.jh-vt::view-transition-old(*), html.jh-vt::view-transition-new(*) { animation: none !important; } }
