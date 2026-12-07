@@ -236,3 +236,38 @@ html.jh-vt::view-transition-group(*) { animation-duration: .45s; animation-timin
 .sg-stars { font-size: 2.1rem; letter-spacing: 3px; }
 .sg-warn label { display: flex; gap: 12px; align-items: center; width: 100%; cursor: pointer; }
 .sg-warn input { width: 20px; height: 20px; flex: none; accent-color: var(--acc); }
+
+/* ---- Saga map: trang trí dọc đường đi + 3 mẫu giao diện thử (A Sân trường · B Vở ô li · C Bảng đen) ---- */
+.hj-prop{position:absolute;z-index:1;pointer-events:none;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.hj-ghost{position:absolute;z-index:0;transform:translate(-50%,-50%);font-size:2.8rem;font-weight:700;pointer-events:none;line-height:1}
+.hj-words{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-family:"Noto Sans SC",sans-serif;font-weight:700;font-size:.82rem;padding:3px 8px;border-radius:999px;pointer-events:none}
+.hj-words.r{left:100%;margin-left:8px}.hj-words.l{right:100%;margin-right:8px}
+.hj-stone.lock .hj-words{opacity:.6}
+.hj-uisel{margin-bottom:6px}
+/* A · Sân trường: nền cỏ cắt sọc, đường đất, đồ vật màu */
+.hj[data-ui="a"] .hj-tier.world .hj-art{background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 38px,transparent 38px 76px),linear-gradient(var(--bg1),var(--bg2))}
+.hj[data-ui="a"] .hj-tier.world .hj-path path{stroke:#f1dfb0;opacity:.95;stroke-width:16}
+.hj[data-ui="a"] .hj-words{background:#fffdf7;color:#2b2a33;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+/* B · Vở ô li: giấy kẻ ô li, lề đỏ, nét mực xanh */
+.hj[data-ui="b"] .hj-tier.world .hj-art{background:linear-gradient(90deg,transparent 30px,#e86a6a 30px 32px,transparent 32px),repeating-linear-gradient(#0000 0 31px,#7d9ccf66 31px 32px),repeating-linear-gradient(#0000 0 7px,#7d9ccf26 7px 8px),repeating-linear-gradient(90deg,#0000 0 31px,#7d9ccf40 31px 32px),#fbf8ef}
+.hj[data-ui="b"] .hj-tier.world .hj-path path{stroke:#3b5ba5;opacity:.55;stroke-width:4;stroke-dasharray:10 9}
+.hj[data-ui="b"] .hj-prop{filter:none}
+.hj[data-ui="b"] .hj-prop *{fill:none !important;stroke:#3b5ba5 !important;stroke-width:1.6 !important;stroke-linejoin:round}
+.hj[data-ui="b"] .hj-prop text{fill:#3b5ba5 !important;stroke:none !important}
+.hj[data-ui="b"] .hj-ghost{color:#3b5ba5;opacity:.16;font-family:"Noto Serif SC",serif}
+.hj[data-ui="b"] .hj-words{color:#2a4690;background:#fbf8efdd;border:1.5px dashed #7d9ccf}
+.hj[data-ui="b"] .hj-tier.world .hj-num{background:#fff;color:#2a4690;box-shadow:0 0 0 3px #3b5ba5,0 4px 0 3px #2a4690}
+.hj[data-ui="b"] .hj-tier.world .hj-stone.done .hj-num{background:#ffe27a;color:#7a4c00}
+.hj[data-ui="b"] .hj-tier.world .hj-stone.now .hj-num{background:#e8584f;color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 6px #e8584f}
+/* C · Bảng đen: nền bảng xanh, vệt phấn, nét phấn trắng */
+.hj[data-ui="c"] .hj-tier.world .hj-art{background:radial-gradient(120px 60px at 20% 15%,#ffffff14,transparent),radial-gradient(160px 70px at 75% 55%,#ffffff10,transparent),radial-gradient(140px 60px at 30% 85%,#ffffff12,transparent),linear-gradient(#2f4f3e,#263f33)}
+.hj[data-ui="c"] .hj-tier.world:nth-of-type(n) .hj-art{border-left:10px solid #8a5a2b;border-right:10px solid #8a5a2b}
+.hj[data-ui="c"] .hj-tier.world .hj-path path{stroke:#f4f1e8;opacity:.6;stroke-width:3;stroke-dasharray:2 10}
+.hj[data-ui="c"] .hj-prop{filter:none;opacity:.8}
+.hj[data-ui="c"] .hj-prop *{fill:none !important;stroke:#f4f1e8 !important;stroke-width:1.5 !important;stroke-linejoin:round}
+.hj[data-ui="c"] .hj-prop text{fill:#f4f1e8 !important;stroke:none !important}
+.hj[data-ui="c"] .hj-ghost{color:#f4f1e8;opacity:.22;font-family:"Noto Serif SC",serif}
+.hj[data-ui="c"] .hj-words{color:#fdf6d8;font-size:.9rem}
+.hj[data-ui="c"] .hj-tier.world .hj-num{background:transparent;color:#fff;box-shadow:0 0 0 2.5px #f4f1e8}
+.hj[data-ui="c"] .hj-tier.world .hj-stone.done .hj-num{color:#ffe27a;box-shadow:0 0 0 2.5px #ffe27a}
+.hj[data-ui="c"] .hj-tier.world .hj-stone.now .hj-num{background:#f4f1e8;color:#263f33;box-shadow:0 0 0 3px #263f33,0 0 0 6px #f4f1e8}
