@@ -8,6 +8,8 @@
 [data-region=truong]{--ui-bg:#FFF9EC;--ui-card:#FFFFFF;--ui-ink:#2E3440;--ui-mute:#6B7280;--acc:#F5A623;--acc-d:#C9821A;--ok:#5BAE7E;--ok-hi:#A6DDBA;--ok-d:#3E8A5E;--chip:#FCEFD2;--lbl:#FFFFFF;--lbl-ink:#2E3440;--sign:#FFFDF5;--sign-b:#E7C98A}
 /* Cấp 2 · Sơ cấp — Đại học (sinh viên) */
 [data-region=daihoc]{--ui-bg:#F7F3EC;--ui-card:#FFFFFF;--ui-ink:#3B2F2A;--ui-mute:#7A6A60;--acc:#C0583F;--acc-d:#8E3D2B;--ok:#D9A630;--ok-hi:#F4D77A;--ok-d:#A87C16;--chip:#F1E4CF;--lbl:#FFFFFF;--lbl-ink:#3B2F2A;--sign:#FFFBF4;--sign-b:#D2B48C}
+/* Cấp 3 · Trung cấp — Văn phòng (người đi làm) */
+[data-region=vanphong]{--ui-bg:#EEF3F8;--ui-card:#FFFFFF;--ui-ink:#1F2A37;--ui-mute:#5C6B7A;--acc:#F2A93B;--acc-d:#C27F17;--ok:#3F6E9E;--ok-hi:#A7C4E2;--ok-d:#284C72;--chip:#E1E9F2;--lbl:#FFFFFF;--lbl-ink:#1F2A37;--sign:#FFFFFF;--sign-b:#9FB0C2}
 /* Vùng phong cảnh dự trữ (dùng lại cho chủ đề/cấp khác) */
 [data-region=tre]{--ui-bg:#FBF6EA;--ui-card:#FFFFFF;--ui-ink:#3A3A2C;--ui-mute:#76745F;--acc:#E39B2D;--acc-d:#B97619;--ok:#7FB069;--ok-hi:#C9E6A0;--ok-d:#5E8E4C;--chip:#F1E7CF;--lbl:#FFFDF6;--lbl-ink:#3A3A2C;--sign:#FFFBF0;--sign-b:#D9C29A}
 [data-region=sen]{--ui-bg:#F3FAF5;--ui-card:#FFFFFF;--ui-ink:#3A3642;--ui-mute:#6B6675;--acc:#F2836B;--acc-d:#D9644D;--ok:#5FB38E;--ok-hi:#9EDDBE;--ok-d:#3F8F6D;--chip:#FBEFDF;--lbl:#FFFFFF;--lbl-ink:#3A3642;--sign:#FFFDF8;--sign-b:#E2C99C}
@@ -38,6 +40,8 @@
 [data-region=daihoc] .jr-pad{border-radius:6px 14px 14px 6px;border-left:8px solid var(--ok-d)}                 /* quyển sách */
 [data-region=daihoc] .jr-node.now .jr-pad{border-left-color:var(--acc-d)}
 [data-region=daihoc] .jr-node.todo .jr-pad,[data-region=daihoc] .jr-node.lock .jr-pad{border-left-color:#CBBFAC}
+[data-region=vanphong] .jr-pad{border:4px solid #DCE3EA;box-shadow:0 0 0 3px #9FB0C2,0 5px 0 3px #8796A6,0 10px 14px rgba(0,0,0,.16)}   /* nút thang máy */
+[data-region=vanphong] .jr-node.now .jr-pad{border-color:#FFF3D6;box-shadow:0 0 0 3px #9FB0C2,0 5px 0 3px #8796A6,0 0 30px 10px color-mix(in srgb,var(--acc) 50%,transparent)}
 [data-region=tre] .jr-pad{box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),inset 0 0 0 10px rgba(0,0,0,.07),0 6px 0 var(--ok-d)}
 [data-region=sen] .jr-pad::before{content:"";position:absolute;top:50%;right:-3px;width:22px;height:5px;background:var(--ui-bg);transform:rotate(-28deg);transform-origin:right;border-radius:3px}
 [data-region=may] .jr-pad{border-radius:46% 54% 42% 58%/52% 44% 56% 48%}
@@ -78,6 +82,7 @@
 .jr-pt.leaf{width:12px;height:5px;border-radius:50%;background:#8BC36A;--anim:jr-fall}
 .jr-pt.petal{width:9px;height:7px;border-radius:60% 40% 60% 40%;background:#F7B6C2;--anim:jr-fall}
 .jr-pt.mist{width:180px;height:38px;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(10px);--anim:jr-drift;--dur:18s}
+.jr-pt.glint{width:8px;height:8px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);--anim:jr-rise;--dur:14s}
 .jr-pt.lamp{width:12px;height:15px;border-radius:40%/50%;background:#FF9A5A;box-shadow:0 0 14px 4px rgba(255,170,90,.6);--anim:jr-rise;--dur:12s}
 @keyframes jr-fall{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(60px,320px) rotate(400deg);opacity:0}}
 @keyframes jr-fly{0%{transform:translate(0,0) rotate(-8deg);opacity:0}10%{opacity:1}50%{transform:translate(120px,-50px) rotate(6deg)}100%{transform:translate(260px,20px) rotate(-4deg);opacity:0}}
