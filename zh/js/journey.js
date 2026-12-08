@@ -140,39 +140,24 @@
   const pt = (t, ph, waves) => ({ x: 50 + 24 * Math.sin(t * Math.PI * waves + ph), y: 96 - t * 90 });
   const trail = (ph, waves) => { let d = ''; const n = Math.max(40, Math.round(waves * 16)); for (let k = 0; k <= n; k++) { const q = pt(k / n, ph, waves); d += (k ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(2); } return d; };
   const wavesOf = n => Math.max(2.2, n / 4);
-  /* Đồ vật trang trí dọc đường đi (SVG 40×40, không dùng ảnh): cấp I = trường tiểu học, II = đại học, III = văn phòng.
-     Ba mẫu giao diện (S.saga.ui): a "Sân trường" (đồ vật màu), b "Vở ô li" (nét mực xanh), c "Bảng đen" (nét phấn). */
-  const PROPS = {
-    tree: '<rect x="18" y="25" width="4" height="13" fill="#8b5a2b"/><circle cx="20" cy="16" r="12" fill="#5cb85c"/><circle cx="15" cy="13" r="4" fill="#7fd07f"/>',
-    pencil: '<g transform="rotate(-35 20 20)"><rect x="8" y="16" width="22" height="8" fill="#ffc83d"/><polygon points="30,16 38,20 30,24" fill="#f5d7a1"/><polygon points="35.5,18.6 38,20 35.5,21.4" fill="#333"/><rect x="4" y="16" width="4" height="8" fill="#f28b9b"/></g>',
-    book: '<rect x="5" y="10" width="30" height="21" rx="2" fill="#4a90d9"/><rect x="7.5" y="12" width="11.5" height="17" fill="#fff"/><rect x="21" y="12" width="11.5" height="17" fill="#fff"/><path d="M10 16h7M10 20h7M23 16h7M23 20h7" stroke="#9ab" stroke-width="1.2"/>',
-    bag: '<path d="M14 12V8h12v4" fill="none" stroke="#b03a33" stroke-width="2.5"/><rect x="8" y="12" width="24" height="24" rx="5" fill="#e8584f"/><rect x="12" y="22" width="16" height="8" rx="2" fill="#f7a39d"/>',
-    apple: '<path d="M20 13q1-6 6-7" stroke="#6b4226" stroke-width="2" fill="none"/><ellipse cx="25" cy="9" rx="4" ry="2" fill="#5cb85c"/><circle cx="20" cy="24" r="11" fill="#e74c3c"/>',
-    ball: '<circle cx="20" cy="20" r="13" fill="#fff" stroke="#333" stroke-width="1.5"/><polygon points="20,14 25.5,18 23.5,24.5 16.5,24.5 14.5,18" fill="#333"/>',
-    board: '<rect x="4" y="8" width="32" height="22" rx="2" fill="#2f5d3a" stroke="#a0703a" stroke-width="2.5"/><text x="20" y="24" font-size="12" text-anchor="middle" fill="#fff" font-family="Noto Sans SC,sans-serif">学</text><path d="M12 30l-3 8M28 30l3 8" stroke="#a0703a" stroke-width="2"/>',
-    ruler: '<g transform="rotate(20 20 20)"><rect x="3" y="15" width="34" height="9" fill="#f5c542"/><path d="M7 15v4M11 15v3M15 15v4M19 15v3M23 15v4M27 15v3M31 15v4" stroke="#7a5b00" stroke-width="1"/></g>',
-    star: '<polygon points="20,4 24.5,15 36,15 26.5,22 30,34 20,27 10,34 13.5,22 4,15 15.5,15" fill="#ffd75e"/>',
-    flag: '<rect x="9" y="4" width="2.5" height="34" fill="#888"/><path d="M11.5 5h20l-5 7 5 7h-20z" fill="#e74c3c"/><polygon points="17,9 18,11.5 20.6,11.5 18.5,13 19.3,15.5 17,14 14.7,15.5 15.5,13 13.4,11.5 16,11.5" fill="#ffd75e"/>',
-    laptop: '<rect x="9" y="10" width="22" height="15" rx="1.5" fill="#34495e"/><rect x="11" y="12" width="18" height="11" fill="#8fd3fe"/><rect x="5" y="26" width="30" height="3.5" rx="1.5" fill="#95a5a6"/>',
-    cup: '<path d="M14 10q2-3 0-6M20 10q2-3 0-6" stroke="#bbb" stroke-width="1.5" fill="none"/><path d="M26 18h4a4 4 0 0 1 0 8h-4" fill="none" stroke="#8b5a2b" stroke-width="2"/><rect x="10" y="13" width="16" height="20" rx="3" fill="#fff" stroke="#8b5a2b" stroke-width="2"/>',
-    lamp: '<rect x="19" y="10" width="2.5" height="28" fill="#555"/><path d="M12 12h16l-4-7h-8z" fill="#f5c542"/>',
-    building: '<rect x="10" y="5" width="20" height="33" fill="#5d7ea8"/><path d="M13 9h4v4h-4zM23 9h4v4h-4zM13 16h4v4h-4zM23 16h4v4h-4zM13 23h4v4h-4zM23 23h4v4h-4z" fill="#cfe8ff"/><rect x="17.5" y="31" width="5" height="7" fill="#33475f"/>',
-    briefcase: '<path d="M15 14v-4h10v4" fill="none" stroke="#5e3b19" stroke-width="2.5"/><rect x="6" y="14" width="28" height="19" rx="3" fill="#8b5a2b"/><rect x="18" y="21" width="4" height="4" fill="#f5c542"/>',
-    calendar: '<rect x="7" y="9" width="26" height="25" rx="3" fill="#fff" stroke="#c0392b" stroke-width="2"/><rect x="7" y="9" width="26" height="7" fill="#c0392b"/><text x="20" y="30" font-size="11" text-anchor="middle" fill="#333" font-family="Nunito,sans-serif" font-weight="900">15</text>',
-  };
+  /* Đồ vật trang trí dọc đường đi (icon SVG, không dùng ảnh): cấp I = trường tiểu học, II = đại học, III = văn phòng.
+     Ba mẫu giao diện (S.saga.ui): a "Sân trường" (nhãn dán màu), b "Vở ô li" (nét mực xanh), c "Bảng đen" (nét phấn). */
+  /* Icon Phosphor duotone (js/journey-icons.js, MIT) — tên icon + màu dùng ở mẫu A */
   const PROP_SETS = [
-    ['tree', 'pencil', 'book', 'bag', 'apple', 'ball', 'board', 'ruler', 'star', 'flag'],
-    ['tree', 'book', 'laptop', 'cup', 'lamp', 'star', 'ball'],
-    ['building', 'briefcase', 'laptop', 'cup', 'calendar', 'tree', 'lamp'],
+    [['pencil-simple', '#f2a516'], ['book-open', '#3d84d6'], ['backpack', '#e2553f'], ['chalkboard', '#2f7d4f'], ['ruler', '#d39b12'], ['bell-simple', '#e0a800'],
+      ['bus', '#f0a500'], ['math-operations', '#8e5bd6'], ['palette', '#e2553f'], ['scissors', '#3d84d6'], ['soccer-ball', '#333a44'], ['star', '#f0b400'], ['flag-pennant', '#e2553f'], ['tree', '#2f8f4e']],
+    [['graduation-cap', '#333a44'], ['books', '#c0563f'], ['laptop', '#3d6fa8'], ['coffee', '#8b5a2b'], ['lamp', '#d39b12'], ['globe-hemisphere-east', '#2f8f9e'], ['student', '#c0563f'], ['tree', '#2f8f4e']],
+    [['briefcase', '#8b5a2b'], ['buildings', '#3d6fa8'], ['laptop', '#3d6fa8'], ['coffee', '#8b5a2b'], ['calendar-blank', '#c0392b'], ['notebook', '#2f8f9e'], ['trophy', '#d39b12'], ['plant', '#2f8f4e']],
   ];
   const UIS = { a: 'Sân trường', b: 'Vở ô li', c: 'Bảng đen' };
-  const prop = (name, x, y, size, tilt) => `<svg class="hj-prop" viewBox="0 0 40 40" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${size}px;height:${size}px;transform:translate(-50%,-50%) rotate(${tilt}deg)" aria-hidden="true">${PROPS[name]}</svg>`;
+  const prop = ([name, color], x, y, size, tilt) => (window.SAGA_ICONS || {})[name]
+    ? `<span class="hj-prop" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${size}px;--ic:${color};transform:translate(-50%,-50%) rotate(${tilt}deg)" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor">${SAGA_ICONS[name]}</svg></span>` : '';
   /* Trang trí ở phía đối diện đường đi tại mỗi màn + chữ Hán mờ (mẫu b, c) */
   function decoFor(li, k, q, m, ui) {
     const r = rnd(li * 1000 + k * 37 + 11), set = PROP_SETS[li] || PROP_SETS[0];
     const side = q.x > 50 ? -1 : 1, x = Math.max(7, Math.min(93, 100 - q.x + side * (4 + 8 * r()))), y = q.y + (r() - .5) * 1.2;
-    let h = prop(set[Math.floor(r() * set.length)], x, y, 34 + Math.round(r() * 14), Math.round((r() - .5) * 24));
-    if (r() < .45) h += prop(set[Math.floor(r() * set.length)], Math.max(6, Math.min(94, x + side * 10)), y + 1.1, 24, Math.round((r() - .5) * 30));
+    let h = prop(set[Math.floor(r() * set.length)], x, y, 30 + Math.round(r() * 12), Math.round((r() - .5) * 24));
+    if (r() < .45) h += prop(set[Math.floor(r() * set.length)], Math.max(6, Math.min(94, x + side * 10)), y + 1.1, 22, Math.round((r() - .5) * 30));
     if (ui !== 'a' && m.words[1]) h += `<span class="hj-ghost hz" style="left:${side > 0 ? 70 : 12}%;top:${(y + 1.2).toFixed(1)}%" aria-hidden="true">${esc(m.words[1].hz.slice(0, 1))}</span>`;
     return h;
   }
