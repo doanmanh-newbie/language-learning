@@ -17,6 +17,9 @@
   const SUB_NAMES = ['Từ vựng', 'Nghe chép & dịch', 'Đặt câu'];
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const BLOCK_AT = 4;
+  /* XEM THỬ: mở mọi cấp, mọi màn để soát nội dung (học thử không đổi vị trí). Chỉ bật khi chạy trên máy (localhost);
+     bản phát hành luôn khoá theo tiến độ. */
+  const PREVIEW = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const STDS = { hsk3: 'HSK 3.0', hsk2: 'HSK 2.0' };
 
   let DATA = null, loading = null;
@@ -83,7 +86,7 @@
     const p = pos();
     if (m.g < p.m) return 'done';
     if (m.g === p.m) return 'now';
-    return m.g === p.m + 1 ? 'todo' : 'lock';
+    return m.g === p.m + 1 || PREVIEW ? 'todo' : 'lock';
   }
   /* Sao của màn: cấp nhớ thấp nhất trong màn (0 nếu còn từ chưa học) */
   const manStars = m => m.words.reduce((s, w) => Math.min(s, (mem(w.hz) || { l: 0 }).l), 6);
@@ -110,7 +113,7 @@
 
   window.JOURNEY_APP = {
     load, ready: () => !!DATA, track, pos, st, mem, isDue, manState, manStars, manStarted, dueWordsOf, dueMans, blocked, manOf, label, href,
-    learned, known, promote, keep, drop, savePos, finishMan, skipTo, IV, MEM_NAMES, SUB_NAMES, ROMAN, BLOCK_AT, nextDueAt,
+    learned, known, promote, keep, drop, savePos, finishMan, skipTo, PREVIEW, IV, MEM_NAMES, SUB_NAMES, ROMAN, BLOCK_AT, nextDueAt,
   };
 
   /* ---------- Trang chủ: bản đồ dạng các dải thế giới xếp chồng ----------
@@ -211,7 +214,7 @@
     const W0 = WORLDS[curI];
     const got = T.flat.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? manStars(m) : 0), 0);
     const lvStars = L => L.mans.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? manStars(m) : 0), 0);
-    const lvState = i => i < curI ? 'done' : i === curI ? 'now' : 'lock';
+    const lvState = i => i < curI ? 'done' : i === curI ? 'now' : PREVIEW ? 'todo' : 'lock';
     const dues = dueMans(), block = blocked();
     const tiers = [...T.levels.map((l, i) => ({ kind: 'world', l, i })), ...LATER.map((t, k) => ({ ...t, i: nL + k }))];
 
@@ -240,7 +243,7 @@
       const title = real ? `${X.l.roman} · ${W.place}` : `${X.name} ${X.hz}`;
       const seal = real ? X.l.roman : X.seal;
       const nx = real && T.levels[i + 1];
-      const badge = real ? (i <= curI + 1 ? X.l.roman : '🔒') : '🔒';
+      const badge = real ? (i <= curI + 1 || PREVIEW ? X.l.roman : '🔒') : '🔒';
       const sect = isOpen && X.kind === 'gate' ? `<div class="hj-sect" role="group" aria-label="Chọn tông môn">
           <button data-sect="hsk" aria-pressed="${sectOf() === 'hsk'}"><b>文 Văn Uyên</b><small>HSK4→9 · đến tháng 66 (5 năm 6 tháng)</small></button>
           <button data-sect="bct" aria-pressed="${sectOf() === 'bct'}"><b>商 Thương Minh</b><small>BCT · đến tháng 32 (2 năm 8 tháng)</small></button></div>` : '';
@@ -254,7 +257,8 @@
         ${sect}${isOpen && nx && i === curI ? `<button class="hj-gate" data-jh="gate">⛩ Thi nhảy cóc sang ${nx.roman} · HSK ${nx.code}</button>` : ''}
       </section>`;
     };
-    const steps = SUB_NAMES.map((_, k) => `<i class="${k < p.sub - 1 ? 'on' : k === p.sub - 1 ? 'cur' : ''}"></i>`).join('');
+    const groups = Math.ceil(cur.words.length / 5), prog = done ? 100 : Math.round(((p.sub - 1) + (p.sub === 1 ? (p.b || 0) / groups : 0)) / 3 * 100);
+    const steps = `<div class="hj-prog" role="progressbar" aria-label="Tiến độ màn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${prog}"><i style="width:${prog}%"></i></div>`;
     const firstDue = dues[0];
     const goText = done ? `Đã xong ${T.name} cấp III` : `${label(cur)} · ${cur.words.length} từ`;
     const goSub = done ? 'Ôn lại các màn để giữ sao' : block ? `🔒 ${dues.length} màn đến hạn ôn — ôn trước để mở màn mới`
@@ -273,7 +277,7 @@
       <div class="hj-world">${tiers.slice().reverse().map(tier).join('')}</div>
       <div class="hj-go">
         <span class="hj-ic hz" aria-hidden="true">${esc(cur.words[0].hz.slice(0, 1))}</span>
-        <div class="hj-got"><b>${goText}</b><small>${goSub}</small><div class="hj-steps" aria-hidden="true">${steps}</div></div>
+        <button class="hj-got" data-info="${href(cur)}" aria-label="Xem nội dung ${label(cur)}"><b>${goText}</b><small>${goSub}</small><small class="hj-gw hz">${esc(cur.words.slice(0, 6).map(w => w.hz).join(' · '))}${cur.words.length > 6 ? ` +${cur.words.length - 6}` : ''} · <u>Nội dung ›</u></small>${steps}</button>
         <button class="hj-btn ghost" data-jh="fold" aria-pressed="${open === curI}">${open === curI ? 'Thu map' : `Mở map ${lv.roman}`}</button>
         ${cta}
       </div>
@@ -314,19 +318,49 @@
     const b = e.target.closest('[data-lv]');
     if (b) {
       const i = +b.dataset.lv, L = T.levels[i];
-      if (!L || i <= curI) return setOpen(open === i ? null : i); // cấp đã/đang học, hoặc chặng sau thân chung (xem trước)
+      if (!L || i <= curI || PREVIEW) return setOpen(open === i ? null : i); // cấp đã/đang học, hoặc chặng sau thân chung (xem trước)
       if (i === curI + 1) { location.hash = `#/nhay/${L.code}`; return; }
       return toast(`🔒 Cấp ${L.roman} mở sau cấp ${T.levels[i - 1].roman}`);
     }
     const nd = e.target.closest('.hj-stone');
     if (!nd) return;
     if (nd.classList.contains('later')) return toast(`🔒 ${nd.dataset.code} đang được soạn, mở sau khi xong thân chung`);
-    const [c, no] = nd.dataset.man.split('-').map(Number), m = manOf(c, no), s = manState(m);
-    if (s === 'done') location.hash = `#/on/${href(m)}`;
-    else if (s === 'now') { if (blocked()) toast(`🔒 Có ${dueMans().length} màn đến hạn ôn — ôn trước rồi học màn mới`); else location.hash = `#/hoc/${href(m)}`; }
-    else if (s === 'todo') toast(`Học xong ${label(T.flat[p.m])} trước để mở màn ${m.no}`);
-    else toast(`🔒 Màn ${m.no} mở khi bạn học tới đó`);
+    const [c, no] = nd.dataset.man.split('-').map(Number);
+    return showSheet(manOf(c, no));
   });
+
+  /* Thẻ "Nội dung màn": danh sách từ, 3 bước và nút học/ôn tuỳ trạng thái */
+  function sheetAction(m) {
+    const T = track(), p = pos(), s = manState(m);
+    if (s === 'done') return `<a class="hj-btn go" href="#/on/${href(m)}">Ôn lại màn này</a>`;
+    if (s === 'now') return blocked() ? `<p class="hj-note">🔒 Có ${dueMans().length} màn đến hạn ôn — ôn trước rồi học màn mới</p>`
+      : `<a class="hj-btn go" href="#/hoc/${href(m)}">${p.sub > 1 || p.b > 0 ? 'Học tiếp' : 'Bắt đầu học'}</a>`;
+    if (PREVIEW) return `<a class="hj-btn go" href="#/hoc/${href(m)}">Học thử</a>`;
+    return `<p class="hj-note">🔒 ${s === 'todo' ? `Học xong ${label(T.flat[p.m])} để mở màn này` : 'Màn này mở khi bạn học tới đó'}</p>`;
+  }
+  function closeSheet() { const el = document.querySelector('.hj-sheet'); if (el) el.remove(); }
+  function showSheet(m) {
+    if (!m) return;
+    closeSheet();
+    const el = document.createElement('div');
+    el.className = 'hj-sheet';
+    el.innerHTML = `<div class="hj-sheet-in" role="dialog" aria-modal="true" aria-labelledby="hj-sheet-t">
+      <header><span class="hj-seal brush" aria-hidden="true">${m.lv.roman}</span><span><b id="hj-sheet-t">${label(m)}</b><small>HSK ${m.lv.code} · ${m.words.length} từ mới</small></span>
+        <button class="hj-sheet-x" aria-label="Đóng">✕</button></header>
+      <ol class="hj-sheet-steps">${SUB_NAMES.map((n, k) => `<li><b>${m.no}.${k + 1}</b> ${n}</li>`).join('')}</ol>
+      <ul class="hj-sheet-words">${m.words.map(w => `<li><span class="hz">${esc(w.hz)}</span><small>${esc(w.py)}</small><span class="vs">${esc(w.vs)}</span></li>`).join('')}</ul>
+      <div class="hj-sheet-act">${sheetAction(m)}</div></div>`;
+    document.body.appendChild(el);
+    el.querySelector('.hj-sheet-x').focus();
+  }
+  document.addEventListener('click', e => {
+    const info = e.target.closest('.hj [data-info]');
+    if (info) { const [c, no] = info.dataset.info.split('-').map(Number); return showSheet(manOf(c, no)); }
+    const sh = document.querySelector('.hj-sheet');
+    if (sh && (e.target === sh || e.target.closest('.hj-sheet-x') || e.target.closest('.hj-sheet a'))) closeSheet();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  window.addEventListener('hashchange', closeSheet);
 
   load().catch(() => {}); // nạp sớm để bản đồ mở nhanh
   routes.unshift([/^$/, viewJourney], [/^them$/, viewMore], [/^homnay$/, () => viewHome()],

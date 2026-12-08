@@ -36,6 +36,7 @@
     if (!m) { location.hash = '#/'; return; }
     const s = J.manState(m);
     if (s === 'done') { location.hash = `#/on/${J.href(m)}`; return; }
+    if (s === 'todo' && J.PREVIEW) { P = { mode: 'learn', preview: true, m, sub: 1, batches: chunk(m.words, 5), b: 0, mistakes: 0 }; return enterSub(); }
     if (s !== 'now') { toast(`🔒 Màn ${no} chưa mở`); location.hash = '#/'; return; }
     if (J.blocked()) { toast(`🔒 Có ${J.dueMans().length} màn đến hạn ôn — ôn trước rồi học màn mới`); location.hash = '#/'; return; }
     const p = J.pos();
@@ -56,7 +57,7 @@
     resetQ(); draw(); autoplay();
   }
   function nextSub() {
-    if (P.sub < 3) { P.sub++; J.savePos({ sub: P.sub, b: 0 }); study(10); return enterSub(); }
+    if (P.sub < 3) { P.sub++; if (!P.preview) J.savePos({ sub: P.sub, b: 0 }); study(10); return enterSub(); }
     complete();
   }
 
@@ -90,7 +91,7 @@
   }
   function batchDone() {
     P.active.forEach(w => J.learned(w.hz));
-    P.b++; J.savePos({ b: P.b }); study(10);
+    P.b++; if (!P.preview) J.savePos({ b: P.b }); study(10);
     // Ôn nhanh 4 từ cũ (không tính lịch ôn) nếu đã có từ 4 từ học trước đó
     const before = J.track().flat.slice(0, P.m.g + 1).flatMap(m => m.words).filter(w => J.mem(w.hz) && !P.batch.includes(w));
     if (before.length >= 4 && P.b < P.batches.length) {
@@ -117,12 +118,10 @@
   }
 
   function header(title, sub, pct) {
-    const m = P.m, dots = P.mode === 'learn'
-      ? J.SUB_NAMES.map((n, k) => `<i class="${k < P.sub - 1 ? 'on' : k === P.sub - 1 ? 'cur' : ''}" title="${m.no}.${k + 1} ${n}"></i>`).join('') : '';
+    const m = P.m, all = P.mode === 'learn' ? ((P.sub - 1) * 100 + pct) / 3 : pct; // một thanh liền cho cả 3 bước
     return `<header class="jp-top"><a class="jp-x" href="#/" aria-label="Thoát về Hành trình">✕</a>
-      <div class="jp-tt"><small>${J.label(m)} · HSK ${m.lv.code} · ${m.words.length} từ</small>
-      ${P.mode === 'learn' ? `<div class="jp-dots sg-dots" aria-label="Bước ${P.sub}/3">${dots}</div>` : ''}
-      <div class="jt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div></div></header>
+      <div class="jp-tt"><small>${J.label(m)} · HSK ${m.lv.code} · ${m.words.length} từ${P.mode === 'learn' ? ` · bước ${P.sub}/3` : ''}</small>
+      <div class="jt-bar jt-long" role="progressbar" aria-label="Tiến độ màn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(all)}"><i style="width:${all}%"></i></div></div></header>
       <div class="jp-step"><span class="jp-n">${sub}</span><h1>${title}</h1></div>`;
   }
   function frame(body, title, sub, pct) {
@@ -142,11 +141,11 @@
         const x = P.batch[P.i];
         return frame(`<p class="jp-hint">Từ mới ${P.i + 1}/${P.batch.length} — nghe, đọc theo rồi ghi nhớ</p>${wordCard(x)}
           <div class="jp-row">${btn('Đã biết từ này', 'known', 'jp-btn ghost')}${btn(P.i < P.batch.length - 1 ? 'Từ tiếp →' : 'Bắt đầu luyện →', 'browse-next')}</div>`,
-          subT, bi, base);
+          subT, bi, base + 100 / nb * .25 * (P.i / P.batch.length));
       }
       if (P.phase === 'quick') return frame(question(q, 'Ôn nhanh từ cũ — chọn nghĩa đúng'), subT, `${bi} · ôn nhanh ${P.i + 1}/${P.q.length}`, base + 100 / nb * .95);
       const lbl = P.round === 'fix' ? `Luyện lại từ sai · ${P.i + 1}/${P.q.length}` : `Dạng ${P.t + 1}/4 · ${P.i + 1}/${P.q.length}`;
-      return frame(question(q), subT, `${bi} · ${lbl}`, base + 100 / nb * (P.t / 4));
+      return frame(question(q), subT, `${bi} · ${lbl}`, base + 100 / nb * (.25 + .7 * (P.t / 4)));
     }
     const pct = Math.round(P.okCount / Math.max(1, P.total) * 100);
     return frame(question(q), subT, `${Math.min(P.okCount + 1, P.total)}/${P.total}${P.q.length - P.i > P.total - P.okCount ? ' · có câu làm lại' : ''}`, pct);
