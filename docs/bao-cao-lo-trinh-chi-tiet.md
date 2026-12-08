@@ -411,3 +411,282 @@ Mục tiêu 5 kỹ năng khi hoàn thành HSK7–9:
 | Viết và dịch | 12% | 15% | 18% | 18% | 22% | 24% |
 
 <!-- pagebreak -->
+
+## 6. Hệ cảnh giới Tu Tiên cho BCT và HSK4 trở lên
+
+Từ cổng rẽ nhánh (cuối tháng 14), người học bước qua "Sơn Môn" và vào thế giới Tu Tiên. Ba thế giới đời thường (Trường học, Đại học, Văn phòng) được giữ nguyên cho thân chung; Tu Tiên là phần thưởng và cũng là dấu hiệu người học đã sang giai đoạn dài hạn, tính bằng năm.
+
+### 6.1. Bảng cảnh giới
+
+| Cảnh giới | Chữ ấn (seal) | Nhánh BCT (Thương Minh) | Nhánh HSK (Văn Uyên) | Tháng | Độ Kiếp để lên cảnh giới kế |
+| --- | --- | --- | --- | --- | --- |
+| Luyện Khí 练气 | 气 | BCT(A) | HSK4 | 15–17 (BCT) / 15–19 (HSK) | Thi thử BCT(A) hoặc HSK4 đạt |
+| Trúc Cơ 筑基 | 基 | BCT(B) phần 1 | HSK5 | 18–24 / 20–27 | Thi thử BCT(B) Nghe + Đọc hoặc HSK5 đạt |
+| Kim Đan 金丹 | 丹 | BCT(B) phần 2 + Nói | HSK6 | 25–32 / 28–36 | Thi thử BCT(B) đầy đủ hoặc HSK6 đạt |
+| Nguyên Anh 元婴 | 婴 | (sau BCT, chuyển sang Văn Uyên) | HSK7–9 phần 1 | 37–46 | Thi thử HSK7–9 lần 1 (mục tiêu cấp 7) |
+| Hóa Thần 化神 | 神 | không có | HSK7–9 phần 2 | 47–56 | Thi thử HSK7–9 lần 2 (mục tiêu cấp 8) |
+| Đại Thừa 大乘 | 乘 | không có | HSK7–9 phần 3 | 57–66 | Độ Kiếp phi thăng: thi thử mục tiêu cấp 9, rồi thi thật |
+
+Mỗi cảnh giới chia bốn kỳ: **sơ kỳ, trung kỳ, hậu kỳ, viên mãn**. Kỳ được tính theo phần trăm bài đã qua của cảnh giới (0–33%, 34–66%, 67–99%, 100% chờ Độ Kiếp). Người học lên kỳ tự động khi qua bài; chỉ lên cảnh giới mới phải qua Độ Kiếp.
+
+Chữ ấn tiếp nối cách app đang dùng chữ ấn cho thế giới (学 cho Trường học, 大 cho Đại học), nên giao diện Tu Tiên dùng lại thành phần ấn đã có.
+
+### 6.2. Từ điển khái niệm Tu Tiên ↔ chức năng app
+
+Mọi khái niệm Tu Tiên phải map tới một chức năng thật. Màn hình luôn ghi kèm nghĩa thường, ví dụ "Tàng Kinh Các · Thư viện đọc".
+
+| Khái niệm Tu Tiên | Chức năng thật | Ghi chú thiết kế |
+| --- | --- | --- |
+| Tu vi | Tổng thời gian học, tính bằng năm và tháng | "Tu vi: 2 năm 3 tháng"; không hiển thị giờ hay phút |
+| Linh lực | Số từ đã nhớ ổn định trong SRS | Thanh linh lực đầy khi gần đủ số từ của cảnh giới |
+| Linh căn | Hồ sơ 5 kỹ năng (ngũ hành) | Biểu đồ 5 cạnh; kỹ năng yếu nhất được gợi ý luyện |
+| Công pháp | Lộ trình bài của cảnh giới | Danh sách bài theo tháng, có mốc |
+| Tàng Kinh Các | Thư viện đọc dài có tra từ | Bài đọc phân cấp theo cảnh giới |
+| Luyện Đan Phòng | Viết luận, email, báo cáo có AI chấm | Mỗi bài viết là một "lò đan"; điểm cao = đan phẩm cao |
+| Truyền Âm Đài | Nói với gia sư AI, nhại | Gia sư AI xưng "sư phụ" (có thể tắt) |
+| Linh Tuyền | Nghe chép, kho bài nghe | Bài nghe phân theo tốc độ |
+| Phiên Dịch Các | Luyện dịch Việt ↔ Trung | Chỉ mở từ Luyện Khí |
+| Đan dược | Gói ôn tập SRS soạn sẵn theo chủ đề | Ví dụ "Hồi Khí Đan: 50 từ thương mại hay quên" |
+| Tâm ma | Lỗi sai lặp lại (cùng từ hoặc cùng ngữ pháp sai từ 3 lần) | Màn "Trừ tâm ma" là bài ôn riêng các lỗi này |
+| Độ Kiếp | Thi thử cuối cảnh giới, đúng format thật | Mỗi phần thi là một đạo lôi kiếp |
+| Bế quan | Chế độ ôn tập trung trước kỳ thi | Ẩn bài mới, chỉ giữ ôn và luyện đề |
+| Sơn Môn | Cổng rẽ nhánh và màn chọn tông môn | Mở cuối tháng 14 |
+| Tông môn | Nhánh học: Thương Minh (BCT), Văn Uyên (HSK) | Đổi được trong 3 tháng đầu |
+| Danh hiệu | Huy hiệu thành tích | Ví dụ "Thương Minh Kim Đan", "Văn Uyên Đại Thừa" |
+| Pháp bảo | Phần thưởng giao diện (khung ấn, nền, hiệu ứng) | Không ảnh hưởng nội dung học |
+
+### 6.3. Quy tắc lên cảnh giới (Độ Kiếp)
+
+1. **Điều kiện mở Độ Kiếp:** qua toàn bộ bài của cảnh giới (viên mãn), linh lực đạt ít nhất 90% số từ của cảnh giới, không còn quá 20 tâm ma chưa trừ.
+2. **Nội dung Độ Kiếp:** một đề thi thử đúng format thật. Mỗi phần (Nghe, Đọc, Viết, và Nói nếu có) là một đạo lôi kiếp; giao diện hiện từng đạo khi người học làm xong phần đó.
+3. **Ngưỡng qua:** ngưỡng nội bộ của app (đề xuất: khoảng 60% tổng điểm và không phần nào dưới 50%). Ngưỡng này cao hơn ngưỡng đỗ chính thức một chút để người học tự tin khi thi thật.
+4. **Thất bại:** không mất gì. App gọi là "Độ Kiếp chưa thành", tạo gói đan dược từ các câu sai, và mở lại Độ Kiếp sau khi người học ôn xong gói đó. Không có khoá thời gian kiểu phải chờ.
+5. **Thành công:** màn hình đột phá (khoảng 3 giây, bỏ qua được), nhận danh hiệu và chữ ấn mới, thế giới con mới mở.
+
+### 6.4. Linh căn: hồ sơ 5 kỹ năng
+
+Linh căn là biểu đồ 5 cạnh (Thủy–Nghe, Hỏa–Nói, Mộc–Đọc, Kim–Viết, Thổ–Dịch), cập nhật sau mỗi bài và mỗi lần thi thử. App đọc linh căn để:
+
+- Gợi ý bài luyện cho kỹ năng thấp nhất ("Thủy linh căn yếu: nên vào Linh Tuyền").
+- Cảnh báo trước Độ Kiếp nếu một kỹ năng thấp hơn 50%.
+- Hiển thị tiến bộ theo tháng: so linh căn hiện tại với 3 tháng trước.
+
+Linh căn không phải điểm cố định của người học; tên gọi như "Ngũ hành linh căn cân bằng" hay "Thủy Hỏa song linh căn" chỉ mô tả hồ sơ hiện tại và đổi khi người học tiến bộ.
+
+### 6.5. Giới hạn của lớp Tu Tiên
+
+- Lớp Tu Tiên **không thay đổi nội dung học hay độ khó**. Bỏ lớp này đi, lộ trình vẫn y nguyên.
+- **Không phạt người học**: không mất cảnh giới khi nghỉ học, không mất linh lực vì bỏ ngày. Nghỉ lâu chỉ làm app đề xuất ôn đan dược.
+- **Không bán lợi thế học tập**: pháp bảo chỉ là trang trí; không có vật phẩm trả tiền nào giúp qua Độ Kiếp.
+- **Có công tắc "Giao diện thường"** trong cài đặt: hiện tên chức năng thường thay cho tên Tu Tiên, cho người học không thích chủ đề này.
+- **Ngôn ngữ**: thuật ngữ Tu Tiên viết bằng âm Hán Việt kèm chữ Hán, vì người học đã ở trình độ HSK4; đây cũng là một lớp từ vựng bổ sung (练气, 筑基, 金丹…).
+
+<!-- pagebreak -->
+
+## 7. Giao diện Tu Tiên: 3 phương án thiết kế để chọn
+
+Ba phương án dưới đây khác nhau từ gốc: khác ẩn dụ không gian, khác bảng màu, khác cách điều hướng. Cả ba cùng chung yêu cầu: dùng lại thành phần chữ ấn hiện có, đạt tương phản WCAG AA, có chế độ giảm chuyển động, đọc được trên màn hình 320 px, và mọi tên Tu Tiên đều có nhãn nghĩa thường đi kèm. Cần người duyệt chọn một phương án trước khi làm mẫu.
+
+### 7.1. Phương án A: "Sơn Hà Thủy Mặc" (cuộn tranh thủy mặc)
+
+**Ý tưởng:** cả hành trình là một cuộn tranh thủy mặc cuộn dọc. Mỗi cảnh giới là một ngọn núi; người học leo từ chân núi Luyện Khí lên đỉnh Đại Thừa trong mây. Thân chung vẫn là ba thế giới đời thường ở chân cuộn tranh.
+
+| Hạng mục | Mô tả |
+| --- | --- |
+| Bảng màu | Nền giấy tuyên (trắng ngà ấm), mực đen 5 sắc độ đậm nhạt, một màu nhấn duy nhất là đỏ son cho chữ ấn và nút chính. Chế độ tối = "mực đêm": nền mực, chữ trắng ngà |
+| Chữ | Tiêu đề dùng font thư pháp Khải thư cho chữ Hán (chữ ấn, tên cảnh giới); nội dung dùng font không chân dễ đọc như hiện tại |
+| Màn chính | Cuộn tranh dọc: các ngọn núi xếp chồng, bài học là bậc đá trên sườn núi, vị trí hiện tại là một chấm đỏ son. Thanh trên cùng: cảnh giới, kỳ, tu vi (năm/tháng) |
+| Màn bài học | Giữ trình phát 6 chặng hiện tại; viền trang là nét mực mảnh, nút chính đỏ son. Không thêm trang trí vào vùng học |
+| Độ Kiếp | Bầu trời tối dần; mỗi phần thi xong thì một vệt mực sét vẽ ngang trời. Qua hết: mây tan, đỉnh núi kế hiện ra |
+| Đột phá | Mực loang từ chữ ấn cũ thành chữ ấn mới (气 → 基), khoảng 2–3 giây |
+| Ưu điểm | Gần nhất với giao diện hiện tại (chữ ấn, thế giới theo nơi chốn); tĩnh, ít gây mệt khi học dài năm; nhẹ cho máy yếu (chủ yếu SVG) |
+| Rủi ro | Dễ bị cho là "ít game"; cần minh hoạ núi riêng cho 6 cảnh giới (vẽ tay hoặc SVG) |
+| Công sức ước tính | Vừa: 1 bộ minh hoạ 6 núi, 1 màn cuộn, 2 hiệu ứng mực |
+
+### 7.2. Phương án B: "Động Phủ Tông Môn" (bản đồ nơi chốn, kiểu game)
+
+**Ý tưởng:** người học có một động phủ trong tông môn. Màn chính là sơ đồ động phủ nhìn nghiêng với các phòng; mỗi phòng là một kỹ năng. Đi học = bước vào phòng. Cảnh giới cao hơn mở thêm phòng và nâng cấp động phủ.
+
+| Hạng mục | Mô tả |
+| --- | --- |
+| Bảng màu | Nền đêm xanh ngọc thẫm, gỗ trầm, ánh vàng kim cho phòng đang mở; mỗi phòng có màu ngũ hành nhạt (Thủy xanh lam, Hỏa đỏ cam, Mộc xanh lục, Kim vàng nhạt, Thổ nâu). Chế độ sáng = "động phủ ban ngày" |
+| Chữ | Biển tên phòng dùng chữ Hán khắc gỗ + tên Việt; nội dung font không chân |
+| Màn chính | Sơ đồ động phủ: Linh Tuyền (Nghe), Truyền Âm Đài (Nói), Tàng Kinh Các (Đọc), Luyện Đan Phòng (Viết), Phiên Dịch Các (Dịch), Tháp Thí Luyện (thi thử, Độ Kiếp). Phòng có việc cần làm thì sáng đèn |
+| Màn bài học | Mở trong "phòng" tương ứng; khung trình phát dùng chất liệu gỗ và giấy, vùng nội dung vẫn phẳng |
+| Độ Kiếp | Diễn ra trong Tháp Thí Luyện: mỗi phần thi là một tầng tháp; lên tới đỉnh là qua |
+| Đột phá | Động phủ nâng cấp (thêm tầng, đổi biển hiệu), mở phòng mới |
+| Ưu điểm | Điều hướng theo kỹ năng rất rõ; hợp với người học thích game; dễ thêm tính năng mới thành "phòng mới" |
+| Rủi ro | Xa giao diện hiện tại nhất; nhiều minh hoạ (6 phòng × 6 cảnh giới); khó giữ nhẹ cho máy yếu; điều hướng theo kỹ năng có thể che lộ trình theo tháng |
+| Công sức ước tính | Lớn: bộ minh hoạ động phủ nhiều cấp, hệ thống phòng, màn tháp |
+
+### 7.3. Phương án C: "Ngọc Giản Tu Luyện" (bảng trạng thái, chữ là chính)
+
+**Ý tưởng:** giao diện như một ngọc giản (thẻ ngọc ghi chép) của tu sĩ: một bảng trạng thái giàu thông tin, ít minh hoạ, đẹp nhờ chữ và nhịp bố cục. Hợp với người học dài hạn muốn thấy số liệu: tu vi, linh căn, mốc tháng.
+
+| Hạng mục | Mô tả |
+| --- | --- |
+| Bảng màu | Nền trắng ngọc lạnh (hơi xanh), chữ xám than, màu nhấn xanh ngọc bích; màu cảnh giới đổi nhẹ theo cấp (ngọc trắng → ngọc lục → ngọc vàng → ngọc tím). Chế độ tối = "ngọc đen" |
+| Chữ | Số liệu dùng font số đều (tabular); tên cảnh giới chữ Hán lớn kiểu Lệ thư; nội dung font không chân |
+| Màn chính | Ba khối xếp dọc: (1) Cảnh giới + kỳ + thanh linh lực; (2) Linh căn 5 cạnh + gợi ý kỹ năng yếu; (3) Dòng thời gian tu vi theo tháng/năm với mốc Độ Kiếp kế và ngày dự báo. Bên dưới là danh sách công pháp (bài) của tháng |
+| Màn bài học | Giữ trình phát 6 chặng; thêm dải nhỏ trên đầu ghi cảnh giới và linh lực nhận được |
+| Độ Kiếp | Màn đếm từng đạo lôi kiếp dạng danh sách có trạng thái (chưa làm, đang làm, qua); cuối cùng là bảng kết quả chi tiết theo kỹ năng |
+| Đột phá | Ngọc giản đổi màu ngọc, chữ ấn mới khắc dần từng nét (dùng dữ liệu nét chữ sẵn có của phần tập viết) |
+| Ưu điểm | Nhiều thông tin, hợp mục tiêu "tính bằng tháng và năm"; ít minh hoạ nên làm nhanh và nhẹ; dễ đạt tiếp cận |
+| Rủi ro | Kém "phiêu" hơn A và B; cần làm khéo chữ và nhịp bố cục để không thành bảng điều khiển khô |
+| Công sức ước tính | Nhỏ đến vừa: không cần minh hoạ lớn; tận dụng dữ liệu nét chữ và chữ ấn sẵn có |
+
+### 7.4. So sánh nhanh
+
+| Tiêu chí | A. Sơn Hà Thủy Mặc | B. Động Phủ Tông Môn | C. Ngọc Giản Tu Luyện |
+| --- | --- | --- | --- |
+| Ẩn dụ chính | Leo núi theo cuộn tranh | Các phòng trong động phủ | Bảng trạng thái tu sĩ |
+| Thể hiện lộ trình tháng/năm | Tốt (độ cao trên núi) | Yếu (theo phòng) | Rất tốt (dòng thời gian) |
+| Cảm giác game | Vừa | Cao | Thấp |
+| Gần giao diện hiện tại | Gần | Xa | Vừa |
+| Khối lượng minh hoạ | Vừa | Lớn | Nhỏ |
+| Hiệu năng trên máy yếu | Tốt | Trung bình | Tốt |
+| Công sức | Vừa | Lớn | Nhỏ–vừa |
+
+**Đề xuất:** chọn A làm màn chính (hành trình leo núi), lấy khối linh căn và dòng thời gian tu vi của C làm màn "Hồ sơ tu luyện". B để dành cho giai đoạn sau nếu người học phản hồi muốn nhiều tính game hơn. **Quyết định (2026-12-07):** người duyệt chọn A + C. Bản mẫu: `design/tu-tien/son-ha-ngoc-gian.html`.
+
+### 7.5. Yêu cầu chung cho mọi phương án
+
+- **Tiếp cận:** tương phản chữ tối thiểu 4.5:1; không dùng màu là tín hiệu duy nhất (luôn có chữ hoặc biểu tượng); mọi nút dùng được bằng bàn phím; chữ Hán trang trí có nhãn đọc cho trình đọc màn hình.
+- **Chuyển động:** tôn trọng chế độ giảm chuyển động của hệ điều hành; hiệu ứng đột phá bỏ qua được; không hiệu ứng nhấp nháy.
+- **Hiệu năng:** minh hoạ dạng SVG hoặc ảnh nén, tải lười; màn học không chứa hiệu ứng nền.
+- **Hai chế độ sáng/tối** cho mọi màn.
+- **Công tắc "Giao diện thường"** trong cài đặt (mục 6.5).
+- **Vùng học không đổi:** trình phát 6 chặng giữ nguyên cách dùng; lớp Tu Tiên chỉ ở khung, màn chính, màn Độ Kiếp và hồ sơ.
+
+### 7.6. Danh sách màn hình cần thiết kế
+
+| Màn hình | Mở từ | Nội dung chính | Trạng thái cần có |
+| --- | --- | --- | --- |
+| Sơn Môn (cổng rẽ nhánh) | Cuối tháng 14 | Câu hỏi mục tiêu, hai lộ trình song song, chọn tông môn | Chưa đủ điều kiện, đang chọn, đã chọn, đổi nhánh |
+| Màn chính Tu Tiên | Từ tháng 15 | Cảnh giới, kỳ, tu vi, bài kế, Độ Kiếp kế | Đang học, chờ Độ Kiếp, vừa đột phá, nghỉ lâu quay lại |
+| Hồ sơ tu luyện | Thanh điều hướng | Linh căn, dòng thời gian tu vi, danh hiệu | Mới vào (ít dữ liệu), đủ dữ liệu |
+| Tàng Kinh Các | Màn chính / hồ sơ | Danh sách bài đọc theo cảnh giới, trình đọc có tra từ | Đang tải, rỗng, đang đọc, xong |
+| Luyện Đan Phòng | Màn chính | Đề viết, khung viết, kết quả AI chấm | Đang viết, đang chấm, có lỗi mạng, có kết quả |
+| Phiên Dịch Các | Màn chính | Đoạn nguồn, khung dịch, nhận xét AI | Như Luyện Đan Phòng |
+| Trừ tâm ma | Thông báo, màn chính | Danh sách lỗi lặp, bài ôn | Không có tâm ma, có tâm ma |
+| Độ Kiếp (thi thử) | Màn chính khi đủ điều kiện | Đề đúng format, từng đạo lôi kiếp | Chưa đủ điều kiện, đang thi, tạm dừng, qua, chưa qua |
+| Đột phá | Sau Độ Kiếp thành | Hiệu ứng, chữ ấn mới, danh hiệu | Có hiệu ứng, giảm chuyển động |
+| Cài đặt giao diện | Cài đặt | Công tắc Tu Tiên / thường, sáng / tối, sư phụ AI | Bật, tắt |
+
+<!-- pagebreak -->
+
+## 8. Tính năng cần làm và thứ tự ưu tiên
+
+Thứ tự dưới đây dựa trên hai câu hỏi: tính năng phục vụ bao nhiêu chặng, và người học có bị kẹt nếu thiếu nó không. Thời gian ghi theo quý, bắt đầu từ quý 1/2027.
+
+| Ưu tiên | Tính năng | Phục vụ chặng | Vì sao cần | Phụ thuộc | Quý đề xuất |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Thi thử đúng format (HSK1–6 trước, BCT(A) sau), chấm điểm theo phần | Mọi chặng | Không có thì không có mốc chuyển chặng, không có Độ Kiếp | Ngân hàng đề | Q1/2027 |
+| 2 | Kiểm tra đầu vào thích ứng + nhảy cóc | Mọi chặng | Người đã biết một phần không phải học lại từ đầu; dùng cho Sơn Môn | Ngân hàng câu theo cấp | Q1/2027 |
+| 3 | Trang lộ trình theo tháng/năm và dự báo mốc | Mọi chặng | Đúng yêu cầu "tính bằng tháng và năm"; giữ động lực dài hạn | Dữ liệu tiến độ đã có | Q1/2027 |
+| 4 | Mở rộng nội dung thân chung (gói từ mở rộng, thêm bài HSK1–3) | Tháng 1–14 | 28 bài hiện tại chưa chứa đủ 2.245 từ | Phiên soát nội dung | Q1–Q2/2027 |
+| 5 | Sơn Môn + bộ khung giao diện Tu Tiên (phương án đã chọn) | Từ tháng 15 | Cửa vào hai nhánh; làm khung trước, nội dung đổ vào sau | Chọn phương án ở mục 7 | Q2/2027 |
+| 6 | Tàng Kinh Các: đọc dài có tra từ tức thì | Từ HSK3 | Đọc chiếm 15–24% thời gian từ HSK3 trở đi | Từ điển sẵn có | Q2/2027 |
+| 7 | Luyện Đan Phòng: viết có AI chấm sửa | Từ HSK3, bắt buộc từ BCT(B), HSK5 | Phần Viết của đề thi; không tự luyện được | Gia sư AI sẵn có | Q2–Q3/2027 |
+| 8 | Nội dung Luyện Khí: HSK4 (Thành phố) và BCT(A) (Thương Minh) | Tháng 15–19 | Người học đầu tiên tới tháng 15 cần có bài | Mục 4 và 5 | Q3/2027 |
+| 9 | Phiên Dịch Các: luyện dịch Việt ↔ Trung có AI nhận xét | Từ Luyện Khí | Điểm mạnh riêng cho người Việt | Gia sư AI | Q3/2027 |
+| 10 | Linh Tuyền mở rộng: kho bài nghe dài, bài giảng | Từ HSK5 | Nghe bài giảng là kỹ năng chính từ HSK5 | Nguồn âm thanh | Q4/2027 |
+| 11 | Thi thử BCT(B), BCT Nói (thích ứng), HSK7–9 | Từ tháng 24 | Cần trước khi người học đầu tiên tới đó | Ưu tiên 1 | Q4/2027–Q1/2028 |
+| 12 | Nội dung Trúc Cơ trở lên (HSK5–9, BCT(B)) | Từ tháng 18 | Ra dần theo nhịp người học | Ưu tiên 8 | Từ Q4/2027, liên tục |
+
+Ước tính khối lượng nội dung cần soạn cho hai nhánh:
+
+| Phần | Bài học (ước tính) | Từ mới cần soạn | Bài đọc dài | Đề thi thử |
+| --- | --- | --- | --- | --- |
+| BCT(A) | 15–18 | khoảng 340 thương mại + 220 nền | 10 | 3 đề BCT(A) |
+| BCT(B) phần 1 | 30–35 | khoảng 700 | 25 | 3 đề Nghe + Đọc |
+| BCT(B) phần 2 + Nói | 30–35 | khoảng 550 | 20 | 3 đề BCT(B), 3 đề BCT Nói |
+| HSK4 | 25–30 | 1.000 | 20 | 3 đề HSK4 |
+| HSK5 | 35–40 | 1.071 | 40 | 3 đề HSK5 |
+| HSK6 | 40–45 | 1.140 | 50 | 3 đề HSK6 |
+| HSK7–9 | 90–110 | 5.636 | 120 | 3 đề HSK7–9 |
+
+<!-- pagebreak -->
+
+## 9. Chỉ số đo lường và rủi ro
+
+### 9.1. Chỉ số đo lường
+
+Mọi chỉ số tính theo tháng, không theo phút.
+
+| Chỉ số | Định nghĩa | Mục tiêu đề xuất |
+| --- | --- | --- |
+| Tốc độ lộ trình | Số tháng thực tế để qua một chặng so với kế hoạch | Không chậm hơn 1,5 lần kế hoạch |
+| Giữ chân theo tháng | Tỉ lệ người học còn học ở tháng thứ N | Tháng 3: trên 40%; tháng 14: trên 15%; tháng 32: trên 8% |
+| Tỉ lệ qua Độ Kiếp lần đầu | Người qua thi thử cuối chặng ở lần đầu | 50–70% (thấp hơn: đề quá khó hoặc bài chưa đủ; cao hơn: ngưỡng quá dễ) |
+| Linh lực ổn định | Tỉ lệ từ của chặng được SRS đánh dấu nhớ ổn định | Trên 85% trước Độ Kiếp |
+| Cân bằng linh căn | Chênh lệch giữa kỹ năng mạnh nhất và yếu nhất | Dưới 25 điểm phần trăm |
+| Khớp với thi thật | Người học báo kết quả thi thật sau khi qua Độ Kiếp | Trên 80% báo đỗ |
+| Dùng công tắc "Giao diện thường" | Tỉ lệ tắt lớp Tu Tiên | Theo dõi; trên 30% thì xem lại thiết kế |
+
+### 9.2. Rủi ro và cách giảm
+
+| Rủi ro | Mức | Dấu hiệu | Cách giảm |
+| --- | --- | --- | --- |
+| Số liệu chuẩn thi sai hoặc đã đổi | Cao | Đề thi thật khác đề thử | Đối chiếu nguồn chính thức trước khi soạn đề; ghi phiên bản chuẩn trong dữ liệu |
+| Không đủ nội dung khi người học tới tháng 15 | Cao | Người học kẹt ở Sơn Môn | Làm Luyện Khí (HSK4, BCT(A)) trước Q3/2027; nhảy cóc cho người đã có HSK4 |
+| Người học bỏ giữa chừng ở chặng dài (HSK3, HSK7–9) | Cao | Giữ chân giảm mạnh tháng 8–10 và 37–45 | Chia kỳ và quý, mốc nhỏ hằng tháng, dự báo mốc |
+| Lớp Tu Tiên gây khó hiểu hoặc trẻ con với một số người | Trung bình | Tắt giao diện nhiều | Nhãn nghĩa thường luôn đi kèm; công tắc "Giao diện thường" |
+| AI chấm viết/dịch sai hoặc thiếu nhất quán | Trung bình | Người học khiếu nại điểm | Thang chấm cố định theo tiêu chí; cho xem lý do; lưu mẫu chấm để kiểm |
+| Minh hoạ nặng làm app chậm | Trung bình | Thời gian tải màn chính tăng | SVG, tải lười, không hiệu ứng trong vùng học |
+| Bản quyền đề thi | Trung bình | Dùng lại đề thật | Tự soạn đề theo format, không chép đề thật |
+| Thuật ngữ Tu Tiên đụng thương hiệu truyện/game | Thấp | Tên riêng giống tác phẩm cụ thể | Chỉ dùng thuật ngữ chung của thể loại; tông môn đặt tên riêng |
+
+<!-- pagebreak -->
+
+## 10. Phụ lục
+
+### 10.1. Bảng tra nhanh: tháng → chặng → cảnh giới
+
+| Tháng | Năm | Nhánh BCT | Nhánh HSK |
+| --- | --- | --- | --- |
+| 1–3 | Năm 1 | Trường học (HSK1) | Trường học (HSK1) |
+| 4–7 | Năm 1 | Đại học (HSK2) | Đại học (HSK2) |
+| 8–14 | Năm 1–2 | Văn phòng (HSK3) | Văn phòng (HSK3) |
+| 15–17 | Năm 2 | Luyện Khí · BCT(A) | Luyện Khí · HSK4 |
+| 18–19 | Năm 2 | Trúc Cơ · BCT(B) phần 1 | Luyện Khí · HSK4 |
+| 20–24 | Năm 2 | Trúc Cơ · BCT(B) phần 1 | Trúc Cơ · HSK5 |
+| 25–27 | Năm 3 | Kim Đan · BCT(B) phần 2 + Nói | Trúc Cơ · HSK5 |
+| 28–32 | Năm 3 | Kim Đan · BCT(B) phần 2 + Nói | Kim Đan · HSK6 |
+| 33–36 | Năm 3 | Xong BCT; có thể nhập Văn Uyên Trúc Cơ (HSK5) | Kim Đan · HSK6 |
+| 37–46 | Năm 4 | | Nguyên Anh · HSK7–9 phần 1 |
+| 47–56 | Năm 4–5 | | Hóa Thần · HSK7–9 phần 2 |
+| 57–66 | Năm 5–6 | | Đại Thừa · HSK7–9 phần 3, thi thật |
+
+### 10.2. Thuật ngữ
+
+| Thuật ngữ | Chữ Hán | Nghĩa trong app |
+| --- | --- | --- |
+| Luyện Khí | 练气 | Cảnh giới 1: HSK4 / BCT(A) |
+| Trúc Cơ | 筑基 | Cảnh giới 2: HSK5 / BCT(B) phần 1 |
+| Kim Đan | 金丹 | Cảnh giới 3: HSK6 / BCT(B) phần 2 + Nói |
+| Nguyên Anh | 元婴 | Cảnh giới 4: HSK7–9 phần 1 |
+| Hóa Thần | 化神 | Cảnh giới 5: HSK7–9 phần 2 |
+| Đại Thừa | 大乘 | Cảnh giới 6: HSK7–9 phần 3 |
+| Độ Kiếp | 渡劫 | Thi thử cuối cảnh giới |
+| Tu vi | 修为 | Tổng thời gian học (năm, tháng) |
+| Linh lực | 灵力 | Số từ nhớ ổn định |
+| Linh căn | 灵根 | Hồ sơ 5 kỹ năng |
+| Tâm ma | 心魔 | Lỗi sai lặp lại |
+| Đan dược | 丹药 | Gói ôn tập theo chủ đề |
+| Tông môn | 宗门 | Nhánh học |
+| Sơn Môn | 山门 | Cổng rẽ nhánh |
+| Bế quan | 闭关 | Chế độ ôn trước thi |
+
+### 10.3. Câu hỏi còn mở cần người duyệt quyết
+
+1. Đã quyết: giao diện A + C (Sơn Hà Thủy Mặc cho màn chính, Ngọc Giản cho hồ sơ).
+2. Ngưỡng qua Độ Kiếp nội bộ: giữ khoảng 60% hay theo ngưỡng chính thức của từng kỳ thi.
+3. Gia sư AI có xưng "sư phụ" mặc định hay để người học tự bật.
+4. Thứ tự làm nội dung Luyện Khí: HSK4 trước hay BCT(A) trước (đề xuất HSK4 trước vì nhóm người học "chưa rõ" mặc định vào HSK4).
+
+### 10.4. Nguồn
+
+- HSK 3.0, số âm tiết, chữ, từ, ngữ pháp tích luỹ: [literatelanguages.com, HSK 3.0 levels explained](https://literatelanguages.com/blog/new-hsk-3-0-guide.html); [tonedeck.app, HSK 3.0 Explained](https://tonedeck.app/guides/hsk-3-0). Một nguồn khác ghi 11.000 từ và 3.088 chữ cho cấp cao nhất; cần đối chiếu tiêu chuẩn chính thức.
+- BCT, cấu trúc BCT(A), BCT(B), BCT Nói: [Hanban, Chinese Tests BCT](http://english.hanban.org/node_8000.htm); [Dig Mandarin, BCT guide](https://www.digmandarin.com/bct-guide.html). Chưa xác nhận thay đổi từ 2024 trở đi.
+- Thời lượng theo tháng, tỉ lệ kỹ năng, ngưỡng nội bộ, số bài đề xuất, hệ cảnh giới và ba phương án giao diện là đề xuất của báo cáo này, không phải số liệu chính thức.

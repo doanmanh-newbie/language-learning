@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="vi" data-mode="tutien">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản mẫu Tu Tiên A + C: Sơn Hà Thủy Mặc + Ngọc Giản — HánFlash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+/* Bản mẫu tĩnh, không nối dữ liệu thật. Màu lấy từ hệ "Mực · Son · Kim" trong shared/style.css. */
+:root{
+  --muc:#1F2A44;--son:#A8322A;--kim:#A88334;
+  --muc-soft:#E4E7EF;--son-soft:#F4E2DE;--kim-soft:#F2E9D4;
+  --paper:#F7F3EA;--paper-2:#EFE8D9;--card:#FFFDF8;--line:#E0D5BF;--line-2:#CDBF9F;
+  --text:#211D18;--muted:#6E6457;--ok:#2F6B4F;
+  --ink:#1F2A44;
+  --mist:#F7F3EA;
+  --font-ui:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-display:'Cormorant Garamond','Noto Serif SC',serif;
+  --font-hz:'Noto Serif SC','Songti SC','SimSun',serif;
+  --r:14px;
+}
+:root[data-theme="dark"]{
+  --muc:#8EA3D6;--son:#DC6A58;--kim:#D7B46A;
+  --muc-soft:#222B3F;--son-soft:#3A2220;--kim-soft:#352D1C;
+  --paper:#121419;--paper-2:#181B22;--card:#1C2029;--line:#2C313D;--line-2:#3A4050;
+  --text:#EEE7D9;--muted:#A69D8E;--ok:#6CC294;
+  --ink:#C9C2B3;--mist:#121419;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font-ui);background:var(--paper);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--son);outline-offset:3px;border-radius:8px}
+.hz{font-family:var(--font-hz)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Nhãn kép: .tt = tên Tu Tiên, .gl = nghĩa thường (luôn hiện, nhỏ hơn). Chế độ "Giao diện thường" ẩn .tt và .sep. */
+.gl{color:var(--muted);font-weight:500;font-size:.8em}
+.po{display:none}
+:root[data-mode="plain"] .po{display:inline}
+:root[data-mode="plain"] .tt,:root[data-mode="plain"] .sep{display:none}
+:root[data-mode="plain"] .gl{color:inherit;font-weight:inherit;font-size:1em}
+
+/* ---------- khung ---------- */
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh;align-content:start}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:10px 12px;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.seal{flex:none;width:44px;height:44px;border-radius:10px;background:var(--son);color:#FFF6EA;display:grid;place-items:center;font-family:var(--font-hz);font-weight:900;font-size:1.6rem;line-height:1}
+.realm{flex:1;min-width:0}
+.realm b{display:block;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.realm small{display:block;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:6px;flex:none}
+.tool{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 10px;font-size:.74rem;font-weight:600;white-space:nowrap}
+.tool[aria-pressed="true"]{border-color:var(--muc);background:var(--muc-soft)}
+
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- A: cuộn tranh núi ---------- */
+.scroll-wrap{max-width:520px;margin:0 auto;padding:8px 0 210px}
+.scroll-head{padding:10px 18px 0}
+.scroll-head h1{font-family:var(--font-display);font-weight:700;font-size:1.7rem;line-height:1.1;margin:0}
+.scroll-head h1 .gl{font-family:var(--font-ui);font-size:.5em;margin-left:6px}
+:root[data-mode="plain"] .scroll-head h1 .gl{font-family:var(--font-display);font-size:1em;margin:0}
+.scroll-head p{margin:4px 0 0;color:var(--muted);font-size:.86rem}
+.painting{position:relative;width:100%;aspect-ratio:400/1500}
+.painting svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.peak-label{position:absolute;transform:translateY(-50%);display:flex;gap:8px;align-items:center;max-width:46%}
+.peak-label.l{flex-direction:row-reverse;text-align:right}
+.peak-seal{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-family:var(--font-hz);font-weight:900;font-size:1.15rem;border:1.5px solid var(--ink);color:var(--ink);background:var(--paper)}
+.peak-label.done .peak-seal{background:var(--ink);color:var(--paper)}
+.peak-label.now .peak-seal{background:var(--son);border-color:var(--son);color:#FFF6EA;width:42px;height:42px;font-size:1.4rem}
+.peak-label.future{opacity:.7}
+.peak-txt{background:color-mix(in srgb,var(--paper) 78%,transparent);border-radius:8px;padding:2px 6px}
+.peak-txt b{display:block;font-family:var(--font-display);font-size:1.2rem;font-weight:700;line-height:1.05}
+.peak-txt b .gl{font-family:var(--font-ui);font-size:.62em;font-weight:600;display:block}
+:root[data-mode="plain"] .peak-txt b .gl{font-family:var(--font-display);font-size:1em;font-weight:700}
+.peak-txt small{display:block;color:var(--muted);font-size:.72rem;line-height:1.3}
+.peak-label.now .peak-txt small{color:var(--son);font-weight:600}
+.base-label{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center;font-size:.74rem;color:var(--muted);background:color-mix(in srgb,var(--paper) 85%,transparent);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.base-label b{color:var(--text);font-weight:600}
+
+/* thẻ học tiếp + thanh màn hình */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 10px calc(8px + env(safe-area-inset-bottom));pointer-events:none}
+.go,.tabs{pointer-events:auto;max-width:500px;margin:0 auto;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(33,29,24,.45)}
+.go{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-radius:16px;padding:12px 12px 12px 14px;margin-bottom:8px}
+.go small{display:block;color:var(--muted);font-size:.74rem}
+.go b{display:block;font-weight:700;line-height:1.25}
+.go .meta{margin-top:6px;display:flex;gap:3px}
+.go .meta i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.go .meta i.on{background:var(--ink)}
+.go .meta i.cur{background:var(--son)}
+.cta{background:var(--son);color:#FFF6EA;font-weight:700;border-radius:12px;padding:12px 16px;white-space:nowrap}
+.cta.ghost{background:transparent;color:var(--text);border:1px solid var(--line-2)}
+.cta:disabled{background:var(--paper-2);color:var(--muted);cursor:not-allowed}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-radius:16px;padding:5px}
+.tabs button{display:grid;justify-items:center;padding:6px 0;border-radius:11px;font-size:.74rem;font-weight:600;color:var(--muted)}
+.tabs button .hz{font-size:1.1rem;font-weight:600}
+.tabs .tabgl{display:block;font-size:.86em}
+.tabs button[aria-selected="true"]{background:var(--paper-2);color:var(--text)}
+
+/* ---------- C: ngọc giản ---------- */
+.jade{max-width:520px;margin:0 auto;padding:14px 14px 210px;display:grid;gap:14px}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.slip h2{margin:0 0 10px;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.slip h2 .gl{font-size:1em;font-weight:700}
+.realm-big{display:flex;gap:14px;align-items:center}
+.realm-big .hzbig{font-family:var(--font-hz);font-weight:900;font-size:3.1rem;line-height:1;color:var(--son)}
+.realm-big b{font-family:var(--font-display);font-size:1.5rem;font-weight:700;display:block;line-height:1.1}
+.realm-big small{color:var(--muted);font-size:.8rem}
+.ky{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:14px}
+.ky div{border-top:3px solid var(--line);padding-top:4px;font-size:.72rem;color:var(--muted);line-height:1.3}
+.ky div.on{border-color:var(--ink);color:var(--text)}
+.ky div.cur{border-color:var(--son);color:var(--son);font-weight:600}
+.stat{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:14px;font-size:.86rem}
+.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.meter{height:8px;border-radius:4px;background:var(--paper-2);overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--ink)}
+.radar svg{width:100%;max-width:300px;display:block;margin:0 auto}
+.hint{border-left:3px solid var(--son);background:var(--son-soft);padding:10px 12px;border-radius:0 10px 10px 0;font-size:.86rem;margin:12px 0 0}
+.skill-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:.86rem}
+.skill-list li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.skill-list .el{font-family:var(--font-hz);width:26px;height:26px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--line-2)}
+.skill-list li.weak .el{border-color:var(--son);color:var(--son)}
+.skill-list li.weak{color:var(--son);font-weight:600}
+.timeline svg{width:100%;display:block}
+.tl-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.74rem;color:var(--muted);margin-top:8px}
+.tl-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.titles{display:flex;flex-wrap:wrap;gap:6px}
+.titles span{border:1px solid var(--line-2);border-radius:999px;padding:4px 10px;font-size:.78rem}
+.titles span.lock{color:var(--muted);border-style:dashed}
+
+/* ---------- Độ Kiếp ---------- */
+.trial{max-width:520px;margin:0 auto;padding:14px 14px 120px;display:grid;gap:14px}
+.sky{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--paper-2)}
+.sky svg{display:block;width:100%}
+.sky .cap{padding:12px 14px 14px;border-top:1px solid var(--line);background:var(--card)}
+.sky .cap h1{margin:0;font-family:var(--font-display);font-size:1.45rem;line-height:1.15}
+.sky .cap h1 .gl{display:block;font-family:var(--font-ui);font-size:.55em}
+:root[data-mode="plain"] .sky .cap h1 .gl{font-family:var(--font-display);font-size:1em}
+.sky .cap small{color:var(--muted);font-size:.82rem}
+.cond{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cond li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;font-size:.88rem}
+.cond .mk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;border:1.5px solid var(--line-2)}
+.cond li.ok .mk{background:var(--ok);border-color:var(--ok);color:#fff}
+.cond li.no .mk{border-color:var(--son);color:var(--son)}
+.bolts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bolts li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.bolts li small{display:block;color:var(--muted);font-size:.76rem}
+.bolts li.pass{border-color:var(--ok)}
+.bolts li.pass .state{color:var(--ok);font-weight:700}
+.bolts li.cur{border-color:var(--son)}
+.bolts li.cur .state{color:var(--son);font-weight:700}
+.state{font-size:.8rem;white-space:nowrap}
+.demo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note{font-size:.84rem;color:var(--muted);margin:12px 0 0}
+.result{display:none}
+.result.on{display:block}
+
+/* đột phá */
+.burst{position:fixed;inset:0;z-index:60;background:var(--paper);display:none;place-items:center;text-align:center;padding:24px}
+.burst.on{display:grid}
+.burst .glyphs{position:relative;width:180px;height:180px;margin:0 auto}
+.burst .g{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-hz);font-weight:900;font-size:7.5rem;line-height:1;color:var(--ink)}
+.burst .g.new{color:var(--son);opacity:0}
+.burst.on .g.old{animation:inkout 1.4s ease-in forwards}
+.burst.on .g.new{animation:inkin 1.4s .9s ease-out forwards}
+.burst.on .blot{animation:blot 2.2s ease-out forwards}
+.burst h2{font-family:var(--font-display);font-size:2rem;margin:18px 0 4px}
+.burst h2 .gl{display:block;font-family:var(--font-ui);font-size:.5em}
+.burst p{margin:0 auto 18px;color:var(--muted);max-width:360px}
+@keyframes inkout{0%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(14px);transform:scale(1.25)}}
+@keyframes inkin{0%{opacity:0;filter:blur(16px);transform:scale(.85)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
+@keyframes blot{0%{r:0;opacity:.35}70%{opacity:.18}100%{r:120;opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .burst.on .g.old{animation:none;opacity:0}
+  .burst.on .g.new{animation:none;opacity:1}
+  .burst.on .blot{animation:none;opacity:0}
+}
+
+/* máy tính: núi (A) bên trái, ngọc giản (C) luôn ở cột phải */
+@media (min-width:960px){
+  .app{grid-template-columns:minmax(0,1fr) 400px}
+  .top{grid-column:1/-1}
+  #v-profile{display:block;grid-column:2;grid-row:2;border-left:1px solid var(--line);background:var(--paper-2);height:calc(100vh - 66px);position:sticky;top:66px;overflow:auto}
+  #v-mountain,#v-trial{grid-column:1;grid-row:2}
+  .app[data-view="profile"] #v-mountain{display:block}
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  .tabs [data-v="profile"]{display:none}
+  .dock{right:400px}
+  .jade{padding-bottom:40px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-view="mountain">
+
+  <header class="top">
+    <div class="seal" aria-hidden="true">基</div>
+    <div class="realm">
+      <b><span class="tt">Trúc Cơ trung kỳ</span><span class="po">HSK5 · bài 14/24</span></b>
+      <small><span class="tt">HSK5 · bài 14/24 · tu vi</span><span class="po">Đã học</span> 1 năm 11 tháng</small>
+    </div>
+    <div class="tools">
+      <button class="tool" id="t-mode" aria-pressed="false" aria-label="Dùng tên thường thay tên Tu Tiên">Tên thường</button>
+      <button class="tool" id="t-theme" aria-pressed="false">Tối</button>
+    </div>
+  </header>
+
+  <!-- ===================== A · SƠN HÀ THỦY MẶC ===================== -->
+  <main class="view on" id="v-mountain" aria-labelledby="h-mountain">
+    <div class="scroll-wrap">
+      <div class="scroll-head">
+        <h1 id="h-mountain"><span class="tt">Sơn hà Văn Uyên</span><span class="gl">Lộ trình HSK4–9</span></h1>
+        <p>Đang ở tháng 23 của hành trình. Đỉnh trên cùng là HSK9, dự báo tới vào khoảng tháng 7/2030.</p>
+      </div>
+      <div class="painting" id="painting">
+        <svg viewBox="0 0 400 1500" aria-hidden="true" id="mtn">
+          <defs>
+            <filter id="wash" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+            <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.2"/></filter>
+          </defs>
+          <g id="mountains"></g>
+          <g id="mists"></g>
+          <path id="climb" fill="none" d="M200 1478 C 120 1450, 110 1410, 190 1385 C 290 1355, 300 1320, 230 1290 C 150 1255, 120 1200, 175 1150 C 240 1095, 290 1070, 250 1030 C 200 980, 110 950, 140 895 C 170 840, 290 830, 270 780 C 250 730, 140 700, 150 650 C 160 600, 290 590, 260 540 C 230 490, 120 470, 150 420 C 180 370, 280 370, 250 320 C 220 270, 140 250, 170 200 C 190 165, 220 150, 205 130"/>
+          <path id="climb-done" fill="none" stroke="var(--son)" stroke-width="3" stroke-linecap="round"/>
+          <path id="climb-todo" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round" opacity=".45"/>
+          <g id="dots"></g>
+        </svg>
+        <ol class="sr">
+          <li>Thân chung HSK1–3, tháng 1–14: đã qua</li>
+          <li>Luyện Khí, HSK4, tháng 15–19: đã qua</li>
+          <li>Trúc Cơ, HSK5, tháng 20–27: đang học, bài 14 trên 24</li>
+          <li>Kim Đan, HSK6, tháng 28–36: chưa mở</li>
+          <li>Nguyên Anh, HSK7–9 phần 1, tháng 37–46: chưa mở</li>
+          <li>Hóa Thần, HSK7–9 phần 2, tháng 47–56: chưa mở</li>
+          <li>Đại Thừa, HSK7–9 phần 3, tháng 57–66: chưa mở</li>
+        </ol>
+        <div aria-hidden="true">
+          <div class="peak-label l future" style="right:56%;top:9.5%"><span class="peak-seal">乘</span><span class="peak-txt"><b><span class="tt">Đại Thừa</span><span class="gl">HSK7–9 · phần 3</span></b><small>Tháng 57–66 · thi thật</small></span></div>
+          <div class="peak-label future" style="left:58%;top:23.5%"><span class="peak-seal">神</span><span class="peak-txt"><b><span class="tt">Hóa Thần</span><span class="gl">HSK7–9 · phần 2</span></b><small>Tháng 47–56</small></span></div>
+          <div class="peak-label l future" style="right:58%;top:37.5%"><span class="peak-seal">婴</span><span class="peak-txt"><b><span class="tt">Nguyên Anh</span><span class="gl">HSK7–9 · phần 1</span></b><small>Tháng 37–46</small></span></div>
+          <div class="peak-label future" style="left:60%;top:52%"><span class="peak-seal">丹</span><span class="peak-txt"><b><span class="tt">Kim Đan</span><span class="gl">HSK6</span></b><small>Tháng 28–36</small></span></div>
+          <div class="peak-label l now" style="right:58%;top:66.5%"><span class="peak-seal">基</span><span class="peak-txt"><b><span class="tt">Trúc Cơ</span><span class="gl">HSK5</span></b><small>Tháng 20–27 · bài 14/24 · đang ở đây</small></span></div>
+          <div class="peak-label done" style="left:60%;top:83.5%"><span class="peak-seal">气</span><span class="peak-txt"><b><span class="tt">Luyện Khí</span><span class="gl">HSK4</span></b><small>Tháng 15–19 · đã qua</small></span></div>
+          <div class="base-label" style="top:93.4%"><b><span class="tt">Sơn Môn</span><span class="sep"> · </span><span class="gl">cổng rẽ nhánh</span></b> · tháng 14</div>
+          <div class="base-label" style="top:97.6%">Thân chung đã qua: Trường học · Đại học · Văn phòng</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== C · NGỌC GIẢN ===================== -->
+  <aside class="view" id="v-profile" aria-labelledby="h-profile">
+    <div class="jade">
+      <h1 id="h-profile" class="sr">Hồ sơ tu luyện</h1>
+
+      <section class="slip" aria-labelledby="s-realm">
+        <h2 id="s-realm"><span class="tt">Cảnh giới</span><span class="sep"> · </span><span class="gl">cấp đang học</span></h2>
+        <div class="realm-big">
+          <span class="hzbig" aria-hidden="true">筑基</span>
+          <div><b><span class="tt">Trúc Cơ</span><span class="sep"> · </span><span class="gl">HSK5</span></b><small>Văn Uyên · tháng 20–27</small></div>
+        </div>
+        <div class="ky" role="list" aria-label="Bốn chặng con của cấp">
+          <div class="on" role="listitem"><span class="tt">Sơ kỳ</span><span class="gl"> bài 1–8</span></div>
+          <div class="cur" role="listitem"><span class="tt">Trung kỳ</span><span class="gl"> bài 9–16</span></div>
+          <div role="listitem"><span class="tt">Hậu kỳ</span><span class="gl"> bài 17–23</span></div>
+          <div role="listitem"><span class="tt">Viên mãn</span><span class="gl"> bài 24</span></div>
+        </div>
+        <div class="stat"><span><span class="tt">Linh lực</span><span class="sep"> · </span><span class="gl">từ đã nhớ ổn định</span></span><span class="num">3.712 / 4.316</span></div>
+        <div class="meter" role="img" aria-label="86 phần trăm số từ HSK5"><i style="width:86%"></i></div>
+        <div class="stat"><span><span class="tt">Tâm ma</span><span class="sep"> · </span><span class="gl">lỗi sai lặp lại</span></span><span class="num">7</span></div>
+      </section>
+
+      <section class="slip radar" aria-labelledby="s-root">
+        <h2 id="s-root"><span class="tt">Linh căn</span><span class="sep"> · </span><span class="gl">năm kỹ năng</span></h2>
+        <svg viewBox="0 0 300 260" id="radar" role="img" aria-label="Nghe 74, Nói 68, Đọc 71, Viết 52, Dịch 60 phần trăm"></svg>
+        <ul class="skill-list">
+          <li><span class="el" aria-hidden="true">水</span><span><span class="tt">Thủy · </span>Nghe</span><span class="num">74%</span></li>
+          <li><span class="el" aria-hidden="true">火</span><span><span class="tt">Hỏa · </span>Nói</span><span class="num">68%</span></li>
+          <li><span class="el" aria-hidden="true">木</span><span><span class="tt">Mộc · </span>Đọc</span><span class="num">71%</span></li>
+          <li class="weak"><span class="el" aria-hidden="true">金</span><span><span class="tt">Kim · </span>Viết (yếu nhất)</span><span class="num">52%</span></li>
+          <li><span class="el" aria-hidden="true">土</span><span><span class="tt">Thổ · </span>Dịch</span><span class="num">60%</span></li>
+        </ul>
+        <p class="hint">Viết đang thấp nhất, kém Nghe 22 điểm. Nên vào <b><span class="tt">Luyện Đan Phòng</span><span class="sep"> · </span><span class="gl">viết có AI chấm</span></b> 2–3 buổi mỗi tuần trong tháng này.</p>
+      </section>
+
+      <section class="slip timeline" aria-labelledby="s-time">
+        <h2 id="s-time"><span class="tt">Tu vi</span><span class="sep"> · </span><span class="gl">thời gian học</span>: 1 năm 11 tháng</h2>
+        <svg viewBox="0 0 340 92" id="tl" role="img" aria-label="Dòng thời gian 66 tháng. Đang ở tháng 23. Thi thử cuối HSK5 dự báo tháng 27, khoảng tháng 4 năm 2027."></svg>
+        <div class="tl-legend">
+          <span style="--c:var(--ink)">Đã qua</span>
+          <span style="--c:var(--son)">Đang học</span>
+          <span style="--c:var(--line-2)">Chưa tới</span>
+        </div>
+        <div class="stat"><span><span class="tt">Độ Kiếp</span><span class="sep"> · </span><span class="gl">thi thử</span> kế</span><span class="num">tháng 27 · khoảng 4/2027</span></div>
+        <div class="stat"><span>Tốc độ 3 tháng gần nhất</span><span class="num">đúng kế hoạch</span></div>
+      </section>
+
+      <section class="slip" aria-labelledby="s-title">
+        <h2 id="s-title"><span class="tt">Danh hiệu</span><span class="sep"> · </span><span class="gl">huy hiệu</span></h2>
+        <div class="titles">
+          <span>Tốt nghiệp Văn phòng (HSK3)</span>
+          <span>Văn Uyên Luyện Khí (HSK4)</span>
+          <span class="lock">Văn Uyên Trúc Cơ · chưa có</span>
+          <span class="lock">Văn Uyên Kim Đan · chưa có</span>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ===================== ĐỘ KIẾP ===================== -->
+  <section class="view" id="v-trial" aria-labelledby="h-trial">
+    <div class="trial">
+      <div class="sky">
+        <svg viewBox="0 0 400 170" aria-hidden="true">
+          <rect width="400" height="170" fill="var(--paper-2)"/>
+          <g fill="var(--ink)" opacity=".16" filter="url(#wash)">
+            <ellipse cx="90" cy="34" rx="110" ry="30"/><ellipse cx="260" cy="24" rx="140" ry="32"/><ellipse cx="370" cy="54" rx="80" ry="26"/>
+          </g>
+          <path d="M0 170 L0 140 C 60 120, 90 92, 140 104 C 175 112, 190 70, 220 60 C 250 50, 270 96, 310 104 C 350 112, 370 122, 400 130 L400 170 Z" fill="var(--ink)" opacity=".85"/>
+          <g id="bolt-art" stroke="var(--son)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+        </svg>
+        <div class="cap">
+          <h1 id="h-trial"><span class="tt">Độ Kiếp lên Kim Đan</span><span class="gl">Thi thử cuối HSK5</span></h1>
+          <small>Đề thi thử đúng format HSK5. Mỗi phần thi là một <span class="tt">đạo lôi kiếp</span><span class="tt">.</span></small>
+        </div>
+      </div>
+
+      <section class="slip" aria-labelledby="s-cond">
+        <h2 id="s-cond">Điều kiện mở</h2>
+        <ul class="cond" id="cond">
+          <li class="no" data-k="lesson"><span class="mk" aria-hidden="true">!</span><span>Qua toàn bộ bài HSK5</span><span class="num">14/24</span></li>
+          <li class="no" data-k="power"><span class="mk" aria-hidden="true">!</span><span><span class="tt">Linh lực</span><span class="sep"> · </span><span class="gl">từ đã nhớ</span> từ 90%</span><span class="num">86%</span></li>
+          <li class="ok" data-k="demon"><span class="mk" aria-hidden="true">✓</span><span><span class="tt">Tâm ma</span><span class="sep"> · </span><span class="gl">lỗi lặp lại</span> không quá 20</span><span class="num">7</span></li>
+        </ul>
+        <p class="note" id="cond-note">Dự báo đủ điều kiện vào khoảng tháng 3/2027 nếu giữ nhịp hiện tại.</p>
+      </section>
+
+      <section class="slip" aria-labelledby="s-bolts">
+        <h2 id="s-bolts"><span class="tt">Ba đạo lôi kiếp</span><span class="sep"> · </span><span class="gl">ba phần thi</span></h2>
+        <ul class="bolts" id="bolts">
+          <li><span><b>Nghe</b><small>Phần nghe của đề HSK5</small></span><span class="state">Chưa làm</span></li>
+          <li><span><b>Đọc</b><small>Phần đọc của đề HSK5</small></span><span class="state">Chưa làm</span></li>
+          <li><span><b>Viết</b><small>Phần viết, AI chấm theo tiêu chí</small></span><span class="state">Chưa làm</span></li>
+        </ul>
+        <div class="demo">
+          <button class="cta" id="b-next" disabled>Làm phần kế</button>
+          <button class="cta ghost" id="b-unlock">Giả lập: đủ điều kiện</button>
+          <button class="cta ghost" id="b-fail">Giả lập: chưa qua</button>
+        </div>
+        <p class="result hint" id="fail-msg" role="status"><b><span class="tt">Độ Kiếp chưa thành.</span><span class="sep"> </span><span class="gl">Chưa đạt ngưỡng.</span></b> Phần Viết đạt 44%, cần từ 50%. App đã tạo <span class="tt">đan dược</span><span class="sep"> · </span><span class="gl">gói ôn</span> gồm 18 câu sai. Ôn xong là thi lại được, không phải chờ.</p>
+      </section>
+    </div>
+  </section>
+
+  <div class="dock">
+    <div class="go" id="go">
+      <div>
+        <small><span class="tt">Công pháp</span><span class="sep"> · </span><span class="gl">bài kế</span> · HSK5 · bài 14/24</small>
+        <b>Du học: lớp học và giảng viên</b>
+        <div class="meta" role="img" aria-label="Bài 14 trên 24">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <button class="cta" id="b-learn">Học tiếp</button>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Màn hình">
+      <button role="tab" data-v="mountain" aria-selected="true"><span class="hz" aria-hidden="true">山</span><span><span class="tt">Sơn hà</span><span class="gl tabgl">Lộ trình</span></span></button>
+      <button role="tab" data-v="profile" aria-selected="false"><span class="hz" aria-hidden="true">玉</span><span><span class="tt">Ngọc giản</span><span class="gl tabgl">Hồ sơ</span></span></button>
+      <button role="tab" data-v="trial" aria-selected="false"><span class="hz" aria-hidden="true">劫</span><span><span class="tt">Độ Kiếp</span><span class="gl tabgl">Thi thử</span></span></button>
+    </nav>
+  </div>
+
+  <div class="burst" id="burst" role="dialog" aria-modal="true" aria-labelledby="burst-h">
+    <div>
+      <div class="glyphs" aria-hidden="true">
+        <svg viewBox="0 0 180 180" style="position:absolute;inset:0;overflow:visible"><circle class="blot" cx="90" cy="90" r="0" fill="var(--ink)" filter="url(#wash)"/></svg>
+        <span class="g old">基</span><span class="g new">丹</span>
+      </div>
+      <h2 id="burst-h"><span class="tt">Đột phá Kim Đan</span><span class="gl">Đã qua thi thử HSK5</span></h2>
+      <p>Mở HSK6 và thế giới Du học nâng cao. Nhận danh hiệu "Văn Uyên Trúc Cơ".</p>
+      <button class="cta" id="b-close">Vào HSK6</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.appendChild(n); return n; };
+
+  /* ---------- núi: [tâm x, đỉnh y, rộng, cao, trạng thái] từ trên xuống ---------- */
+  const peaks = [
+    [205, 140, 330, 210, 'future'], [150, 345, 300, 200, 'future'], [255, 560, 320, 210, 'future'],
+    [140, 780, 330, 220, 'future'], [255, 1005, 330, 230, 'now'], [150, 1250, 310, 200, 'done'],
+  ];
+  const g = $('#mountains');
+  const ridge = (cx, top, w, h) => {
+    const b = top + h, x0 = cx - w / 2, x1 = cx + w / 2;
+    return `M${x0} ${b} C ${cx - w * .32} ${b - h * .42}, ${cx - w * .14} ${top + h * .22}, ${cx} ${top} C ${cx + w * .06} ${top + h * .12}, ${cx + w * .1} ${top + h * .3}, ${cx + w * .18} ${top + h * .28} C ${cx + w * .26} ${top + h * .3}, ${cx + w * .32} ${b - h * .45}, ${x1} ${b} Z`;
+  };
+  el('path', { d: 'M0 1500 L0 1440 C 50 1420, 80 1395, 120 1410 C 160 1425, 190 1390, 230 1400 C 280 1412, 320 1380, 360 1400 C 380 1410, 395 1420, 400 1425 L400 1500 Z', fill: 'var(--ink)', opacity: '.22' }, g);
+  peaks.forEach(([cx, top, w, h, st]) => {
+    const op = st === 'future' ? .28 : st === 'now' ? .9 : .7;
+    el('path', { d: ridge(cx + 30, top + 40, w * .8, h * .8), fill: 'var(--ink)', opacity: (op * .35).toFixed(2), filter: 'url(#wash)' }, g);
+    el('path', { d: ridge(cx, top, w, h), fill: 'var(--ink)', opacity: op.toFixed(2), filter: 'url(#soft)' }, g);
+    el('path', { d: `M${cx} ${top + 6} C ${cx - 10} ${top + h * .35}, ${cx - 30} ${top + h * .6}, ${cx - w * .22} ${top + h * .95}`, stroke: 'var(--paper)', 'stroke-width': 2, fill: 'none', opacity: st === 'future' ? .25 : .35 }, g);
+  });
+  const mists = $('#mists');
+  [[200, 110, 260, 36, .95], [210, 300, 240, 26, .8], [190, 520, 260, 24, .75], [210, 740, 240, 22, .7], [200, 1210, 220, 18, .55]].forEach(([cx, cy, rx, ry, o]) =>
+    el('ellipse', { cx, cy, rx, ry, fill: 'var(--mist)', opacity: o, filter: 'url(#wash)' }, mists));
+
+  /* ---------- đường leo + 24 bài của HSK5 ---------- */
+  const climb = $('#climb'), L = climb.getTotalLength();
+  const TC = [.27, .43];                       // đoạn đường của Trúc Cơ (tỉ lệ từ chân lên đỉnh)
+  const now = TC[0] + (TC[1] - TC[0]) * (13.5 / 24);
+  const pt = f => climb.getPointAtLength(L * f);
+  const sub = (a, b) => { let d = ''; for (let i = 0; i <= 60; i++) { const p = pt(a + (b - a) * i / 60); d += (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); } return d; };
+  $('#climb-done').setAttribute('d', sub(0, now));
+  $('#climb-todo').setAttribute('d', sub(now, 1));
+  const dots = $('#dots');
+  for (let i = 0; i < 24; i++) {
+    const p = pt(TC[0] + (TC[1] - TC[0]) * (i + .5) / 24);
+    if (i === 13) {
+      el('circle', { cx: p.x, cy: p.y, r: 13, fill: 'var(--son)', opacity: .2 }, dots);
+      el('circle', { cx: p.x, cy: p.y, r: 7, fill: 'var(--son)', stroke: 'var(--paper)', 'stroke-width': 2.5 }, dots);
+    } else {
+      const done = i < 13;
+      el('circle', { cx: p.x, cy: p.y, r: done ? 3.6 : 3, fill: done ? 'var(--paper)' : 'none', stroke: done ? 'var(--son)' : 'var(--paper)', 'stroke-width': 1.6 }, dots);
+    }
+  }
+  const cur = pt(now);
+  const toNow = () => {
+    const box = $('#painting').getBoundingClientRect();
+    const y = window.scrollY + box.top + box.height * (cur.y / 1500) - window.innerHeight * .45;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+  };
+  requestAnimationFrame(toNow);
+
+  /* ---------- linh căn ---------- */
+  const rad = $('#radar'), C = [150, 132], RR = 92;
+  const sk = [['Nghe', 74], ['Nói', 68], ['Đọc', 71], ['Viết', 52], ['Dịch', 60]];
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / 5;
+  const P = (i, r) => [C[0] + r * Math.cos(ang(i)), C[1] + r * Math.sin(ang(i))];
+  [.25, .5, .75, 1].forEach(k => el('polygon', { points: sk.map((_, i) => P(i, RR * k).join(',')).join(' '), fill: 'none', stroke: 'var(--line-2)', 'stroke-width': k === 1 ? 1.2 : .8 }, rad));
+  sk.forEach((_, i) => { const [x, y] = P(i, RR); el('line', { x1: C[0], y1: C[1], x2: x, y2: y, stroke: 'var(--line)', 'stroke-width': .8 }, rad); });
+  el('polygon', { points: sk.map((s, i) => P(i, RR * s[1] / 100).join(',')).join(' '), fill: 'var(--ink)', 'fill-opacity': .14, stroke: 'var(--ink)', 'stroke-width': 1.8 }, rad);
+  sk.forEach((s, i) => {
+    const weak = s[0] === 'Viết';
+    const [x, y] = P(i, RR * s[1] / 100);
+    el('circle', { cx: x, cy: y, r: 4, fill: weak ? 'var(--son)' : 'var(--ink)' }, rad);
+    const [lx, ly] = P(i, RR + 22);
+    el('text', { x: lx, y: ly + 4, 'text-anchor': 'middle', 'font-size': 12.5, fill: weak ? 'var(--son)' : 'var(--text)', 'font-weight': 600 }, rad).textContent = `${s[0]} ${s[1]}`;
+  });
+
+  /* ---------- tu vi theo tháng ---------- */
+  const tl = $('#tl'), X = m => 12 + (m - 1) * (316 / 66);
+  const seg = [[1, 14, 'HSK1–3', 'done'], [15, 19, '气', 'done'], [20, 27, '基', 'now'], [28, 36, '丹', ''], [37, 46, '婴', ''], [47, 56, '神', ''], [57, 66, '乘', '']];
+  seg.forEach(([a, b, lab, st]) => {
+    el('rect', { x: X(a), y: 30, width: X(b + 1) - X(a) - 1.5, height: 16, rx: 3, fill: st === 'done' ? 'var(--ink)' : st === 'now' ? 'var(--son)' : 'var(--line-2)' }, tl);
+    const latin = lab.length > 1;
+    el('text', { x: (X(a) + X(b + 1)) / 2, y: 23, 'text-anchor': 'middle', 'font-size': latin ? 10 : 12, fill: 'var(--muted)', 'font-family': latin ? 'var(--font-ui)' : 'var(--font-hz)' }, tl).textContent = lab;
+  });
+  el('line', { x1: X(23.5), x2: X(23.5), y1: 26, y2: 52, stroke: 'var(--text)', 'stroke-width': 2 }, tl);
+  el('text', { x: X(23.5), y: 64, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: 'var(--text)' }, tl).textContent = 'Bây giờ · tháng 23';
+  [12, 24, 36, 48, 60].forEach((m, i) => {
+    el('line', { x1: X(m + 1), x2: X(m + 1), y1: 48, y2: 53, stroke: 'var(--muted)' }, tl);
+    el('text', { x: X(m + 1), y: 86, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--muted)' }, tl).textContent = `hết năm ${i + 1}`;
+  });
+
+  /* ---------- chuyển màn ---------- */
+  const app = $('#app');
+  const show = v => {
+    app.dataset.view = v;
+    $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+    $$('.tabs [role=tab]').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v));
+    $('#go').style.display = v === 'trial' ? 'none' : '';
+    syncWide();
+    if (v === 'mountain') requestAnimationFrame(toNow); else window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  $$('.tabs [role=tab]').forEach(t => t.addEventListener('click', () => show(t.dataset.v)));
+  $('#b-learn').addEventListener('click', () => alert('Bản mẫu: nút này mở trình phát 6 chặng của bài 14, giữ nguyên như app hiện tại.'));
+  // màn máy tính: cột phải luôn là hồ sơ
+  const wide = matchMedia('(min-width:960px)');
+  const syncWide = () => $('#v-profile').classList.toggle('on', wide.matches || app.dataset.view === 'profile');
+  wide.addEventListener('change', syncWide); syncWide();
+  const _show = show;
+
+  /* ---------- công tắc ---------- */
+  $('#t-mode').addEventListener('click', e => {
+    const plain = document.documentElement.dataset.mode !== 'plain';
+    document.documentElement.dataset.mode = plain ? 'plain' : 'tutien';
+    e.currentTarget.setAttribute('aria-pressed', plain);
+    e.currentTarget.textContent = plain ? 'Tên Tu Tiên' : 'Tên thường';
+  });
+  $('#t-theme').addEventListener('click', e => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    e.currentTarget.setAttribute('aria-pressed', dark);
+    e.currentTarget.textContent = dark ? 'Sáng' : 'Tối';
+  });
+
+  /* ---------- Độ Kiếp (giả lập) ---------- */
+  let step = 0;
+  const bolts = $$('#bolts li'), art = $('#bolt-art');
+  const boltPaths = ['M120 8 L104 44 L122 44 L98 90', 'M220 4 L198 50 L222 50 L190 100', 'M320 10 L302 44 L318 44 L296 84'];
+  const mark = () => bolts.forEach((li, i) => {
+    li.className = i < step ? 'pass' : i === step ? 'cur' : '';
+    li.querySelector('.state').textContent = i < step ? 'Đã qua' : i === step ? 'Tới lượt' : 'Chưa làm';
+  });
+  $('#b-unlock').addEventListener('click', () => {
+    $$('#cond li').forEach(li => { li.className = 'ok'; li.querySelector('.mk').textContent = '✓'; });
+    $('#cond [data-k=lesson] .num').textContent = '24/24';
+    $('#cond [data-k=power] .num').textContent = '92%';
+    $('#cond-note').textContent = 'Đã đủ điều kiện. Làm lần lượt từng phần; có thể dừng giữa các phần.';
+    $('#b-next').disabled = false; step = 0; art.innerHTML = ''; mark();
+    $('#fail-msg').classList.remove('on');
+    $('#b-next').focus();
+  });
+  $('#b-next').addEventListener('click', () => {
+    el('path', { d: boltPaths[step] }, art);
+    step++; mark();
+    if (step === 3) {
+      $('#b-next').disabled = true;
+      setTimeout(() => { $('#burst').classList.add('on'); $('#b-close').focus(); }, 500);
+    }
+  });
+  $('#b-fail').addEventListener('click', () => {
+    $('#fail-msg').classList.add('on');
+    art.innerHTML = ''; [0, 1].forEach(i => el('path', { d: boltPaths[i] }, art));
+    bolts.forEach((li, i) => { li.className = i < 2 ? 'pass' : 'cur'; li.querySelector('.state').textContent = i < 2 ? 'Đã qua' : 'Chưa đạt'; });
+  });
+  $('#b-close').addEventListener('click', () => { $('#burst').classList.remove('on'); _show('mountain'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#burst').classList.contains('on')) $('#b-close').click(); });
+})();
+</script>
+</body>
+</html>
