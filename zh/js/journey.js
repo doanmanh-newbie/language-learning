@@ -40,7 +40,7 @@
   }
   function load() {
     if (DATA) return Promise.resolve(DATA);
-    return loading || (loading = fetch('data/saga.json?v=s3').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    return loading || (loading = fetch('data/saga.json?v=s4').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(d => { prepare(d); return d; }).catch(e => { loading = null; throw e; }));
   }
 
