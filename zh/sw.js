@@ -1,9 +1,9 @@
 /* HánFlash service worker — lưu đệm để dùng ngoại tuyến.
    Đổi VERSION mỗi khi phát hành để người dùng nhận bản mới. */
 /* Mỗi ứng dụng chỉ dọn bộ đệm mang tiền tố của chính nó, để không xóa bộ đệm ngoại tuyến của hai ứng dụng còn lại (cùng tên miền). */
-const VERSION = 'hanflash-zh-v28';
+const VERSION = 'hanflash-zh-v29';
 const CORE = [
-  './', './index.html', '../shared/style.css?v=7', './learn.css?v=1', '../shared/journey/journey.css?v=r2', './journey-play.css?v=s5', './js/data.js?v=5', './js/learn-data.js?v=1', './js/app.js?v=8', './js/sync.js?v=r2', './js/learn.js?v=r2', './js/ai-tutor.js?v=2', './js/journey-icons.js?v=a1', './js/journey.js?v=s7', './js/journey-play.js?v=s1', './js/journey-test.js?v=s1', './data/saga.json?v=s3',
+  './', './index.html', '../shared/style.css?v=7', './learn.css?v=1', '../shared/journey/journey.css?v=r2', './journey-play.css?v=s6', './js/data.js?v=5', './js/learn-data.js?v=1', './js/app.js?v=8', './js/sync.js?v=r2', './js/learn.js?v=r2', './js/ai-tutor.js?v=2', './js/journey-icons.js?v=a1', './js/journey.js?v=s8', './js/journey-play.js?v=s1', './js/journey-test.js?v=s1', './data/saga.json?v=s3',
   './vendor/hanzi-writer.min.js', './data/hsk.json', './data/work.json', './data/chars.json',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
 ];

@@ -141,24 +141,23 @@
   const trail = (ph, waves) => { let d = ''; const n = Math.max(40, Math.round(waves * 16)); for (let k = 0; k <= n; k++) { const q = pt(k / n, ph, waves); d += (k ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(2); } return d; };
   const wavesOf = n => Math.max(2.2, n / 4);
   /* Đồ vật trang trí dọc đường đi (icon SVG, không dùng ảnh): cấp I = trường tiểu học, II = đại học, III = văn phòng.
-     Ba mẫu giao diện (S.saga.ui): a "Sân trường" (nhãn dán màu), b "Vở ô li" (nét mực xanh), c "Bảng đen" (nét phấn). */
-  /* Icon Phosphor duotone (js/journey-icons.js, MIT) — tên icon + màu dùng ở mẫu A */
+     Giao diện "Vở ô li": giấy kẻ ô li, icon và chữ Hán mờ vẽ nét mực xanh. */
+  /* Icon Phosphor duotone (js/journey-icons.js, MIT) theo từng cấp */
   const PROP_SETS = [
     [['pencil-simple', '#f2a516'], ['book-open', '#3d84d6'], ['backpack', '#e2553f'], ['chalkboard', '#2f7d4f'], ['ruler', '#d39b12'], ['bell-simple', '#e0a800'],
       ['bus', '#f0a500'], ['math-operations', '#8e5bd6'], ['palette', '#e2553f'], ['scissors', '#3d84d6'], ['soccer-ball', '#333a44'], ['star', '#f0b400'], ['flag-pennant', '#e2553f'], ['tree', '#2f8f4e']],
     [['graduation-cap', '#333a44'], ['books', '#c0563f'], ['laptop', '#3d6fa8'], ['coffee', '#8b5a2b'], ['lamp', '#d39b12'], ['globe-hemisphere-east', '#2f8f9e'], ['student', '#c0563f'], ['tree', '#2f8f4e']],
     [['briefcase', '#8b5a2b'], ['buildings', '#3d6fa8'], ['laptop', '#3d6fa8'], ['coffee', '#8b5a2b'], ['calendar-blank', '#c0392b'], ['notebook', '#2f8f9e'], ['trophy', '#d39b12'], ['plant', '#2f8f4e']],
   ];
-  const UIS = { a: 'Sân trường', b: 'Vở ô li', c: 'Bảng đen' };
   const prop = ([name, color], x, y, size, tilt) => (window.SAGA_ICONS || {})[name]
     ? `<span class="hj-prop" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${size}px;--ic:${color};transform:translate(-50%,-50%) rotate(${tilt}deg)" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor">${SAGA_ICONS[name]}</svg></span>` : '';
-  /* Trang trí ở phía đối diện đường đi tại mỗi màn + chữ Hán mờ (mẫu b, c) */
-  function decoFor(li, k, q, m, ui) {
+  /* Trang trí ở phía đối diện đường đi tại mỗi màn + chữ Hán mờ */
+  function decoFor(li, k, q, m) {
     const r = rnd(li * 1000 + k * 37 + 11), set = PROP_SETS[li] || PROP_SETS[0];
     const side = q.x > 50 ? -1 : 1, x = Math.max(7, Math.min(93, 100 - q.x + side * (4 + 8 * r()))), y = q.y + (r() - .5) * 1.2;
     let h = prop(set[Math.floor(r() * set.length)], x, y, 30 + Math.round(r() * 12), Math.round((r() - .5) * 24));
     if (r() < .45) h += prop(set[Math.floor(r() * set.length)], Math.max(6, Math.min(94, x + side * 10)), y + 1.1, 22, Math.round((r() - .5) * 30));
-    if (ui !== 'a' && m.words[1]) h += `<span class="hj-ghost hz" style="left:${side > 0 ? 70 : 12}%;top:${(y + 1.2).toFixed(1)}%" aria-hidden="true">${esc(m.words[1].hz.slice(0, 1))}</span>`;
+    if (m.words[1]) h += `<span class="hj-ghost hz" style="left:${side > 0 ? 70 : 12}%;top:${(y + 1.2).toFixed(1)}%" aria-hidden="true">${esc(m.words[1].hz.slice(0, 1))}</span>`;
     return h;
   }
   /* Tranh thủy mặc SVG cho cổng/cảnh giới: 3 dãy núi mực nhạt dần vào sương, mặt trời đỏ son, rừng thông */
@@ -213,7 +212,7 @@
     const got = T.flat.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? manStars(m) : 0), 0);
     const lvStars = L => L.mans.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? manStars(m) : 0), 0);
     const lvState = i => i < curI ? 'done' : i === curI ? 'now' : 'lock';
-    const dues = dueMans(), block = blocked(), ui = UIS[g.ui] ? g.ui : 'a';
+    const dues = dueMans(), block = blocked();
     const tiers = [...T.levels.map((l, i) => ({ kind: 'world', l, i })), ...LATER.map((t, k) => ({ ...t, i: nL + k }))];
 
     const tier = X => {
@@ -230,7 +229,7 @@
         if (!real) return `<button class="hj-stone lock later" data-code="${m.no}" style="${ps}" aria-label="${esc(m.title)}, sắp có"><span class="hj-num">${m.no}</span></button>`;
         const ss = manState(m), stars = manStars(m), due = (ss === 'done' || ss === 'now') && dueWordsOf(m).length;
         const words = `<span class="hj-words ${q.x > 50 ? 'l' : 'r'}" aria-hidden="true">${m.words.slice(0, 3).map(w => esc(w.hz)).join(' ')}</span>`;
-        deco += decoFor(i, k, q, m, ui);
+        deco += decoFor(i, k, q, m);
         const said = ss === 'done' ? `đã xong, ${stars}/6 sao${due ? ', cần ôn' : ''}` : ss === 'now' ? `đang học, bước ${p.sub}/3` : ss === 'todo' ? 'màn tiếp theo' : 'chưa mở';
         return `<button class="hj-stone ${ss}${due ? ' due' : ''}" data-man="${href(m)}" style="${ps}" aria-label="Màn ${m.no}, ${said}">
           <span class="hj-num">${ss === 'done' && !due ? '✓' : ss === 'lock' ? '🔒' : m.no}</span>
@@ -263,11 +262,10 @@
     const cta = block || done ? (firstDue ? `<a class="hj-btn go" href="#/on/${href(firstDue)}">Ôn ${label(firstDue)}</a>` : '')
       : `<a class="hj-btn go" href="#/hoc/${href(cur)}">${p.sub > 1 || p.b > 0 ? 'Học tiếp' : 'Bắt đầu'}</a>`;
     const nd = !dues.length && T.flat.some(m => manStarted(m)) ? nextDueAt() : Infinity;
-    render(`<div class="hj" data-region="${W0.region}" data-ui="${ui}">
+    render(`<div class="hj" data-region="${W0.region}">
       <header class="hj-top"><div class="hj-brand"><span class="hj-seal brush" aria-hidden="true">${lv.roman}</span><span><b>${lv.roman} · HSK ${lv.code}</b><small>${done ? 'Hoàn thành' : `Màn ${cur.no}/${lv.mans.length}`} · ${T.name}</small></span></div>
         <div class="hj-stats"><span class="hj-pill" title="Chuỗi ngày học">🔥 ${S.streak || 0}</span><span class="hj-pill" title="Tổng sao (mỗi màn tối đa 6)">⭐ ${got}</span></div></header>
       <h1 class="sr-only">Hành trình ${T.name}: cấp ${lv.roman} (HSK ${lv.code})</h1>
-      <div class="hj-std hj-uisel" role="group" aria-label="Chọn mẫu giao diện (thử)">${Object.entries(UIS).map(([k, n]) => `<button data-ui="${k}" aria-pressed="${ui === k}">${k.toUpperCase()} · ${n}</button>`).join('')}</div>
       <div class="hj-std" role="group" aria-label="Chọn chuẩn HSK">${Object.entries(STDS).map(([k, n]) => `<button data-std="${k}" aria-pressed="${g.std === k}">${n}</button>`).join('')}</div>
       ${dues.length ? `<a class="hj-duebar ${block ? 'block' : ''}" href="#/on/${href(firstDue)}">⏰ ${dues.length} màn đến hạn ôn${block ? ' · phải ôn trước khi học màn mới' : ` · ôn ${label(firstDue)}`} →</a>`
         : nd < Infinity ? `<p class="hj-duebar calm">Lần ôn tới: ${dueIn(nd)}</p>` : ''}
@@ -305,8 +303,6 @@
     if (!e.target.closest('.hj') || !DATA) return;
     const T = track(), p = pos(), curI = T.flat[Math.min(p.m, T.flat.length - 1)].lv.code - 1;
     if (e.target.closest('[data-jh="fold"]')) return setOpen(open === curI ? null : curI);
-    const us = e.target.closest('button[data-ui]');
-    if (us) { st().ui = us.dataset.ui; save(); return viewJourney(); }
     const sd = e.target.closest('[data-std]');
     if (sd) { st().std = sd.dataset.std; save(); return viewJourney(); }
     const cta = e.target.closest('.hj-btn.go');
