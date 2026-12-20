@@ -26,7 +26,7 @@ const DEFAULT = () => ({
   v: 1, xp: 0, streak: 0, lastPlayed: '', studyDays: [], grammarStars: {}, vocabStars: {}, placementPasses: {},
   wordMemory: {}, starred: {}, totalCorrect: 0, totalAttempts: 0, dailyXp: 0, dailyDate: '',
   charMemory: {}, folders: {}, wordBank: {}, units: {}, days: {}, mySentences: {}, track: '', startDate: '', newPerDay: 8,
-  settings: { theme: 'system', lead: 'auto', size: 'md', pinyin: true, hanviet: true, toneColor: true, goal: 60 },
+  settings: { theme: 'system', lead: 'auto', size: 'md', pinyin: true, hanviet: true, toneColor: true, goal: 60, rate: 0.82, voiceURI: '', autoNext: true },
 });
 function load() {
   try {
@@ -165,6 +165,65 @@ function retone(py) {
   return syls.join(' ');
 }
 
+/* Biến điệu khi nói: 不 trước thanh 4 → bú; 一 trước thanh 4 → yí, trước thanh 1/2/3 → yì (cuối từ, sau 第 giữ yī);
+   hai thanh 3 liền nhau → thanh 3 đầu đọc thành thanh 2. Trả về mảng thanh đã biến. */
+function spokenTones(py, hz) {
+  const syl = String(py).split(' '), ch = [...(hz || '')].filter(c => /[\u3400-\u9fff]/.test(c));
+  const t = syl.map(toneOf), out = t.slice();
+  for (let i = 0; i < t.length - 1; i++) {
+    const nx = t[i + 1], c = syl.length === ch.length ? ch[i] : '';
+    if (c === '不' && t[i] === 4 && nx === 4) out[i] = 2;
+    else if (c === '一' && t[i] === 1 && ch[i - 1] !== '第') out[i] = nx === 4 ? 2 : nx === 5 ? t[i] : 4;
+    else if (t[i] === 3 && nx === 3) out[i] = 2;
+  }
+  return out;
+}
+/* Pinyin đọc thực tế (đã biến điệu); trả '' nếu giống pinyin gốc */
+function spokenPy(py, hz) {
+  const syl = String(py).split(' '), st = spokenTones(py, hz);
+  const s = syl.map((x, i) => st[i] === toneOf(x) ? x : markSyl(stripTone(x), st[i])).join(' ');
+  return s === py ? '' : s;
+}
+/* Chấm pinyin người học gõ, so từng âm tiết, đúng vị trí thanh.
+   Nhận: số thanh (ni3hao3, ni3 hao3) hoặc dấu (nǐhǎo); v / u: thay ü; thanh nhẹ bỏ số, gõ 5/0 hoặc gõ thanh gốc của chữ;
+   thanh gốc hoặc thanh đã biến điệu (一, 不, 3+3); 儿 cuốn lưỡi viết r, er hoặc dính vào âm trước (zhe4r, zher4). */
+function pinyinMatch(input, py, hz = '') {
+  const syl = String(py).toLowerCase().split(' ').filter(Boolean);
+  const ch = [...hz].filter(c => /[\u3400-\u9fff]/.test(c)), same = ch.length === syl.length;
+  const st = spokenTones(py, hz);
+  const opts = syl.map((s, i) => {
+    const base = stripTone(s), t = toneOf(s), set = new Set([t, st[i]]);
+    if (t === 5 && same) { const c = ch[i], o = (typeof CHARS !== 'undefined' && CHARS[c]) || CHAR_INFO[c]; if (o && o.py) set.add(toneOf(o.py)); }
+    if (same && ch[i] === '一') { set.add(2); set.add(4); }
+    if (same && ch[i] === '不') set.add(2);
+    return { base, tones: [...set], r: base === 'r' };
+  });
+  let raw = String(input).normalize('NFC').toLowerCase().replace(/u:/g, 'ü').replace(/v/g, 'ü').replace(/[\s'’·-]/g, '');
+  if (!raw) return false;
+  const marked = [...raw].some(c => TONE_CH[c]);
+  const forms = new Set();
+  const tail = t => marked ? [''] : t === 5 ? ['', '5', '0'] : [String(t)];
+  const mk = (b, t) => marked ? markSyl(b, t) : b;
+  (function go(i, acc) {
+    if (forms.size > 4000) return;
+    if (i === opts.length) { forms.add(acc.join('')); return; }
+    const o = opts[i];
+    for (const t of o.tones) {
+      if (o.r) {
+        for (const b of ['r', 'er']) for (const x of (b === 'r' ? tail(5) : [...tail(5), ...(marked ? [] : ['2'])])) go(i + 1, [...acc, (b === 'er' && marked && x === '' ? 'er' : b) + x]);
+        if (i > 0 && !marked) { // dính vào âm trước: zher4 / zhe4r
+          const prev = acc[acc.length - 1], m = prev.match(/^([a-zü]+)(\d?)$/);
+          if (m) { go(i + 1, [...acc.slice(0, -1), m[1] + 'r' + m[2]]); go(i + 1, [...acc.slice(0, -1), m[1] + m[2] + 'r']); }
+        }
+        if (i > 0 && marked) go(i + 1, [...acc.slice(0, -1), acc[acc.length - 1] + 'r']);
+        break;
+      }
+      for (const x of tail(t)) go(i + 1, [...acc, mk(o.base, t) + x]);
+    }
+  })(0, []);
+  return forms.has(raw);
+}
+
 /* Bản đồ chữ đơn → pinyin / Hán Việt (rút ra từ kho từ vựng) */
 const CHAR_INFO = {};
 VOCAB.forEach(w => {
@@ -172,23 +231,59 @@ VOCAB.forEach(w => {
   [...w.hz].forEach((c, i) => { if (!CHAR_INFO[c]) CHAR_INFO[c] = { py: py[i] || '', hv: hv[i] || '' }; });
 });
 
-/* ---------- Phát âm (Web Speech API) ---------- */
-let VOICES = [];
-const loadVoices = () => { VOICES = speechSynthesis.getVoices(); };
-if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-const zhVoice = () => VOICES.find(v => /zh[-_]CN/i.test(v.lang)) || VOICES.find(v => /^zh/i.test(v.lang) || /chinese|mandarin/i.test(v.name));
+/* ---------- Phát âm (Web Speech API — ưu tiên giọng Phổ thông tự nhiên, loại trừ tiếng Quảng Đông zh-HK) ---------- */
+let VOICES = [], hadZhVoice = false;
+const zhVoices = () => VOICES
+  .filter(v => (/^zh/i.test(v.lang) || /chinese|mandarin|普通话|国语/i.test(v.name)) && !/zh[-_](HK|MO)|cantonese|粤|粵/i.test(v.lang + ' ' + v.name))
+  .sort((a, b) => {
+    const rank = v => (/natural|neural|online|xiaoxiao|yunxi|google/i.test(v.name) ? 4 : 0)
+      + (/zh[-_]CN/i.test(v.lang) ? 2 : /zh[-_]SG/i.test(v.lang) ? 1 : 0);
+    return rank(b) - rank(a);
+  });
+const zhVoice = () => {
+  const list = zhVoices();
+  if (S && S.settings && S.settings.voiceURI) {
+    const picked = list.find(v => v.voiceURI === S.settings.voiceURI);
+    if (picked) return picked;
+  }
+  return list[0] || null;
+};
 const canSpeak = () => 'speechSynthesis' in window && !!zhVoice();
-function speak(text, rate = 0.82) {
+const loadVoices = () => {
+  VOICES = speechSynthesis.getVoices() || [];
+  const nowOk = canSpeak();
+  if (nowOk && !hadZhVoice) {
+    hadZhVoice = true;
+    if (location.hash === '#/settings' && typeof viewSettings === 'function') viewSettings();
+  }
+};
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function speak(text, rate) {
   if (!('speechSynthesis' in window)) return toast('Trình duyệt không hỗ trợ phát âm');
+  if (!VOICES.length) loadVoices();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'zh-CN'; u.rate = rate;
+  u.lang = 'zh-CN';
+  u.rate = rate || (+S.settings.rate || 0.82);
   const v = zhVoice();
   if (v) u.voice = v;
-  else if (!speak.warned) { speak.warned = true; toast('Máy chưa có giọng đọc tiếng Trung — hãy cài thêm giọng zh-CN trong hệ điều hành'); }
+  else if (!speak.warned) { speak.warned = true; toast('Máy chưa có giọng zh-CN — bấm “Giọng đọc” trong Cài đặt để xem cách bật nhanh'); }
   speechSynthesis.speak(u);
 }
-const speakBtn = (text, label = 'Nghe phát âm') => `<button class="icon-btn" data-speak="${esc(text)}" aria-label="${label}" title="${label}">🔊</button>`;
+const speakBtn = (text, label = 'Nghe phát âm') => `<button class="icon-btn" type="button" data-speak="${esc(text)}" aria-label="${label}" title="${label}">🔊</button>`;
+const slowBtn = (text, label = 'Nghe chậm từng chữ') => `<button class="icon-btn" type="button" data-speak-slow="${esc(text)}" aria-label="${label}" title="${label}">🐢</button>`;
+function openVoiceHelp() {
+  const v = zhVoice();
+  openModal(`<span class="eyebrow">Giọng đọc tiếng Trung (Phổ thông)</span>
+    <h2 class="mt">${v ? '✓ Máy đã sẵn sàng phát âm' : 'Cách bật giọng đọc chuẩn trong 30 giây'}</h2>
+    <p class="muted">${v ? `Đang sử dụng giọng: <b>${esc(v.name)}</b> (${esc(v.lang)}).` : 'Trình duyệt hiện tại chưa tìm thấy gói giọng tiếng Trung Phổ thông (zh-CN) trên thiết bị.'}</p>
+    <ul class="points mt">
+      <li><span><b>Cách nhanh nhất trên Windows (không cần cài đặt):</b> Mở trang web này bằng trình duyệt <b>Microsoft Edge</b> — Edge có sẵn giọng AI tự nhiên <i>Xiaoxiao / Yunxi</i> đọc chuẩn như người bản xứ.</span></li>
+      <li><span><b>Bật cho Chrome trên Windows 10/11:</b> Vào <i>Settings → Time & language → Speech → Add voices</i> → tìm và cài <b>Chinese (Simplified, China)</b>, sau đó khởi động lại Chrome.</span></li>
+      <li><span><b>Điện thoại iPhone / Android:</b> Thường đã có sẵn. Nếu mở từ khung chat Zalo/Messenger bị mất tiếng, hãy bấm <b>⋯ → Mở bằng Safari / Chrome</b>.</span></li>
+    </ul>
+    <div class="row mt"><button class="btn" type="button" data-speak="你好，欢迎学习汉语！">🔊 Nghe thử câu mẫu</button><button class="btn ghost" type="button" data-speak-slow="你好，欢迎学习汉语！">🐢 Nghe chậm</button></div>`);
+}
 const starBtn = hz => `<button class="icon-btn ${S.starred[hz] ? 'on' : ''}" data-action="star" data-hz="${esc(hz)}" aria-label="Lưu vào sổ tay" title="Lưu vào sổ tay">★</button>`;
 
 /* ---------- Toast & modal ---------- */
@@ -246,14 +341,29 @@ const hskDeckCount = lv => Math.ceil(VOCAB.filter(w => w.hsk === lv).length / 10
 /* ---------- Trí nhớ ngắt quãng (Leitner 6 hộp) ---------- */
 const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120];
 const BOX_NAMES = ['Mới', '1 ngày', '3 ngày', '1 tuần', '2 tuần', '1 tháng', '2 tháng', '4 tháng'];
+const wordIsDue = m => !!(m && (m.dueAt ? m.dueAt <= Date.now() : m.due <= today()));
 function remember(hz, result) {
+  if (window.JOURNEY_APP && S.saga && S.saga.mem && S.saga.mem[hz]) {
+    if (result === 'good') JOURNEY_APP.promote(hz);
+    else if (result === 'hard') JOURNEY_APP.keep(hz);
+    else JOURNEY_APP.drop(hz);
+    return;
+  }
   const m = S.wordMemory[hz] || { box: 0, due: today() };
+  delete m.dueAt;
   if (result === 'good') { m.box = Math.min(INTERVALS.length - 1, m.box + 1); m.due = addDays(today(), INTERVALS[m.box]); }
   else if (result === 'hard') { m.due = addDays(today(), 1); }
   else { m.box = 0; m.due = today(); }
+  if (S.saga) {
+    const lv = Math.max(1, Math.min(6, m.box + 1));
+    const dueMs = m.box === 0 ? Date.now() + 20 * 60e3 : new Date(m.due + 'T00:00:00').getTime();
+    S.saga.mem = S.saga.mem || {};
+    S.saga.mem[hz] = { l: lv, d: dueMs };
+    m.dueAt = dueMs;
+  }
   S.wordMemory[hz] = m;
 }
-const dueWords = () => VOCAB.filter(w => S.wordMemory[w.hz] && S.wordMemory[w.hz].due <= today());
+const dueWords = () => VOCAB.filter(w => wordIsDue(S.wordMemory[w.hz]));
 function updateBadge() {
   const n = dueWords().length, b = $('#dueBadge');
   b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
@@ -1185,6 +1295,14 @@ function viewSettings() {
         <div class="swatches"><button class="swatch auto ${st.lead === 'auto' ? 'on' : ''}" data-action="set" data-k="lead" data-v="auto" title="Tự luân phiên theo ngày" aria-label="Tự luân phiên theo ngày"></button>
         ${LEADS.map(l => `<button class="swatch ${st.lead === l ? 'on' : ''}" style="background:var(--${l})" data-action="set" data-k="lead" data-v="${l}" title="${LEAD_NAMES[l]}" aria-label="${LEAD_NAMES[l]}"></button>`).join('')}</div></div>
       <div class="setting"><div><b>Giao diện</b><p>Sáng như giấy dó, tối như mực tàu.</p></div>${seg('theme', [['light', 'Sáng'], ['dark', 'Tối'], ['system', 'Theo máy']])}</div>
+      <div class="setting"><div><b>Giọng đọc tiếng Trung</b><p>${canSpeak() ? `Đang dùng: <b>${esc(zhVoice().name)}</b>` : '<span style="color:var(--bad)">Chưa tìm thấy giọng zh-CN trên trình duyệt này.</span>'}</p></div>
+        <div class="row" style="flex-wrap:wrap;gap:8px">
+          ${zhVoices().length > 1 ? `<select class="tool-input" id="voiceSelect" aria-label="Chọn giọng đọc" style="width:auto;max-width:240px;padding:6px 10px">${zhVoices().map(v => `<option value="${esc(v.voiceURI)}" ${zhVoice() && zhVoice().voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>` : ''}
+          <button class="btn ghost small" type="button" data-speak="你好！我们开始学习吧。">🔊 Nghe thử</button>
+          <button class="btn ghost small" type="button" data-action="voice-help">${canSpeak() ? 'Mẹo giọng AI' : 'Cách bật giọng đọc'}</button>
+        </div></div>
+      <div class="setting"><div><b>Tốc độ phát âm mặc định</b><p>Trong bài học luôn có thêm nút 🐢 để nghe chậm từng chữ (0.52×).</p></div>${seg('rate', [[0.68, 'Chậm'], [0.82, 'Vừa'], [1, 'Tự nhiên']])}</div>
+      <div class="setting"><div><b>Tự qua câu khi trả lời đúng</b><p>Trắc nghiệm chọn đúng sẽ tự chuyển sau 0.7 giây; chọn sai luôn dừng lại để bạn xem giải thích.</p></div>${seg('autoNext', [[true, 'Bật'], [false, 'Tắt']])}</div>
       <div class="setting"><div><b>Cỡ chữ</b></div>${seg('size', [['sm', 'Nhỏ'], ['md', 'Vừa'], ['lg', 'Lớn']])}</div>
       <div class="setting"><div><b>Pinyin trong ví dụ ngữ pháp</b></div>${seg('pinyin', [[true, 'Hiện'], [false, 'Ẩn']])}</div>
       <div class="setting"><div><b>Âm Hán Việt ở mặt trước thẻ</b><p>Tắt nếu muốn tự nhớ âm Hán Việt.</p></div>${seg('hanviet', [[true, 'Hiện'], [false, 'Ẩn']])}</div>
@@ -1192,7 +1310,7 @@ function viewSettings() {
       <div class="setting"><div><b>Tô màu pinyin theo thanh điệu</b><p><span class="t1">ā</span> <span class="t2">á</span> <span class="t3">ǎ</span> <span class="t4">à</span> <span class="t5">a</span></p></div>${seg('toneColor', [[true, 'Bật'], [false, 'Tắt']])}</div>
     </div>
     ${window.HF_SYNC ? window.HF_SYNC.settingsHTML() : ''}
-    <div class="card section"><h3>Dữ liệu học tập</h3><p class="muted">${S.xp} XP · ${Object.keys(S.wordMemory).length} từ đã học · ${Object.keys(S.grammarStars).length} bài ngữ pháp có sao</p>
+    <div class="card section"><h3>Dữ liệu học tập</h3><p class="muted">${S.xp} XP · ${Object.keys(S.wordMemory).length} từ đã học · ${Object.keys(S.charMemory || {}).length} chữ đã tập viết · ${(S.saga && S.saga.pos && S.saga.pos[S.saga.std || 'hsk3'] && S.saga.pos[S.saga.std || 'hsk3'].m) || 0} màn Hành trình · ${Object.keys(S.grammarStars).length} bài ngữ pháp</p>
       <div class="row"><button class="btn ghost" data-action="export">Xuất tiến độ (.json)</button><label class="btn ghost" style="cursor:pointer">Nhập tiến độ<input type="file" accept="application/json" id="importFile" hidden></label><span class="spacer"></span><button class="btn ghost" style="color:var(--bad);border-color:var(--bad)" data-action="reset">Xóa toàn bộ tiến độ</button></div></div>`);
   $('#importFile').addEventListener('change', e => {
     const f = e.target.files[0];
@@ -1204,6 +1322,8 @@ function viewSettings() {
       save(); applySettings(); renderRailFoot(); toast('Đã nhập tiến độ'); router();
     }).catch(() => toast('File không hợp lệ'));
   });
+  const vs = $('#voiceSelect');
+  if (vs) vs.addEventListener('change', () => { S.settings.voiceURI = vs.value; save(); speak('你好'); viewSettings(); });
 }
 
 /* =========================================================
@@ -1211,6 +1331,7 @@ function viewSettings() {
    ========================================================= */
 const ACTIONS = {
   'close-modal': closeModal,
+  'voice-help': openVoiceHelp,
   welcome: openWelcome,
   'pick-goal': el => {
     S.settings.goal = +el.dataset.g; save(); renderRailFoot();
@@ -1251,6 +1372,7 @@ const ACTIONS = {
   set: el => {
     const k = el.dataset.k; let v = el.dataset.v;
     if (v === 'true') v = true; else if (v === 'false') v = false;
+    else if (k === 'goal' || k === 'rate') v = +v;
     S.settings[k] = v; save(); applySettings(); viewSettings();
   },
   export: () => {
@@ -1265,6 +1387,8 @@ const ACTIONS = {
   },
 };
 document.addEventListener('click', e => {
+  const spSlow = e.target.closest('[data-speak-slow]');
+  if (spSlow) { e.preventDefault(); e.stopPropagation(); speak(spSlow.dataset.speakSlow, 0.52); return; }
   const sp = e.target.closest('[data-speak]');
   if (sp) { e.preventDefault(); e.stopPropagation(); speak(sp.dataset.speak); return; }
   const el = e.target.closest('[data-action]');

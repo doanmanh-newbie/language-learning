@@ -21,11 +21,61 @@
     if (u) localStorage.setItem(USER_KEY, JSON.stringify(u)); else localStorage.removeItem(USER_KEY);
   }
   const state = () => window.HF_STATE.get();
-  /* "Học xa hơn": XP + bài lộ trình đã xong + số từ đã gặp. */
+  const posRank = p => p ? (p.m || 0) * 100 + ((p.sub || 1) - 1) * 10 + (p.b || 0) : -1;
+  function sagaScore(g) {
+    if (!g) return 0;
+    const posPts = Object.values(g.pos || {}).reduce((s, p) => s + Math.max(0, posRank(p)), 0);
+    const memPts = Object.values(g.mem || {}).reduce((s, m) => s + (m && m.l || 0) * 3, 0);
+    const introPts = g.intro ? (g.intro.m || 0) * 25 + Object.keys(g.intro.done || {}).length * 25 : 0;
+    return posPts + memPts + introPts;
+  }
+  const sagaSig = g => {
+    if (!g) return '';
+    const p = Object.entries(g.pos || {}).sort().map(([k, v]) => `${k}:${posRank(v)}`).join(',');
+    const m = Object.values(g.mem || {});
+    const ms = m.length + ':' + m.reduce((a, x) => a + (x.l || 0), 0) + ':' + m.reduce((a, x) => Math.max(a, x.d || 0), 0);
+    const ir = g.intro ? `${g.intro.m || 0}:${Object.keys(g.intro.done || {}).length}` : '';
+    return `${g.std || 'hsk3'}|${g.sect || 'hsk'}|${ir}|${p}|${ms}`;
+  };
+  /* Gộp tiến độ Saga từ hai thiết bị: giữ màn xa hơn cho từng chuẩn HSK và giữ cấp nhớ cao hơn cho từng từ */
+  function mergeSaga(a, b, preferB = false) {
+    if (!a || !b) return a || b;
+    const base = preferB ? b : a;
+    const pos = {};
+    for (const k of new Set([...Object.keys(a.pos || {}), ...Object.keys(b.pos || {})])) {
+      const pa = (a.pos || {})[k], pb = (b.pos || {})[k];
+      pos[k] = posRank(pb) > posRank(pa) ? { ...pb } : { ...(pa || pb) };
+    }
+    const mem = {};
+    for (const hz of new Set([...Object.keys(a.mem || {}), ...Object.keys(b.mem || {})])) {
+      const ma = (a.mem || {})[hz], mb = (b.mem || {})[hz];
+      if (!ma || !mb) mem[hz] = { ...(ma || mb) };
+      else if ((mb.l || 0) !== (ma.l || 0)) mem[hz] = (mb.l || 0) > (ma.l || 0) ? { ...mb } : { ...ma };
+      else mem[hz] = (mb.d || 0) > (ma.d || 0) ? { ...mb } : { ...ma };
+    }
+    const ia = a.intro || {}, ib = b.intro || {};
+    const intro = (a.intro || b.intro)
+      ? { m: Math.max(ia.m || 0, ib.m || 0), done: { ...(ia.done || {}), ...(ib.done || {}) } }
+      : undefined;
+    return { ...a, ...b, std: base.std || a.std || b.std || 'hsk3', sect: base.sect || a.sect || b.sect || 'hsk', pos, mem, ...(intro ? { intro } : {}) };
+  }
+  function syncWordMemFromSaga(s) {
+    if (!s || !s.saga || !s.saga.mem) return;
+    s.wordMemory = s.wordMemory || {};
+    for (const [hz, m] of Object.entries(s.saga.mem)) {
+      if (!m || !m.d) continue;
+      const cur = s.wordMemory[hz], box = Math.min(7, Math.max(0, (m.l || 1) - 1));
+      if (!cur || box > (cur.box || 0) || m.d > (cur.dueAt || 0)) {
+        s.wordMemory[hz] = { box, due: fmtDate(new Date(m.d)), dueAt: m.d };
+      }
+    }
+  }
+  /* "Học xa hơn": XP + bài lộ trình đã xong + số từ đã gặp + tiến độ Saga. */
   const score = s => (s.xp || 0)
     + 100 * Object.values(s.units || {}).filter(v => v === true).length
     + Object.keys(s.wordMemory || {}).length
-    + 100 * Object.keys((s.journey && s.journey.stars) || {}).length;
+    + 100 * Object.keys((s.journey && s.journey.stars) || {}).length
+    + sagaScore(s.saga);
   /* Tiến độ Hành trình: bài đã xong (có sao) rồi tới chặng đang học. Khi gộp luôn giữ bản xa hơn, sao lấy mức cao nhất. */
   const jRank = j => j ? Object.keys(j.stars || {}).length * 10 + (j.step || 1) : -1;
   const jSig = j => j ? jRank(j) + '|' + j.cur + '|' + Object.values(j.stars || {}).reduce((a, b) => a + b, 0) : '';
@@ -85,13 +135,18 @@
     let msg;
     if (!remote) { await writeRemote(u.uid); msg = 'Đã lưu tiến độ vào tài khoản ✓'; }
     else {
-      const local = state(), mj = mergeJourney(local.journey, remote.data.journey);
-      if (score(local) > score(remote.data)) {
-        if (jSig(mj) !== jSig(local.journey)) { local.journey = mj; local.updatedAt = Date.now(); }
+      const local = state(), localWins = score(local) > score(remote.data);
+      const mj = mergeJourney(local.journey, remote.data.journey);
+      const ms = mergeSaga(local.saga, remote.data.saga, !localWins);
+      if (localWins) {
+        const jChg = jSig(mj) !== jSig(local.journey), sChg = sagaSig(ms) !== sagaSig(local.saga);
+        if (jChg || sChg) { local.journey = mj; local.saga = ms; syncWordMemFromSaga(local); local.updatedAt = Date.now(); }
         await writeRemote(u.uid); msg = 'Đã giữ tiến độ trên máy này (học xa hơn) ✓';
       } else {
-        const changed = jSig(mj) !== jSig(remote.data.journey);
-        window.HF_STATE.replace(changed ? { ...remote.data, journey: mj, updatedAt: Date.now() } : remote.data);
+        const changed = jSig(mj) !== jSig(remote.data.journey) || sagaSig(ms) !== sagaSig(remote.data.saga);
+        const next = changed ? { ...remote.data, journey: mj, saga: ms, updatedAt: Date.now() } : remote.data;
+        syncWordMemFromSaga(next);
+        window.HF_STATE.replace(next);
         if (changed) await writeRemote(u.uid);
         msg = 'Đã tải tiến độ từ tài khoản ✓';
       }
@@ -111,11 +166,15 @@
     else {
       const remoteNewer = remote.updatedAt > (s.updatedAt || 0);
       const mj = mergeJourney(s.journey, remote.data.journey);
-      const changed = jSig(mj) !== jSig(remoteNewer ? remote.data.journey : s.journey);
+      const ms = mergeSaga(s.saga, remote.data.saga, remoteNewer);
+      const base = remoteNewer ? remote.data : s;
+      const changed = jSig(mj) !== jSig(base.journey) || sagaSig(ms) !== sagaSig(base.saga);
       if (remoteNewer) {
-        window.HF_STATE.replace(changed ? { ...remote.data, journey: mj, updatedAt: Date.now() } : remote.data);
+        const next = changed ? { ...remote.data, journey: mj, saga: ms, updatedAt: Date.now() } : remote.data;
+        syncWordMemFromSaga(next);
+        window.HF_STATE.replace(next);
         toast('Đã cập nhật tiến độ từ máy khác');
-      } else if (changed) { s.journey = mj; s.updatedAt = Date.now(); } // giữ Hành trình xa hơn, không render lại giữa bài học
+      } else if (changed) { s.journey = mj; s.saga = ms; syncWordMemFromSaga(s); s.updatedAt = Date.now(); }
       if (changed || (!remoteNewer && (s.updatedAt || 0) > remote.updatedAt)) await writeRemote(user.uid);
     }
     ready = true;

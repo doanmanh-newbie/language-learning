@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+SC:wght@600;900&family=Noto+Serif+JP:wght@600;900&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="shared/style.css?v=6" />
+  <link rel="stylesheet" href="shared/style.css?v=7" />
   <style>
     .portal { max-width: 1120px; margin: 0 auto; padding: 56px clamp(18px, 4vw, 48px) 64px; }
     .portal-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; margin-bottom: 44px; }
@@ -53,9 +53,9 @@
     <section class="apps" aria-label="Chọn ngôn ngữ">
       <a class="app" href="zh/" data-key="hanflash_progress_v1" style="--accent:#A8322A;--accent2:#A88334">
         <span class="seal" style="font-family:'Noto Serif SC',serif">汉</span>
-        <span class="lv">Tiếng Trung · HSK 1–6</span>
+        <span class="lv">Tiếng Trung · Pinyin · HSK 1–9 & BCT</span>
         <h2>HánFlash</h2>
-        <ul><li>Luyện nghe 4 thanh điệu, bảng biến điệu</li><li>Tập viết chữ Hán theo thứ tự nét</li><li>Pinyin tô màu, bộ thủ, lượng từ</li></ul>
+        <ul><li>Nhập môn Pinyin, 4 thanh điệu, biến điệu & cặp âm dễ nhầm</li><li>Bản đồ hành trình: từ vựng, tập viết từng nét, nghe chép & đặt câu</li><li>122.000 mục từ điển Hán Việt & 10 tình huống tiếng Trung công việc</li></ul>
         <div class="prog"></div>
         <span class="go">Học tiếng Trung →</span>
         <span class="glyph" style="font-family:'Noto Serif SC',serif">汉</span>
@@ -89,16 +89,22 @@
     <footer class="foot"><span>Bộ ba Flash · HánFlash · NhậtFlash · HànFlash</span><span>Miễn phí · Không quảng cáo, không theo dõi người dùng</span></footer>
   </main>
   <script>
-    /* Hiện tiến độ từng ngôn ngữ (đọc localStorage của chính trình duyệt này) */
-    document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    /* Hiện tiến độ từng ngôn ngữ (đọc localStorage của chính trình duyệt này, tính đúng chuỗi ngày thực tế) */
+    const pad = n => String(n).padStart(2, '0');
+    const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const today = fmt(new Date()), yest = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return fmt(d); })();
+    let savedTheme = 'system';
+    try { const zh = JSON.parse(localStorage.getItem('hanflash_progress_v1')); if (zh && zh.settings && zh.settings.theme) savedTheme = zh.settings.theme; } catch (e) {}
+    document.documentElement.dataset.theme = savedTheme === 'dark' || (savedTheme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
     document.documentElement.dataset.lead = 'muc';
     document.querySelectorAll('.app').forEach(a => {
       let s = null;
       try { s = JSON.parse(localStorage.getItem(a.dataset.key)); } catch (e) { /* bỏ qua dữ liệu hỏng */ }
       const box = a.querySelector('.prog');
-      if (!s || !s.xp) { box.innerHTML = '<span>Chưa bắt đầu · nhấn để học bài đầu tiên</span>'; return; }
-      const words = Object.keys(s.wordMemory || {}).length;
-      box.innerHTML = '<span><b>' + s.xp + '</b>XP</span><span><b>' + (s.streak || 0) + '</b>ngày liên tiếp</span><span><b>' + words + '</b>từ đã học</span>';
+      const words = s ? Object.keys(s.wordMemory || {}).length : 0;
+      if (!s || (!s.xp && !words)) { box.innerHTML = '<span>Chưa bắt đầu · nhấn để học bài đầu tiên</span>'; return; }
+      const streak = (s.lastPlayed === today || s.lastPlayed === yest) ? (s.streak || 0) : 0;
+      box.innerHTML = '<span><b>' + (s.xp || 0) + '</b>XP</span><span><b>' + streak + '</b>ngày liên tiếp</span><span><b>' + words + '</b>từ đã học</span>';
     });
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   </script>

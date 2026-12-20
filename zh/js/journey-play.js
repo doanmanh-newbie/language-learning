@@ -1,108 +1,487 @@
 /* =========================================================
-   HánFlash — Trình học một màn trong Saga map (route #/hoc/<cấp>-<màn>) và ôn màn (#/on/<cấp>-<màn>).
-   Một màn = 3 bước:
-     N.1 Từ vựng: học theo nhóm 5 từ — xem thẻ, rồi 4 dạng bài (chọn nghĩa → chọn chữ → điền từ vào câu → nghe chọn chữ).
-         Mỗi dạng phải đúng cả nhóm mới sang dạng sau; sai ở dạng N thì luyện lại các từ sai ở dạng N-1 rồi kiểm tra lại cả nhóm.
-         Xong một nhóm: chen 4 câu ôn nhanh từ cũ (không tính lịch ôn). Từ học xong lên cấp nhớ 1 (ôn sau 20 phút).
-     N.2 Nghe chép & dịch: nghe từ rồi gõ pinyin kèm số thanh; nghe câu ví dụ rồi chọn bản dịch tiếng Việt. Sai thì làm lại cuối lượt.
-     N.3 Đặt câu: xếp các ô chữ thành câu tiếng Trung theo nghĩa tiếng Việt. Sai thì làm lại cuối lượt.
-   Ôn màn: từ đến hạn — đúng ngay lần đầu thì lên 1 cấp nhớ; sai thì học lại tới khi đúng, không tự tụt cấp.
-   Cuối buổi ôn hiện cảnh báo các từ sai, người học tự chọn tụt 1 cấp hoặc bỏ qua.
+   HánFlash — Trình học Saga map (~5–6 phút/màn, 4 bước cân bằng):
+     • Chặng 0 Nhập môn (#/nhapmon/<1..4>): 4 màn Pinyin, thanh điệu, biến điệu & cầm bút viết 5 chữ cơ bản.
+     • Màn từ vựng (#/hoc/<cấp>-<màn>) — 4 bước ("Học theo từng nét"):
+         N.1 Từ vựng: nhóm 5 từ — xem thẻ (có biến điệu, mẹo ngữ pháp, bộ thủ, chạm tra từ trong câu, nghe chậm 🐢)
+             → 2 vòng luyện súc tích (Vòng 1 Nhận diện: nghĩa + nghe · Vòng 2 Vận dụng: chọn chữ + điền câu).
+             Sai từ nào chỉ ôn & kiểm tra lại đúng từ đó; chọn đúng tự qua câu mượt (bật/tắt được).
+         N.2 Tập viết nét: tập viết 3–4 chữ Hán trọng tâm bằng HanziWriter (tô mẫu / tự viết).
+         N.3 Nghe chép & dịch: 5 câu gõ Pinyin + 5 câu nghe chọn bản dịch.
+         N.4 Đặt câu: 5 câu tiêu biểu xếp ô chữ theo lộ trình từ đã học (i + 1).
+     • Ôn màn (#/on/<cấp>-<màn>).
    ========================================================= */
 (function () {
   const J = window.JOURNEY_APP;
   if (!J) return;
   let P = null;
+  let activeWriter = null;
+  let autoTimer = null;
+  const DRAFT_KEY = 'hanflash_saga_draft_v1';
+
+  const cancelAuto = () => { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } };
+  const autoOn = () => !(S && S.settings && S.settings.autoNext === false);
+  function scheduleAuto(fn) {
+    cancelAuto();
+    if (!autoOn()) return;
+    autoTimer = setTimeout(() => {
+      autoTimer = null;
+      if ($('#modal') && !$('#modal').hidden) return; // đang mở popup tra từ thì không tự nhảy câu
+      fn();
+    }, 760);
+  }
+
+  const draftId = () => P && P.mode === 'learn' && !P.preview && P.m
+    ? `${J.st().std}:${J.href(P.m)}:${P.sub}:${P.sub === 1 ? (P.b || 0) : 0}` : '';
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* bỏ qua */ } }
+  function saveDraft() {
+    const key = draftId();
+    if (!key) return;
+    try {
+      const byHz = w => w.hz;
+      const d = {
+        key, sub: P.sub, b: P.b || 0, i: P.i || 0, mistakes: P.mistakes || 0,
+        skipped: P.skippedKnown ? [...P.skippedKnown] : [],
+      };
+      if (P.sub === 1) {
+        Object.assign(d, {
+          phase: P.phase, t: P.t || 0, round: P.round || 'test',
+          active: P.active ? P.active.map(byHz) : [],
+          wrong: P.wrong ? P.wrong.map(byHz) : [],
+          retest: P.retest ? P.retest.map(byHz) : [],
+          q: P.q ? P.q.map(x => [x.kind, x.w.hz]) : null,
+        });
+      } else if (P.sub === 2) {
+        Object.assign(d, { wMode: P.wMode || 'trace', writes: P.writes ? P.writes.map(x => x.c) : [] });
+      } else {
+        Object.assign(d, { total: P.total || 0, okCount: P.okCount || 0, q: P.q ? P.q.map(x => [x.kind, x.w.hz]) : [] });
+      }
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    } catch (e) { /* bộ nhớ đầy */ }
+  }
+  function loadDraft() {
+    const key = draftId();
+    if (!key) return null;
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      return d && d.key === key ? d : null;
+    } catch (e) { return null; }
+  }
+  function wordMapOf(m) {
+    const map = new Map();
+    for (const x of J.track().flat) for (const w of x.words) if (!map.has(w.hz)) map.set(w.hz, w);
+    for (const w of m.words) map.set(w.hz, w);
+    return map;
+  }
 
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const btn = (label, act, cls = 'jp-btn', extra = '') => `<button class="${cls}" data-jp="${act}" ${extra}>${label}</button>`;
-  const spk = t => `<button class="jp-spk" data-speak="${esc(t)}" aria-label="Nghe">🔊</button>`;
+  const btn = (label, act, cls = 'jp-btn', extra = '') => `<button class="${cls}" type="button" data-jp="${act}" ${extra}>${label}</button>`;
+  const spk = t => `<button class="jp-spk" type="button" data-speak="${esc(t)}" title="Nghe phát âm" aria-label="Nghe">🔊</button>`;
+  const spkSlow = t => `<button class="jp-spk slow" type="button" data-speak-slow="${esc(t)}" title="Nghe chậm từng chữ (0.52×)" aria-label="Nghe chậm">🐢</button>`;
+  const spkPair = t => `${spk(t)}${voice() ? spkSlow(t) : ''}`;
   const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
   const uniq = a => { const s = new Set(); return a.filter(w => !s.has(w.hz) && s.add(w.hz)); };
   const voice = () => canSpeak();
-  const region = m => ['truong', 'daihoc', 'vanphong'][m.lv.code - 1] || 'truong';
+  const region = m => m ? (['truong', 'daihoc', 'vanphong'][m.lv.code - 1] || 'truong') : 'truong';
+  const HAN_CH = /[\u3400-\u9fff]/;
 
-  /* So pinyin: cùng chữ cái và cùng chuỗi thanh (bỏ thanh nhẹ). Nhận cả "ni3 hao3" lẫn "nǐ hǎo" */
-  const pyKey = s => {
-    s = String(s).toLowerCase().replace(/u:/g, 'ü').replace(/v/g, 'ü');
-    const tones = /[0-9]/.test(s) ? (s.match(/[1-4]/g) || []).join('') : [...s].map(c => TONE_CH[c]).filter(t => t && t < 5).join('');
-    return stripTone(s).replace(/[^a-zü]/g, '') + '|' + tones;
-  };
+  /* Hiển thị câu ví dụ có thể chạm vào BẤT KỲ từ nào để mở popup tra nghĩa, bộ thủ & xem nét chữ */
+  function clickableSent(s) {
+    if (!s || !s.zh) return '';
+    if (!s.tiles || !s.tiles.length) return esc(s.zh);
+    let rest = s.zh, out = '';
+    for (const t of s.tiles) {
+      const idx = rest.indexOf(t);
+      if (idx < 0) continue;
+      if (idx > 0) out += esc(rest.slice(0, idx));
+      out += `<button type="button" class="sg-tok" data-action="word" data-hz="${esc(t)}" title="Bấm để tra từ “${esc(t)}”">${esc(t)}</button>`;
+      rest = rest.slice(idx + t.length);
+    }
+    return out + esc(rest);
+  }
 
-  /* ---------- Vào màn ---------- */
+  function pyLine(py, hz, withSpk = true) {
+    const sp = typeof spokenPy === 'function' ? spokenPy(py, hz) : '';
+    return `<div class="jp-py">${pyHTML(py)}${sp ? ` <span class="sg-sandhi" title="Cách đọc thực tế sau biến điệu">đọc: ${esc(sp)}</span>` : ''} ${withSpk ? spkPair(hz) : ''}</div>`;
+  }
+
+  function charChipsHTML(hz) {
+    if (typeof CHARS === 'undefined') return '';
+    const showHv = !(S && S.settings && S.settings.hanviet === false);
+    const cs = [...new Set([...hz].filter(c => HAN_CH.test(c)))];
+    const items = cs.map(c => {
+      const o = CHARS[c];
+      if (!o) return '';
+      const parts = [];
+      if (o.type === 'pictophonetic' && o.semantic && o.phonetic) {
+        const semVi = (CHARS[o.semantic] && CHARS[o.semantic].vi || '').split(/[;；,/]/)[0].trim();
+        const phoPy = CHARS[o.phonetic] && CHARS[o.phonetic].py || '';
+        parts.push(`nghĩa <b class="hz">${esc(o.semantic)}</b>${semVi ? ` (${esc(semVi)})` : ''} + âm <b class="hz">${esc(o.phonetic)}</b>${phoPy ? ` (${esc(phoPy)})` : ''}`);
+      } else if (o.decomp && o.decomp !== '？') {
+        const dc = o.decomp.replace(/[⿰-⿻？]/g, ' ').trim();
+        if (dc && dc !== c) parts.push(`ghép <b class="hz">${esc(dc)}</b>`);
+      } else if (o.radical && o.radical !== c) {
+        parts.push(`bộ <b class="hz">${esc(o.radical)}</b>`);
+      }
+      const label = [showHv && o.hv && `HV: ${esc(o.hv)}`, ...parts].filter(Boolean).join(' · ');
+      if (!label) return '';
+      return `<button type="button" class="sg-char" data-action="word" data-hz="${esc(hz)}" title="Xem chi tiết cấu tạo & nét chữ"><span class="hz">${esc(c)}</span><span>${label}</span></button>`;
+    }).filter(Boolean);
+    return items.length ? `<div class="sg-chars">${items.join('')}</div>` : '';
+  }
+
+  function wordCard(w) {
+    const showHv = !(S && S.settings && S.settings.hanviet === false) || (P && P.showHv);
+    const showPyEx = !(S && S.settings && S.settings.pinyin === false);
+    return `<div class="jp-card sg-card"><div class="jp-hz hz">${esc(w.hz)}</div>
+      ${pyLine(w.py, w.hz)}
+      ${w.hv ? (showHv ? `<div class="sg-hv">Hán Việt: ${esc(w.hv)}</div>` : `<button type="button" class="sg-hv-btn" data-jp="reveal-hv">Hiện âm Hán Việt</button>`) : ''}
+      <div class="jp-vi">${esc(w.vi)}</div>
+      ${w.tip ? `<div class="sg-tip">💡 ${esc(w.tip)}</div>` : ''}
+      ${charChipsHTML(w.hz)}
+      ${w.s ? `<div class="sg-ex"><div class="hz">${clickableSent(w.s)} ${spkPair(w.s.zh)}</div>${showPyEx ? `<small>${esc(w.s.py)}</small>` : ''}<small>${esc(w.s.vi || w.s.en)}</small></div>` : ''}</div>`;
+  }
+
+  const noVoiceBar = () => voice() ? '' : `<div class="sg-novoice">🔇 Máy chưa có giọng tiếng Trung — <button type="button" class="hj-inline-link" data-action="voice-help">xem cách bật trong 30 giây</button></div>`;
+
+  /* =========================================================
+     CHẶNG 0 · NHẬP MÔN PINYIN & NÉT CHỮ (#/nhapmon/<1..4>)
+     ========================================================= */
+  function startIntro(no) {
+    cancelAuto();
+    if (!J.ready()) return J.load().then(() => startIntro(no)).catch(() => toast('Chưa tải được dữ liệu'));
+    const im = J.INTRO_MANS[no - 1];
+    if (!im) { location.hash = '#/'; return; }
+    if (J.introState(no) === 'lock' && !J.PREVIEW) { toast(`🔒 Hoàn thành màn N${no - 1} trước nhé`); location.hash = '#/'; return; }
+    P = { mode: 'intro', im, no, sub: 1, i: 0, mistakes: 0 };
+    enterIntroSub();
+  }
+  function enterIntroSub() {
+    cancelAuto();
+    window.scrollTo(0, 0);
+    activeWriter = null;
+    const im = P.im;
+    if (P.sub === 1) {
+      P.i = 0; draw(); if (im.cards[0]) speak(im.cards[0].hz); return;
+    }
+    if (P.sub === 2) {
+      P.q = im.mcqs.map(x => {
+        const indexed = x.opts.map((t, idx) => ({ t, ok: idx === x.ans }));
+        return { kind: 'intro-mcq', item: x, opts: shuffle(indexed) };
+      });
+      P.i = 0; P.total = P.q.length; P.okCount = 0;
+      resetQ(); draw(); if (P.q[0].item.speak) speak(P.q[0].item.speak); return;
+    }
+    if (im.writes) {
+      P.writes = im.writes.slice();
+      P.i = 0; P.wMode = 'trace'; P.wDone = false;
+      draw(); mountWriter(); return;
+    }
+    P.q = im.dicts.map(d => ({ kind: 'intro-dict', w: d }));
+    P.i = 0; P.total = P.q.length; P.okCount = 0;
+    resetQ(); draw(); autoplay();
+  }
+  function nextIntroSub() {
+    cancelAuto();
+    if (P.sub < 3) { P.sub++; study(10); return enterIntroSub(); }
+    const im = P.im, no = P.no, nx = J.INTRO_MANS[no];
+    J.finishIntro(no); study(15);
+    render(`<div class="jp jp-done" data-region="truong"><div class="jp-cele">
+      <div class="jp-stars sg-stars" aria-hidden="true"><i class="on">★</i><i class="on">★</i><i class="on">★</i></div>
+      <h1>Xong Nhập môn ${im.code}!</h1>
+      <p>${nx ? `Bạn đã nắm vững “${esc(im.title)}”. Tiếp tục màn ${nx.code} để hoàn thiện nền móng Pinyin & chữ Hán.`
+        : 'Chúc mừng! Bạn đã hoàn thành toàn bộ Chặng Nhập môn (4 thanh, ü, bật hơi, zh/ch/sh, biến điệu & bút thuận) — sẵn sàng bước vào Cấp I · HSK 1!'}</p>
+      <div class="jp-row">${nx ? `<a class="jp-btn" href="#/nhapmon/${nx.no}">Sang ${nx.code} · ${esc(nx.title)} →</a>`
+        : `<a class="jp-btn" href="#/hoc/1-1">Vào I · Màn 1 (HSK 1) →</a>`}<a class="jp-btn ghost" href="#/">Về bản đồ</a></div></div></div>`);
+    P = null;
+  }
+  function drawIntro() {
+    const im = P.im, stepNames = ['Làm quen & nghe mẫu', 'Luyện tai phân biệt', im.writes ? 'Cầm bút viết 5 chữ' : 'Tập gõ Pinyin'];
+    const subPct = P.sub === 1 ? Math.round(P.i / im.cards.length * 100)
+      : P.sub === 2 || !im.writes ? Math.round((P.okCount || 0) / Math.max(1, P.total || 1) * 100)
+      : Math.round(P.i / im.writes.length * 100);
+    const all = ((P.sub - 1) * 100 + subPct) / 3;
+    const autoBtn = `<button type="button" class="jp-auto ${autoOn() ? 'on' : ''}" data-jp="toggle-auto" title="Tự qua câu khi chọn đúng trắc nghiệm">${autoOn() ? '⚡ Tự qua' : '⏸ Thủ công'}</button>`;
+    const head = `<header class="jp-top"><a class="jp-x" href="#/" aria-label="Thoát về Hành trình">✕</a>
+      <div class="jp-tt"><small>Nhập môn ${im.code} · ${esc(im.title)} · bước ${P.sub}/3</small>
+      <div class="jt-bar jt-long" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(all)}"><i style="width:${all}%"></i></div></div>${P.sub === 2 ? autoBtn : ''}</header>
+      ${noVoiceBar()}
+      <div class="jp-step"><span class="jp-n">${im.code}.${P.sub} · ${stepNames[P.sub - 1]}</span><h1>${esc(im.title)}</h1></div>`;
+    let body = '';
+    if (P.sub === 1) {
+      const c = im.cards[P.i];
+      body = `<p class="jp-hint">Thẻ ${P.i + 1}/${im.cards.length} — bấm vào từng ví dụ để nghe và đọc to theo</p>
+        <div class="jp-card sg-card"><span class="sg-badge">${esc(c.badge)}</span>
+          <div class="jp-hz hz">${esc(c.hz)}</div>${pyLine(c.py, c.hz)}
+          <p class="sg-desc">${esc(c.vi).replace(/\n/g, '<br>')}</p>
+          <div class="sg-exrow">${c.ex.map(([hz, py, note]) => `<button type="button" class="sg-exbtn" data-speak="${esc(hz)}"><span class="hz">${esc(hz)}</span><b>${pyHTML(py)}</b><small>${esc(note)}</small></button>`).join('')}</div>
+        </div>
+        <div class="jp-row">${P.i > 0 ? btn('← Trước', 'intro-prev', 'jp-btn ghost') : ''}${btn(P.i < im.cards.length - 1 ? 'Tiếp theo →' : 'Sang luyện tập →', 'intro-next')}</div>`;
+    } else if (P.sub === 2) {
+      const q = P.q[P.i], it = q.item, answered = P.picked != null;
+      body = `<p class="jp-hint">Câu ${Math.min(P.okCount + 1, P.total)}/${P.total}</p>
+        <div class="jp-card">${it.speak && voice() ? `<div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(it.speak)}" aria-label="Nghe lại">🔊</button>${spkSlow(it.speak)}</div>` : ''}
+          ${it.hz && (!voice() || answered) ? `<div class="jp-hz hz" style="font-size:2.4rem;margin-top:6px">${esc(it.hz)}</div>` : ''}
+          <div class="jp-vi">${esc(it.prompt)}</div></div>
+        <div class="jp-opts">${q.opts.map((o, k) => `<button type="button" class="jp-opt ${answered ? (o.ok ? 'ok' : k === P.picked ? 'bad' : '') : ''}" data-jp="intro-pick" data-k="${k}" ${answered ? 'disabled' : ''}>${esc(o.t)}</button>`).join('')}</div>
+        ${answered ? btn('Tiếp →', 'intro-qnext') : ''}`;
+    } else if (im.writes) {
+      const w = P.writes[P.i];
+      body = writeBodyHTML(w.c, w.py, w.hv, w.vi, '', P.i, P.writes.length);
+    } else {
+      const q = P.q[P.i], w = q.w;
+      body = `<p class="jp-hint">Câu ${Math.min(P.okCount + 1, P.total)}/${P.total} — ${esc(w.hint)}</p>
+        <div class="jp-card">${voice() ? `<div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.hz)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.hz)}</div>` : ''}
+          <div class="jp-hz hz" style="font-size:2.6rem;margin-top:6px">${esc(w.hz)}</div>
+          <div class="jp-vi">${esc(w.vi)}</div></div>
+        <form class="jp-form" data-jp-form="dict"><input id="jpIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gõ pinyin + số thanh" aria-label="Pinyin" ${P.done ? 'disabled' : ''} value="${esc(P.typed)}">
+          ${P.done ? '' : '<button class="jp-btn" type="submit">Kiểm tra</button>'}</form>
+        ${P.msg ? `<p class="jp-msg ${P.msgOk ? 'ok' : 'bad'}">${P.msg}</p>` : ''}${P.done ? btn('Tiếp →', 'intro-qnext') : ''}`;
+    }
+    render(`<div class="jp sg" data-region="truong">${head}<div class="jp-body">${body}</div></div>`);
+  }
+
+  /* =========================================================
+     MÀN TỪ VỰNG CHÍNH (#/hoc/<cấp>-<màn>) — 4 BƯỚC TINH GỌN
+     ========================================================= */
   function startLearn(code, no) {
+    cancelAuto();
     if (!J.ready()) return J.load().then(() => startLearn(code, no)).catch(() => toast('Chưa tải được dữ liệu'));
     const m = J.manOf(code, no);
     if (!m) { location.hash = '#/'; return; }
+    if (J.introActive() && !J.PREVIEW) { toast('Học hoặc bỏ qua Nhập môn Pinyin ở đầu bản đồ trước nhé'); location.hash = '#/'; return; }
     const s = J.manState(m);
     if (s === 'done') { location.hash = `#/on/${J.href(m)}`; return; }
-    if (s === 'todo' && J.PREVIEW) { P = { mode: 'learn', preview: true, m, sub: 1, batches: chunk(m.words, 5), b: 0, mistakes: 0 }; return enterSub(); }
+    if (s === 'todo' && J.PREVIEW) { P = { mode: 'learn', preview: true, m, sub: 1, batches: chunk(m.words, 5), b: 0, mistakes: 0, skippedKnown: new Set() }; return enterSub(); }
     if (s !== 'now') { toast(`🔒 Màn ${no} chưa mở`); location.hash = '#/'; return; }
     if (J.blocked()) { toast(`🔒 Có ${J.dueMans().length} màn đến hạn ôn — ôn trước rồi học màn mới`); location.hash = '#/'; return; }
     const p = J.pos();
-    P = { mode: 'learn', m, sub: p.sub, batches: chunk(m.words, 5), b: p.b || 0, mistakes: 0 };
+    P = { mode: 'learn', m, sub: p.sub, batches: chunk(m.words, 5), b: p.b || 0, mistakes: 0, skippedKnown: new Set() };
     enterSub();
   }
+
+  function pickWriteChars(m, skippedKnown) {
+    const seen = new Set(), cands = [];
+    for (const w of m.words) {
+      if (skippedKnown && skippedKnown.has(w.hz)) continue;
+      for (const c of w.hz) {
+        if (!HAN_CH.test(c) || seen.has(c)) continue;
+        seen.add(c);
+        const o = (typeof CHARS !== 'undefined' && CHARS[c]) || {};
+        cands.push({
+          c,
+          py: o.py || ([...w.hz].length === 1 ? w.py : ''),
+          hv: o.hv || ([...w.hz].length === 1 ? w.hv : ''),
+          vi: (o.vi || w.vs || '').split(/[;；]/)[0],
+          word: w,
+          fresh: !(S.charMemory && S.charMemory[c]) ? 0 : 1,
+        });
+      }
+    }
+    cands.sort((a, b) => a.fresh - b.fresh);
+    return cands.slice(0, 4);
+  }
+
+  /* Ưu tiên chọn những từ người học chưa bấm "Đã biết" cho Bước N.3 và N.4 để bài gọn ~5–6 phút */
+  function activeFirst(words, skippedKnown, limit) {
+    const fresh = words.filter(w => !(skippedKnown && skippedKnown.has(w.hz)));
+    const kn = words.filter(w => skippedKnown && skippedKnown.has(w.hz));
+    return [...shuffle(fresh), ...shuffle(kn)].slice(0, limit);
+  }
+
   function enterSub() {
+    cancelAuto();
     window.scrollTo(0, 0);
-    if (P.sub === 1) return startBatch();
+    activeWriter = null;
+    const d = loadDraft();
+    if (d && d.skipped) d.skipped.forEach(hz => P.skippedKnown && P.skippedKnown.add(hz));
+    if (d && typeof d.mistakes === 'number') P.mistakes = d.mistakes;
+    if (P.sub === 1) {
+      if (d && P.b < P.batches.length) {
+        const batch = P.batches[P.b], wmap = wordMapOf(P.m);
+        const active = (d.active || []).map(hz => batch.find(w => w.hz === hz)).filter(Boolean);
+        if (d.phase === 'browse' && d.i > 0 && d.i < batch.length) {
+          Object.assign(P, { phase: 'browse', batch, active: active.length ? active : batch.slice(), i: d.i, showHv: false });
+          draw(); speak(batch[P.i].hz); return;
+        }
+        if ((d.phase === 'drill' || d.phase === 'quick') && Array.isArray(d.q) && d.i < d.q.length) {
+          const qs = d.q.map(([kind, hz]) => wmap.has(hz) ? { kind, w: wmap.get(hz) } : null).filter(Boolean);
+          if (qs.length === d.q.length) {
+            Object.assign(P, {
+              phase: d.phase, batch, active: active.length ? active : batch.slice(),
+              t: Math.min(1, d.t || 0), round: d.round || 'test', q: qs, i: d.i,
+              wrong: (d.wrong || []).map(hz => wmap.get(hz)).filter(Boolean),
+              retest: (d.retest || []).map(hz => wmap.get(hz)).filter(Boolean),
+            });
+            resetQ(); draw(); autoplay(); return;
+          }
+        }
+      }
+      return startBatch();
+    }
     if (P.sub === 2) {
-      const ws = shuffle(P.m.words);
-      P.q = [...ws.map(w => ({ kind: 'dict', w })), ...shuffle(ws.filter(w => w.s && w.s.vi)).map(w => ({ kind: 'tr', w }))];
+      const allWrites = pickWriteChars(P.m, P.skippedKnown);
+      P.writes = d && Array.isArray(d.writes) && d.writes.length
+        ? d.writes.map(c => allWrites.find(x => x.c === c)).filter(Boolean) : allWrites;
+      if (!P.writes.length) return nextSub();
+      P.i = d && d.i > 0 && d.i < P.writes.length ? d.i : 0;
+      P.wMode = (d && d.wMode) || 'trace'; P.wDone = false;
+      draw(); mountWriter(); return;
+    }
+    if (d && Array.isArray(d.q) && d.i > 0 && d.i < d.q.length) {
+      const wmap = wordMapOf(P.m);
+      const qs = d.q.map(([kind, hz]) => wmap.has(hz) ? { kind, w: wmap.get(hz) } : null).filter(Boolean);
+      if (qs.length === d.q.length) {
+        P.q = qs; P.i = d.i; P.total = d.total || qs.length; P.okCount = d.okCount || 0;
+        resetQ(); draw(); autoplay(); return;
+      }
+    }
+    if (P.sub === 3) {
+      // 5 câu gõ Pinyin + 5 câu nghe chọn bản dịch (= 10 câu chọn lọc thay vì 20–30 câu)
+      const dictPool = activeFirst(P.m.words, P.skippedKnown, Math.min(5, P.m.words.length));
+      const trCands = P.m.words.filter(w => w.s && w.s.vi);
+      const trRest = trCands.filter(w => !dictPool.includes(w));
+      const trPool = [...shuffle(trRest), ...shuffle(trCands.filter(w => dictPool.includes(w)))].slice(0, Math.min(5, trCands.length));
+      P.q = [...dictPool.map(w => ({ kind: 'dict', w })), ...trPool.map(w => ({ kind: 'tr', w }))];
     } else {
-      P.q = shuffle(P.m.words.filter(w => w.s && w.s.vi && w.s.tiles.length >= 2)).map(w => ({ kind: 'order', w }));
+      // 5 câu xếp gạch tiêu biểu nhất
+      const ordCands = P.m.words.filter(w => w.s && w.s.vi && w.s.tiles.length >= 2);
+      P.q = activeFirst(ordCands, P.skippedKnown, Math.min(5, ordCands.length)).map(w => ({ kind: 'order', w }));
     }
     P.i = 0; P.total = P.q.length; P.okCount = 0;
     if (!P.q.length) return nextSub();
-    resetQ(); draw(); autoplay();
+    resetQ(); saveDraft(); draw(); autoplay();
   }
   function nextSub() {
-    if (P.sub < 3) { P.sub++; if (!P.preview) J.savePos({ sub: P.sub, b: 0 }); study(10); return enterSub(); }
+    cancelAuto();
+    clearDraft();
+    const nSub = J.SUB_NAMES.length;
+    if (P.sub < nSub) { P.sub++; if (!P.preview) J.savePos({ sub: P.sub, b: 0 }); study(12); return enterSub(); }
     complete();
   }
 
-  /* ---------- N.1 Từ vựng: một nhóm 5 từ ---------- */
-  const DT = ['mean', 'hz', 'cloze', 'listen'];
-  const typeFor = (t, w) => t === 'cloze' && !(w.s && w.s.zh.includes(w.hz)) ? 'mean' : t === 'listen' && !voice() ? 'hz' : t;
+  /* ---------- Bước N.2: Tập viết chữ Hán (HanziWriter) ---------- */
+  function writeBodyHTML(c, py, hv, vi, wordCtx, idx, total) {
+    const o = (typeof CHARS !== 'undefined' && CHARS[c]) || {};
+    let struct = '';
+    if (o.type === 'pictophonetic' && o.semantic && o.phonetic) {
+      const sv = (CHARS[o.semantic] && CHARS[o.semantic].vi || '').split(/[;；,/]/)[0];
+      const pp = CHARS[o.phonetic] && CHARS[o.phonetic].py || '';
+      struct = `Hình thanh: bộ nghĩa <b class="hz">${esc(o.semantic)}</b>${sv ? ` (${esc(sv)})` : ''} + phần âm <b class="hz">${esc(o.phonetic)}</b>${pp ? ` (${esc(pp)})` : ''}`;
+    } else if (o.radical) {
+      struct = `Bộ thủ: <b class="hz">${esc(o.radical)}</b>${o.decomp && o.decomp !== '？' ? ` · cấu tạo <span class="hz">${esc(o.decomp.replace(/[⿰-⿻？]/g, ' ').trim())}</span>` : ''}`;
+    }
+    return `<p class="jp-hint">Chữ ${idx + 1}/${total} — dùng chuột hoặc ngón tay viết đúng thứ tự nét</p>
+      <div class="jp-card sg-card jp-wcard">
+        <div class="jp-wmeta">
+          <span class="jp-whz hz">${esc(c)}</span>
+          <div style="text-align:left;min-width:0">
+            <div>${py ? pyHTML(py) : ''} ${hv ? `<span class="sg-hv">· HV: ${esc(hv)}</span>` : ''} ${spkPair(c)}</div>
+            <div class="jp-vi" style="margin-top:2px">${esc(vi)}</div>
+            ${struct ? `<small class="sg-struct">${struct}</small>` : ''}
+            ${wordCtx ? `<small class="sg-struct">Trong từ: <b class="hz">${esc(wordCtx.hz)}</b> (${esc(wordCtx.vs)})</small>` : ''}
+          </div>
+        </div>
+        <div class="jp-wtabs" role="tablist">
+          <button type="button" class="${P.wMode === 'trace' ? 'on' : ''}" data-jp="w-mode" data-m="trace">① Tô theo mẫu</button>
+          <button type="button" class="${P.wMode === 'recall' ? 'on' : ''}" data-jp="w-mode" data-m="recall">② Tự viết không mẫu</button>
+          <button type="button" data-jp="w-anim">▶ Xem nét</button>
+        </div>
+        <div class="jp-writer" id="jpWriter"><span class="sg-ph">Đang tải nét chữ…</span></div>
+        <p class="jp-wstat" id="jpWStat">Viết theo từng nét từ trên xuống dưới, trái sang phải. Sai 2 lần sẽ có nét gợi ý.</p>
+      </div>
+      <div class="jp-row">${btn(P.wDone ? (idx < total - 1 ? 'Chữ tiếp →' : 'Hoàn thành bước viết →') : 'Bỏ qua chữ này →', 'w-next', P.wDone ? 'jp-btn' : 'jp-btn ghost')}</div>`;
+  }
+
+  function mountWriter() {
+    const el = $('#jpWriter'), stEl = $('#jpWStat');
+    if (!el || !P || !P.writes) return;
+    const item = P.writes[P.i];
+    if (!item || typeof makeWriter !== 'function') {
+      if (stEl) stEl.textContent = 'Không tải được bộ vẽ nét — bạn có thể bấm tiếp tục.';
+      return;
+    }
+    const c = item.c, trace = P.wMode !== 'recall';
+    speak(c);
+    makeWriter(el, c, { size: 236, outline: trace, showChar: false }).then(w => {
+      activeWriter = w;
+      if (!w || !el.isConnected) return;
+      w.quiz({
+        showHintAfterMisses: trace ? 2 : 3,
+        onMistake: d => { if ($('#jpWStat')) $('#jpWStat').textContent = `Nét ${d.strokeNum + 1} chưa đúng hướng/vị trí — thử lại nhé.`; },
+        onCorrectStroke: d => { if ($('#jpWStat')) $('#jpWStat').textContent = `✓ Đúng nét ${d.strokeNum + 1}/${d.strokeNum + 1 + d.strokesRemaining}`; },
+        onComplete: d => {
+          if (!P || !P.writes || P.writes[P.i] !== item) return;
+          const ok = d.totalMistakes <= 2;
+          if (typeof rememberChar === 'function') rememberChar(c, ok ? 'good' : d.totalMistakes <= 5 ? 'hard' : 'again');
+          S.units = S.units || {};
+          if (ok) S.units.strokeCount = (S.units.strokeCount || 0) + 1;
+          study(ok ? 5 : 2); save();
+          P.wDone = true;
+          if ($('#jpWStat')) $('#jpWStat').textContent = ok ? `✓ Rất đẹp! (${d.totalMistakes} lỗi)` : `Hoàn thành với ${d.totalMistakes} lỗi — bạn có thể tô lại hoặc sang chữ tiếp.`;
+          const nb = $('.jp [data-jp="w-next"]');
+          if (nb) {
+            nb.className = 'jp-btn';
+            nb.textContent = P.i < P.writes.length - 1 ? 'Chữ tiếp →' : 'Hoàn thành bước viết →';
+            nb.focus({ preventScroll: true });
+          }
+        },
+      });
+    }).catch(() => {
+      if ($('#jpWStat')) $('#jpWStat').textContent = 'Chưa có dữ liệu nét ngoại tuyến cho chữ này — bấm tiếp tục nhé.';
+    });
+  }
+
+  /* ---------- N.1 Từ vựng: 2 vòng súc tích (Nhận diện → Vận dụng) cho mỗi nhóm 5 từ ---------- */
+  const N1_ROUNDS = 2;
+  function drillKind(roundIdx, w, idx) {
+    if (roundIdx === 0) return (idx % 2 === 1 && voice()) ? 'listen' : 'mean';
+    return (idx % 2 === 0 && w.s && w.s.zh.includes(w.hz)) ? 'cloze' : 'hz';
+  }
   function startBatch() {
     if (P.b >= P.batches.length) return nextSub();
     const batch = P.batches[P.b];
-    Object.assign(P, { phase: 'browse', batch, active: batch.slice(), i: 0 });
+    Object.assign(P, { phase: 'browse', batch, active: batch.slice(), i: 0, showHv: false });
     draw(); speak(batch[0].hz);
   }
   function startDrills() {
     if (!P.active.length) return batchDone();
-    Object.assign(P, { phase: 'drill', t: 0, round: 'test', q: shuffle(P.active).map(w => ({ kind: typeFor(DT[0], w), w })), i: 0, wrong: [] });
-    resetQ(); draw(); autoplay();
+    const ws = shuffle(P.active);
+    Object.assign(P, { phase: 'drill', t: 0, round: 'test', q: ws.map((w, idx) => ({ kind: drillKind(0, w, idx), w })), i: 0, wrong: [], retest: [] });
+    resetQ(); saveDraft(); draw(); autoplay();
   }
   function endRound() {
-    if (P.round === 'test') {
+    if (P.round === 'test' || P.round === 'retest') {
       if (P.wrong.length) {
         const fix = uniq(P.wrong);
-        P.round = 'fix'; P.wrong = [];
-        P.q = shuffle(fix).map(w => ({ kind: P.t === 0 ? 'card' : typeFor(DT[P.t - 1], w), w }));
-      } else if (++P.t >= DT.length) return batchDone();
-      else P.q = shuffle(P.active).map(w => ({ kind: typeFor(DT[P.t], w), w }));
+        P.retest = fix; P.round = 'fix'; P.wrong = [];
+        P.q = shuffle(fix).map(w => ({ kind: 'card', w }));
+      } else if (++P.t >= N1_ROUNDS) return batchDone();
+      else {
+        P.round = 'test';
+        const ws = shuffle(P.active);
+        P.q = ws.map((w, idx) => ({ kind: drillKind(P.t, w, idx), w }));
+      }
     } else {
-      P.round = 'test';
-      P.q = shuffle(P.active).map(w => ({ kind: typeFor(DT[P.t], w), w }));
+      P.round = 'retest';
+      const target = shuffle(P.retest && P.retest.length ? P.retest : P.active);
+      P.q = target.map((w, idx) => ({ kind: drillKind(P.t, w, idx), w }));
     }
-    P.i = 0; resetQ(); draw(); autoplay();
+    P.i = 0; resetQ(); saveDraft(); draw(); autoplay();
   }
   function batchDone() {
+    clearDraft();
     P.active.forEach(w => J.learned(w.hz));
-    P.b++; if (!P.preview) J.savePos({ b: P.b }); study(10);
-    // Ôn nhanh 4 từ cũ (không tính lịch ôn) nếu đã có từ 4 từ học trước đó
+    P.b++; if (!P.preview) J.savePos({ b: P.b }); study(15);
     const before = J.track().flat.slice(0, P.m.g + 1).flatMap(m => m.words).filter(w => J.mem(w.hz) && !P.batch.includes(w));
-    if (before.length >= 4 && P.b < P.batches.length) {
-      Object.assign(P, { phase: 'quick', q: shuffle(before).slice(0, 4).map(w => ({ kind: 'mean', w })), i: 0 });
-      resetQ(); return draw();
+    if (before.length >= 2 && P.b < P.batches.length) {
+      Object.assign(P, { phase: 'quick', q: shuffle(before).slice(0, 2).map(w => ({ kind: 'mean', w })), i: 0 });
+      resetQ(); saveDraft(); return draw();
     }
     startBatch();
   }
 
   /* ---------- Câu hỏi chung ---------- */
-  function resetQ() { Object.assign(P, { picked: null, opts: null, typed: '', msg: '', done: false, shown: false, built: [], pool: null }); }
+  function resetQ() { cancelAuto(); Object.assign(P, { picked: null, opts: null, typed: '', msg: '', done: false, shown: false, built: [], pool: null, showHv: false }); }
   const levelWords = () => uniq([...P.m.words, ...P.m.lv.mans.flatMap(m => m.words)]);
   function makeOpts(q) {
     const w = q.w;
@@ -111,41 +490,53 @@
       for (const x of shuffle(levelWords())) { if (out.length >= 2) break; if (x.s && x.s.vi && !seen.has(x.s.vi)) { seen.add(x.s.vi); out.push(x); } }
       return shuffle([w, ...out]);
     }
-    const key = q.kind === 'mean' ? 'vs' : 'hz', seen = new Set([w[key]]), out = [];
+    const seenHz = new Set([w.hz]), seenVs = new Set([w.vs]), out = [];
     const near = shuffle(P.m.words.filter(x => x.hz !== w.hz)), far = shuffle(levelWords().filter(x => x.hz !== w.hz));
-    for (const x of [...near, ...far]) { if (out.length >= 2) break; if (!seen.has(x[key])) { seen.add(x[key]); out.push(x); } }
+    for (const x of [...near, ...far]) {
+      if (out.length >= 2) break;
+      if (!seenHz.has(x.hz) && !seenVs.has(x.vs)) { seenHz.add(x.hz); seenVs.add(x.vs); out.push(x); }
+    }
     return shuffle([w, ...out]);
   }
 
   function header(title, sub, pct) {
-    const m = P.m, all = P.mode === 'learn' ? ((P.sub - 1) * 100 + pct) / 3 : pct; // một thanh liền cho cả 3 bước
+    const m = P.m, nSub = J.SUB_NAMES.length;
+    const all = P.mode === 'learn' ? ((P.sub - 1) * 100 + pct) / nSub : pct;
+    const showAuto = !(P.mode === 'learn' && (P.sub === 2 || P.sub === 4 || (P.sub === 1 && P.phase === 'browse')));
+    const autoBtn = showAuto ? `<button type="button" class="jp-auto ${autoOn() ? 'on' : ''}" data-jp="toggle-auto" title="Tự qua câu khi chọn đúng trắc nghiệm">${autoOn() ? '⚡ Tự qua' : '⏸ Thủ công'}</button>` : '';
     return `<header class="jp-top"><a class="jp-x" href="#/" aria-label="Thoát về Hành trình">✕</a>
-      <div class="jp-tt"><small>${J.label(m)} · HSK ${m.lv.code} · ${m.words.length} từ${P.mode === 'learn' ? ` · bước ${P.sub}/3` : ''}</small>
-      <div class="jt-bar jt-long" role="progressbar" aria-label="Tiến độ màn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(all)}"><i style="width:${all}%"></i></div></div></header>
+      <div class="jp-tt"><small>${J.label(m)} · HSK ${m.lv.code} · ${m.words.length} từ${P.mode === 'learn' ? ` · bước ${P.sub}/${nSub}` : ''}</small>
+      <div class="jt-bar jt-long" role="progressbar" aria-label="Tiến độ màn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(all)}"><i style="width:${all}%"></i></div></div>${autoBtn}</header>
+      ${noVoiceBar()}
       <div class="jp-step"><span class="jp-n">${sub}</span><h1>${title}</h1></div>`;
   }
   function frame(body, title, sub, pct) {
     render(`<div class="jp sg" data-region="${region(P.m)}">${header(title, sub, pct)}<div class="jp-body">${body}</div></div>`);
   }
-  const wordCard = w => `<div class="jp-card sg-card"><div class="jp-hz hz">${esc(w.hz)}</div>
-    <div class="jp-py">${esc(w.py)} ${spk(w.hz)}</div>${w.hv ? `<div class="sg-hv">Hán Việt: ${esc(w.hv)}</div>` : ''}
-    <div class="jp-vi">${esc(w.vi)}</div>
-    ${w.s ? `<div class="sg-ex"><div class="hz">${esc(w.s.zh)} ${spk(w.s.zh)}</div><small>${esc(w.s.py)}</small><small>${esc(w.s.vi || w.s.en)}</small></div>` : ''}</div>`;
 
   function draw() {
+    if (P.mode === 'intro') return drawIntro();
     if (P.mode === 'review') return drawReview();
     const q = P.q && P.q[P.i], subT = `${P.m.no}.${P.sub} ${J.SUB_NAMES[P.sub - 1]}`;
     if (P.sub === 1) {
       const nb = P.batches.length, bi = `Nhóm ${P.b + 1}/${nb}`, base = P.b / nb * 100;
       if (P.phase === 'browse') {
         const x = P.batch[P.i];
-        return frame(`<p class="jp-hint">Từ mới ${P.i + 1}/${P.batch.length} — nghe, đọc theo rồi ghi nhớ</p>${wordCard(x)}
+        return frame(`<p class="jp-hint">Từ mới ${P.i + 1}/${P.batch.length} — nghe, đọc to theo (chạm chữ bất kỳ trong câu để tra nhanh)</p>${wordCard(x)}
           <div class="jp-row">${btn('Đã biết từ này', 'known', 'jp-btn ghost')}${btn(P.i < P.batch.length - 1 ? 'Từ tiếp →' : 'Bắt đầu luyện →', 'browse-next')}</div>`,
-          subT, bi, base + 100 / nb * .25 * (P.i / P.batch.length));
+          subT, bi, base + 100 / nb * .28 * (P.i / P.batch.length));
       }
-      if (P.phase === 'quick') return frame(question(q, 'Ôn nhanh từ cũ — chọn nghĩa đúng'), subT, `${bi} · ôn nhanh ${P.i + 1}/${P.q.length}`, base + 100 / nb * .95);
-      const lbl = P.round === 'fix' ? `Luyện lại từ sai · ${P.i + 1}/${P.q.length}` : `Dạng ${P.t + 1}/4 · ${P.i + 1}/${P.q.length}`;
-      return frame(question(q), subT, `${bi} · ${lbl}`, base + 100 / nb * (.25 + .7 * (P.t / 4)));
+      if (P.phase === 'quick') return frame(question(q, 'Ôn nhanh từ cũ — chọn nghĩa đúng'), subT, `${bi} · ôn nhanh ${P.i + 1}/${P.q.length}`, base + 100 / nb * .94);
+      const rNames = ['Nhận diện', 'Vận dụng'];
+      const lbl = P.round === 'fix' ? `Xem lại từ sai · ${P.i + 1}/${P.q.length}`
+        : P.round === 'retest' ? `Kiểm tra lại · ${P.i + 1}/${P.q.length}`
+        : `Vòng ${P.t + 1}/${N1_ROUNDS} (${rNames[P.t]}) · ${P.i + 1}/${P.q.length}`;
+      return frame(question(q), subT, `${bi} · ${lbl}`, base + 100 / nb * (.28 + .65 * ((P.t + P.i / Math.max(1, P.q.length)) / N1_ROUNDS)));
+    }
+    if (P.sub === 2) {
+      const item = P.writes[P.i];
+      const pct = Math.round(P.i / Math.max(1, P.writes.length) * 100);
+      return frame(writeBodyHTML(item.c, item.py, item.hv, item.vi, item.word, P.i, P.writes.length), subT, `Viết nét ${P.i + 1}/${P.writes.length}`, pct);
     }
     const pct = Math.round(P.okCount / Math.max(1, P.total) * 100);
     return frame(question(q), subT, `${Math.min(P.okCount + 1, P.total)}/${P.total}${P.q.length - P.i > P.total - P.okCount ? ' · có câu làm lại' : ''}`, pct);
@@ -153,13 +544,20 @@
 
   function question(q, hint) {
     const w = q.w, k = q.kind, answered = P.picked != null;
-    const next = answered || P.done ? btn('Tiếp →', 'next') : '';
+    const isRight = answered && P.opts && P.opts[P.picked] === w;
+    const nextLbl = answered && !isRight ? 'Đã hiểu, tiếp →' : 'Tiếp →';
+    const next = answered || P.done ? btn(nextLbl, 'next') : '';
     const msg = P.msg ? `<p class="jp-msg ${P.msgOk ? 'ok' : 'bad'}">${P.msg}</p>` : '';
-    if (k === 'card') return `<p class="jp-hint">Xem lại từ bạn vừa sai</p>${wordCard(w)}${btn('Đã nhớ →', 'next')}`;
+    const showHv = !(S && S.settings && S.settings.hanviet === false) || P.showHv;
+
+    if (k === 'card') return `<p class="jp-hint">Xem lại từ bạn vừa nhầm</p>${wordCard(w)}${btn('Đã nhớ →', 'next')}`;
     if (k === 'dict') {
       const show = !voice() || P.done;
-      return `<p class="jp-hint">Nghe rồi gõ pinyin kèm số thanh, ví dụ <b>ni3 hao3</b></p>
-        <div class="jp-card">${voice() ? `<button class="jp-big" data-speak="${esc(w.hz)}" aria-label="Nghe lại">🔊</button>` : ''}
+      const dHint = voice()
+        ? 'Nghe rồi gõ pinyin + số thanh (vd <b>ni3 hao3</b> · dùng <b>v</b> cho <b>ü</b> · nhận cả biến điệu)'
+        : 'Nhìn chữ & nghĩa rồi gõ pinyin + số thanh (vd <b>ni3 hao3</b> · dùng <b>v</b> cho <b>ü</b>)';
+      return `<p class="jp-hint">${dHint}</p>
+        <div class="jp-card">${voice() ? `<div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.hz)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.hz)}</div>` : ''}
           ${show ? `<div class="jp-hz hz">${esc(w.hz)}</div>` : ''}<div class="jp-vi">${esc(w.vs)}</div></div>
         <form class="jp-form" data-jp-form="dict"><input id="jpIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pinyin + số thanh" aria-label="Pinyin" ${P.done ? 'disabled' : ''} value="${esc(P.typed)}">
           ${P.done ? '' : '<button class="jp-btn" type="submit">Kiểm tra</button>'}</form>${msg}${next}`;
@@ -167,60 +565,68 @@
     if (k === 'order') {
       if (!P.pool) { const base = w.s.tiles.map((t, i) => ({ t, i })); let s = shuffle(base); for (let n = 0; n < 5 && s.every((x, i) => x.i === i); n++) s = shuffle(base); P.pool = s; }
       const left = P.pool.filter(x => !P.built.includes(x));
-      return `<p class="jp-hint">Xếp các ô thành câu tiếng Trung có nghĩa:</p><div class="jp-card"><div class="jp-vi">${esc(w.s.vi)}</div></div>
-        <div class="sg-line" aria-label="Câu của bạn">${P.built.map(x => `<button class="sg-tile on" data-jp="unpick" data-i="${x.i}" ${P.done ? 'disabled' : ''}>${esc(x.t)}</button>`).join('') || '<span class="sg-ph">Bấm các ô bên dưới theo đúng thứ tự</span>'}</div>
-        <div class="sg-pool">${left.map(x => `<button class="sg-tile" data-jp="tile" data-i="${x.i}" ${P.done ? 'disabled' : ''}>${esc(x.t)}</button>`).join('')}</div>
-        ${P.done ? `<div class="sg-ans"><div class="hz">${esc(w.s.zh)} ${spk(w.s.zh)}</div><small>${esc(w.s.py)}</small></div>` : ''}
+      return `<p class="jp-hint">Xếp các ô thành câu tiếng Trung đúng nghĩa:</p><div class="jp-card"><div class="jp-vi">${esc(w.s.vi)}</div></div>
+        <div class="sg-line" aria-label="Câu của bạn">${P.built.map(x => `<button type="button" class="sg-tile on" data-jp="unpick" data-i="${x.i}" ${P.done ? 'disabled' : ''}>${esc(x.t)}</button>`).join('') || '<span class="sg-ph">Bấm các ô bên dưới theo đúng thứ tự</span>'}</div>
+        <div class="sg-pool">${left.map(x => `<button type="button" class="sg-tile" data-jp="tile" data-i="${x.i}" ${P.done ? 'disabled' : ''}>${esc(x.t)}</button>`).join('')}</div>
+        ${P.done ? `<div class="sg-ans"><div class="hz">${clickableSent(w.s)} ${spkPair(w.s.zh)}</div><small>${esc(w.s.py)}</small></div>` : ''}
         ${msg}${P.done ? next : btn('Kiểm tra', 'check-order', 'jp-btn', left.length ? 'disabled' : '')}`;
     }
     if (!P.opts) P.opts = makeOpts(q);
     let prompt = '';
-    if (k === 'mean') prompt = `<p class="jp-hint">${hint || 'Chọn nghĩa đúng'}</p><div class="jp-card"><div class="jp-hz hz">${esc(w.hz)}</div><div class="jp-py">${esc(w.py)} ${spk(w.hz)}</div></div>`;
-    if (k === 'hz') prompt = `<p class="jp-hint">Chọn chữ Hán đúng với nghĩa</p><div class="jp-card"><div class="jp-vi">${esc(w.vs)}</div></div>`;
-    if (k === 'cloze') prompt = `<p class="jp-hint">Chọn từ điền vào chỗ trống</p><div class="jp-card"><div class="sg-cloze hz">${w.s.zh.split(w.hz).map(esc).join('<b class="sg-gap">＿＿</b>')}</div>${w.s.vi ? `<div class="jp-vi sg-sm">${esc(w.s.vi)}</div>` : ''}</div>`;
-    if (k === 'listen') prompt = `<p class="jp-hint">Nghe rồi chọn chữ Hán đúng</p><div class="jp-card"><button class="jp-big" data-speak="${esc(w.hz)}" aria-label="Nghe lại">🔊</button></div>`;
-    if (k === 'tr') prompt = `<p class="jp-hint">Nghe câu rồi chọn bản dịch đúng</p><div class="jp-card">${voice() ? `<button class="jp-big" data-speak="${esc(w.s.zh)}" aria-label="Nghe lại">🔊</button>` : ''}
-      ${P.shown || answered || !voice() ? `<div class="sg-cloze hz">${esc(w.s.zh)}</div><small class="sg-py">${esc(w.s.py)}</small>` : btn('Hiện chữ', 'show', 'jp-btn ghost sg-show')}</div>`;
+    if (k === 'mean') prompt = `<p class="jp-hint">${hint || 'Chọn nghĩa đúng'}</p><div class="jp-card"><div class="jp-hz hz">${esc(w.hz)}</div>${pyLine(w.py, w.hz)}</div>`;
+    if (k === 'hz') prompt = `<p class="jp-hint">Chọn chữ Hán đúng với nghĩa</p><div class="jp-card"><div class="jp-vi">${esc(w.vs)}</div>${w.hv ? (showHv ? `<small class="sg-hv">Gợi ý Hán Việt: ${esc(w.hv)}</small>` : `<button type="button" class="sg-hv-btn" data-jp="reveal-hv">Gợi ý Hán Việt</button>`) : ''}</div>`;
+    if (k === 'cloze') prompt = `<p class="jp-hint">Chọn từ điền vào chỗ trống</p><div class="jp-card"><div class="sg-cloze hz">${answered ? `${clickableSent(w.s)} ${spkPair(w.s.zh)}` : w.s.zh.split(w.hz).map(esc).join('<b class="sg-gap">＿＿</b>')}</div>${w.s.vi ? `<div class="jp-vi sg-sm">${esc(w.s.vi)}</div>` : ''}</div>`;
+    if (k === 'listen') prompt = `<p class="jp-hint">Nghe rồi chọn chữ Hán đúng</p><div class="jp-card"><div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.hz)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.hz)}</div>${answered ? `<div class="mt">${pyHTML(w.py)} · <small>${esc(w.vs)}</small></div>` : ''}</div>`;
+    if (k === 'tr') prompt = `<p class="jp-hint">${voice() ? 'Nghe câu rồi chọn bản dịch đúng' : 'Đọc câu tiếng Trung rồi chọn bản dịch đúng'}</p><div class="jp-card">${voice() ? `<div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.s.zh)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.s.zh)}</div>` : ''}
+      ${P.shown || answered || !voice() ? `<div class="sg-cloze hz">${clickableSent(w.s)}</div><small class="sg-py">${esc(w.s.py)}</small>` : btn('Hiện chữ', 'show', 'jp-btn ghost sg-show')}</div>`;
     const text = o => k === 'mean' ? esc(o.vs) : k === 'tr' ? esc(o.s.vi) : `<span class="hz jt-hz">${esc(o.hz)}</span>`;
-    return `${prompt}<div class="jp-opts">${P.opts.map((o, i) => `<button class="jp-opt ${answered ? (o === w ? 'ok' : i === P.picked ? 'bad' : '') : ''}" data-jp="pick" data-k="${i}" ${answered ? 'disabled' : ''}>${text(o)}</button>`).join('')}</div>${msg}${next}`;
+    const explainBad = answered && !isRight && k !== 'tr'
+      ? `<p class="jp-msg bad">Đáp án đúng: <b class="hz">${esc(w.hz)}</b> (${pyHTML(w.py)}) — ${esc(w.vs)}</p>` : '';
+    return `${prompt}<div class="jp-opts">${P.opts.map((o, i) => `<button type="button" class="jp-opt ${answered ? (o === w ? 'ok' : i === P.picked ? 'bad' : '') : ''}" data-jp="pick" data-k="${i}" ${answered ? 'disabled' : ''}>${text(o)}</button>`).join('')}</div>${explainBad}${msg}${next}`;
   }
 
-  /* Ghi nhận đúng/sai cho câu hiện tại */
   function grade(ok) {
     const q = P.q[P.i];
     if (P.mode === 'review') return reviewGrade(q, ok);
     if (!ok) P.mistakes++;
     if (P.sub === 1) {
-      if (P.phase === 'drill' && !ok) { if (P.round === 'test') P.wrong.push(q.w); else P.q.push({ ...q }); }
+      if (P.phase === 'drill' && !ok) {
+        if (P.round === 'test' || P.round === 'retest') P.wrong.push(q.w);
+        else P.q.push({ ...q });
+      }
       return;
     }
     if (ok) P.okCount++; else P.q.push({ ...q });
   }
   function next() {
+    cancelAuto();
+    if (!P) return;
     if (P.mode === 'review') return reviewNext();
-    if (++P.i < P.q.length) { resetQ(); draw(); autoplay(); return; }
+    if (++P.i < P.q.length) { resetQ(); saveDraft(); draw(); autoplay(); return; }
     if (P.sub === 1) { if (P.phase === 'quick') return startBatch(); return endRound(); }
     nextSub();
   }
   function autoplay() {
     const q = P && P.q && P.q[P.i];
     if (!q) return;
-    if (q.kind === 'listen' || q.kind === 'dict') speak(q.w.hz);
+    if (q.kind === 'listen' || q.kind === 'dict' || q.kind === 'intro-dict') speak(q.w.hz);
     if (q.kind === 'tr') speak(q.w.s.zh);
-    if (q.kind === 'dict') { const i = $('#jpIn'); i && i.focus(); }
+    if (q.kind === 'dict' || q.kind === 'intro-dict') { const i = $('#jpIn'); i && i.focus(); }
   }
   const starRow = m => `<div class="jp-stars sg-stars" aria-label="${J.manStars(m)}/6 sao">${[1, 2, 3, 4, 5, 6].map(k => `<i class="${k <= J.manStars(m) ? 'on' : ''}">★</i>`).join('')}</div>`;
 
   function complete() {
+    cancelAuto();
+    clearDraft();
     const m = P.m, mistakes = P.mistakes;
-    J.finishMan(m); study(10);
+    J.finishMan(m); study(18);
     const nx = J.track().flat[m.g + 1], newLv = nx && nx.lv !== m.lv;
     render(`<div class="jp jp-done" data-region="${region(m)}">
       <div class="jp-cele">${starRow(m)}
         <h1>Xong ${J.label(m)}!</h1>
-        <p>${m.words.length} từ · ${mistakes} lần sai. Các từ mới đang ở cấp nhớ "${J.MEM_NAMES[1]}" — ôn lần đầu sau 20 phút.
-          Sao của màn bằng cấp nhớ thấp nhất trong màn và tăng mỗi lần bạn ôn đúng hạn (6 sao = "Không quên").</p>
-        ${newLv ? `<p><b>Bạn đã mở cấp ${nx.lv.roman} · HSK ${nx.lv.code}!</b></p>` : ''}
+        <p>${m.words.length} từ · ${mistakes} lần nhầm. Đã cộng thưởng XP vào mục tiêu ngày của bạn!
+          Các từ mới đang ở cấp nhớ "${J.MEM_NAMES[1]}" (ôn lần đầu sau 20 phút để lên sao).</p>
+        ${newLv ? `<p><b>🎉 Bạn đã mở cấp ${nx.lv.roman} · HSK ${nx.lv.code}!</b></p>` : ''}
         <div class="jp-row">${nx ? `<a class="jp-btn" href="#/hoc/${J.href(nx)}">Màn tiếp theo →</a>` : ''}<a class="jp-btn ghost" href="#/">Về bản đồ</a></div></div></div>`);
     P = null;
   }
@@ -228,6 +634,7 @@
   /* ---------- Ôn màn ---------- */
   const RT = ['mean', 'listen', 'dict', 'hz'];
   function startReview(code, no) {
+    cancelAuto();
     if (!J.ready()) return J.load().then(() => startReview(code, no)).catch(() => toast('Chưa tải được dữ liệu'));
     const m = J.manOf(code, no);
     if (!m || !J.manStarted(m)) { toast('Màn này chưa học'); location.hash = '#/'; return; }
@@ -247,43 +654,91 @@
   function reviewGrade(q, ok) {
     if (ok) { P.okCount++; if (q.first && !P.practice) P.good.push(q.w); return; }
     if (q.first && !P.bad.includes(q.w)) P.bad.push(q.w);
-    // Học lại: xem thẻ rồi hỏi lại ở cuối lượt (không tự tụt cấp)
     P.q.push({ kind: 'relearn', w: q.w }, { kind: q.kind, w: q.w, first: false });
   }
   function reviewNext() {
+    cancelAuto();
     if (++P.i < P.q.length) { resetQ(); draw(); autoplay(); return; }
     reviewDone();
   }
   function reviewDone() {
     const m = P.m;
     if (!P.practice) { P.good.filter(w => !P.bad.includes(w)).forEach(w => J.promote(w.hz)); P.bad.forEach(w => J.keep(w.hz)); }
-    study(Math.max(2, P.total));
+    study(Math.max(5, P.total * 2));
     save();
     const bad = P.practice ? [] : P.bad;
     P = { mode: 'warn', m, bad };
     render(`<div class="jp jp-done" data-region="${region(m)}"><div class="jp-cele">${starRow(m)}
-      <h1>${bad.length ? `⚠️ Sai ${bad.length} từ khi ôn` : 'Ôn xong!'}</h1>
+      <h1>${bad.length ? `⚠️ Nhầm ${bad.length} từ khi ôn` : 'Ôn xong!'}</h1>
       ${bad.length ? `<p>Các từ này đã được học lại và giữ nguyên cấp nhớ. Nếu thấy mình chưa thật sự nhớ, hãy chọn tụt 1 cấp để được ôn sớm hơn.</p>
         <ul class="jt-miss sg-warn">${bad.map((w, i) => { const l = (J.mem(w.hz) || { l: 1 }).l; return `<li><label><input type="checkbox" data-drop="${i}" ${l > 1 ? '' : 'disabled'}><span class="hz">${esc(w.hz)}</span>
-          <span>${esc(w.py)}<small>${esc(w.vs)} · ${J.MEM_NAMES[l]}${l > 1 ? ` → tụt về ${J.MEM_NAMES[l - 1]}` : ' (đã ở cấp thấp nhất)'}</small></span></label></li>`; }).join('')}</ul>
+          <span>${pyHTML(w.py)}<small>${esc(w.vs)} · ${J.MEM_NAMES[l]}${l > 1 ? ` → tụt về ${J.MEM_NAMES[l - 1]}` : ' (đã ở cấp thấp nhất)'}</small></span></label></li>`; }).join('')}</ul>
         <div class="jp-row">${btn('Tụt cấp các từ đã chọn', 'warn-drop')}${btn('Bỏ qua, giữ cấp', 'warn-skip', 'jp-btn ghost')}</div>`
-        : `<p>${J.label(m)} đang có ${J.manStars(m)}/6 sao. Lần ôn tới sẽ hiện trên bản đồ khi đến hạn.</p><div class="jp-row"><a class="jp-btn" href="#/">Về bản đồ</a></div>`}
+        : `<p>${J.label(m)} đang có ${J.manStars(m)}/6 sao. Lần ôn tới sẽ hiện trên bản đồ và mục Ôn tập khi đến hạn.</p><div class="jp-row"><a class="jp-btn" href="#/">Về bản đồ</a></div>`}
       </div></div>`);
   }
 
   /* ---------- Sự kiện ---------- */
   document.addEventListener('click', e => {
+    // Bấm mở tra từ hoặc nghe lại thì huỷ đếm ngược tự chuyển câu để người học xem thoải mái
+    if (e.target.closest('[data-action="word"], [data-speak], [data-speak-slow]')) cancelAuto();
     const el = e.target.closest('.jp [data-jp]');
     if (!el || !P) return;
     const a = el.dataset.jp, q = P.q && P.q[P.i];
+
+    if (a === 'toggle-auto') {
+      cancelAuto();
+      S.settings.autoNext = !autoOn();
+      save(); draw();
+      toast(autoOn() ? 'Đã bật tự qua câu khi chọn đúng' : 'Đã chuyển sang bấm Tiếp thủ công');
+      return;
+    }
+    if (a === 'reveal-hv') { P.showHv = true; draw(); return; }
+
+    if (a === 'intro-prev') { if (P.i > 0) { P.i--; draw(); speak(P.im.cards[P.i].hz); } return; }
+    if (a === 'intro-next') {
+      if (++P.i >= P.im.cards.length) return nextIntroSub();
+      draw(); return speak(P.im.cards[P.i].hz);
+    }
+    if (a === 'intro-pick') {
+      if (P.picked != null) return;
+      P.picked = +el.dataset.k;
+      const ok = q.opts[P.picked].ok;
+      if (ok) { P.okCount++; if (q.item.speak) speak(q.item.speak); } else { P.mistakes++; P.q.push({ ...q, opts: shuffle(q.opts) }); }
+      draw();
+      if (ok) scheduleAuto(() => { const b = $('.jp [data-jp="intro-qnext"]'); b && b.click(); });
+      return;
+    }
+    if (a === 'intro-qnext') {
+      cancelAuto();
+      if (++P.i < P.q.length) { resetQ(); draw(); if (P.q[P.i].item && P.q[P.i].item.speak) speak(P.q[P.i].item.speak); else autoplay(); return; }
+      return nextIntroSub();
+    }
+
+    if (a === 'w-mode') { P.wMode = el.dataset.m; P.wDone = false; draw(); mountWriter(); return; }
+    if (a === 'w-anim') {
+      if (activeWriter) { activeWriter.animateCharacter(); const st = $('#jpWStat'); if (st) st.textContent = 'Đang chạy thứ tự nét mẫu — quan sát rồi viết theo nhé.'; }
+      return;
+    }
+    if (a === 'w-next') {
+      activeWriter = null;
+      if (++P.i < P.writes.length) { P.wDone = false; saveDraft(); draw(); mountWriter(); return; }
+      return P.mode === 'intro' ? nextIntroSub() : nextSub();
+    }
+
     if (a === 'warn-drop' || a === 'warn-skip') {
       if (a === 'warn-drop') document.querySelectorAll('[data-drop]').forEach(c => { if (c.checked) J.drop(P.bad[+c.dataset.drop].hz); });
       save(); toast(a === 'warn-drop' ? 'Đã cập nhật cấp nhớ' : 'Giữ nguyên cấp nhớ'); P = null; location.hash = '#/'; return;
     }
-    if (a === 'known') { const w = P.batch[P.i]; J.known(w.hz); P.active = P.active.filter(x => x !== w); save(); toast(`Đã đánh dấu biết ${w.hz}`); }
+    if (a === 'known') {
+      const w = P.batch[P.i]; J.known(w.hz); P.active = P.active.filter(x => x !== w);
+      if (P.skippedKnown) P.skippedKnown.add(w.hz);
+      save(); toast(`Đã đánh dấu biết ${w.hz}`);
+    }
     if (a === 'known' || a === 'browse-next') {
+      P.showHv = false;
       if (++P.i >= P.batch.length) return startDrills();
-      draw(); return speak(P.batch[P.i].hz);
+      saveDraft(); draw(); return speak(P.batch[P.i].hz);
     }
     if (a === 'show') { P.shown = true; return draw(); }
     if (a === 'pick') {
@@ -291,7 +746,9 @@
       P.picked = +el.dataset.k; const ok = P.opts[P.picked] === q.w;
       grade(ok);
       if (ok) speak(q.kind === 'tr' ? q.w.s.zh : q.w.hz);
-      return draw();
+      draw();
+      if (ok) scheduleAuto(() => next());
+      return;
     }
     if (a === 'tile' || a === 'unpick') {
       const x = P.pool.find(t => t.i === +el.dataset.i);
@@ -305,6 +762,7 @@
     }
     if (a === 'next') return next();
   });
+
   document.addEventListener('submit', e => {
     if (!e.target.matches('[data-jp-form="dict"]')) return;
     e.preventDefault();
@@ -312,12 +770,40 @@
     const q = P.q[P.i], v = ($('#jpIn') || {}).value || '';
     P.typed = v;
     if (!v.trim()) return;
-    const ok = pyKey(v) === pyKey(q.w.py);
+    const ok = typeof pinyinMatch === 'function' && pinyinMatch(v, q.w.py, q.w.hz);
+    const sp = typeof spokenPy === 'function' ? spokenPy(q.w.py, q.w.hz) : '';
     P.done = true; P.msgOk = ok;
-    P.msg = ok ? '✓ Chính xác!' : `Đáp án: <b>${esc(q.w.py)}</b> (${esc(q.w.hz)}) — câu này sẽ hỏi lại ở cuối lượt`;
-    grade(ok); speak(q.w.hz); draw();
-    const b = $('.jp [data-jp="next"]'); b && b.focus();
+    P.msg = ok
+      ? `✓ Chính xác! ${pyHTML(q.w.py)}${sp ? ` <small>(đọc: ${esc(sp)})</small>` : ''}`
+      : `Đáp án: <b>${pyHTML(q.w.py)}</b>${sp ? ` <small>(đọc: ${esc(sp)})</small>` : ''} (${esc(q.w.hz)}) — câu này sẽ hỏi lại ở cuối lượt`;
+    if (P.mode === 'intro') {
+      if (ok) P.okCount++; else { P.mistakes++; P.q.push({ ...q }); }
+    } else {
+      grade(ok);
+    }
+    speak(q.w.hz); draw();
+    const b = $('.jp [data-jp="next"], .jp [data-jp="intro-qnext"]'); b && b.focus();
   });
 
-  routes.unshift([/^hoc\/(\d+)-(\d+)$/, m => startLearn(+m[1], +m[2])], [/^on\/(\d+)-(\d+)$/, m => startReview(+m[1], +m[2])]);
+  document.addEventListener('keydown', e => {
+    if (!P || !$('.jp') || ($('#modal') && !$('#modal').hidden)) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-3]$/.test(e.key)) {
+      const opts = $$('.jp .jp-opt:not(:disabled)');
+      const target = opts[+e.key - 1];
+      if (target) { e.preventDefault(); target.click(); return; }
+    }
+    if (e.key === 'Enter') {
+      cancelAuto();
+      const nxt = $('.jp [data-jp="next"], .jp [data-jp="intro-qnext"], .jp [data-jp="browse-next"], .jp [data-jp="intro-next"], .jp [data-jp="check-order"]:not(:disabled)');
+      if (nxt) { e.preventDefault(); nxt.click(); }
+    }
+  });
+  window.addEventListener('hashchange', cancelAuto);
+
+  routes.unshift(
+    [/^nhapmon\/(\d+)$/, m => startIntro(+m[1])],
+    [/^hoc\/(\d+)-(\d+)$/, m => startLearn(+m[1], +m[2])],
+    [/^on\/(\d+)-(\d+)$/, m => startReview(+m[1], +m[2])],
+  );
 })();

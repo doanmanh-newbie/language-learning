@@ -304,12 +304,14 @@ wordModal = async function (hz) {
   }
   const m = S.wordMemory[hz];
   const inFolders = Object.values(S.folders).filter(f => f.words.includes(hz)).map(f => f.name);
+  const hanChars = [...new Set([...hz].filter(c => HAN_RE.test(c)))];
   openModal(`<span class="eyebrow">${r.h3 || r.hsk ? `HSK ${(r.h3 || r.hsk) > 6 ? '7–9' : (r.h3 || r.hsk)}` : 'Từ điển'}${r.cl ? ` · lượng từ <span class="hz">${esc(r.cl)}</span>` : ''}${r.trad ? ` · phồn thể <span class="hz">${esc(r.trad)}</span>` : ''}</span>
-    <div class="row mt"><span class="hz" style="font-size:3.6rem;line-height:1.1">${esc(hz)}</span><div><div style="font-size:1.4rem">${pyHTML(r.py)}</div><div class="hv">${esc(r.hv || '')}</div></div></div>
+    <div class="row mt"><span class="hz" style="font-size:3.6rem;line-height:1.1">${esc(hz)}</span><div><div style="font-size:1.4rem">${pyHTML(r.py)}${spokenPy(r.py, hz) ? ` <small class="muted">(đọc: ${esc(spokenPy(r.py, hz))})</small>` : ''}</div><div class="hv">${esc(r.hv || '')}</div></div></div>
     <p style="font-size:1.1rem;font-weight:600;margin:10px 0" id="wmVi">${esc(r.vi || '')}</p>
-    <div class="row">${speakBtn(hz)}${local ? starBtn(hz) : ''}<button class="btn small" data-action="add-folder" data-hz="${esc(hz)}">＋ Thư mục</button><a class="btn small ghost" href="#/tools/write/${encodeURIComponent([...hz].find(c => HAN_RE.test(c)) || hz)}">✍ Vẽ nét</a>
-      <span class="muted" style="font-size:.85rem">${m ? `Hộp ${m.box + 1} · ôn ${m.due <= today() ? 'hôm nay' : m.due.split('-').reverse().join('/')}` : 'Chưa học'}${inFolders.length ? ' · 📁 ' + esc(inFolders.join(', ')) : ''}</span></div>
-    <h3 class="mt">Từng chữ</h3><div class="grid g2" style="gap:10px">${[...new Set([...hz].filter(c => HAN_RE.test(c)))].map(c => charInfoHTML(c, { words: false })).join('')}</div>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${speakBtn(hz)}${slowBtn(hz)}${local ? starBtn(hz) : ''}<button class="btn small" data-action="add-folder" data-hz="${esc(hz)}">＋ Thư mục</button>${hanChars.map(c => `<button class="btn small ghost" type="button" data-action="wm-stroke" data-c="${esc(c)}">▶ Xem nét ${esc(c)}</button>`).join('')}<a class="btn small ghost" href="#/tools/write/${encodeURIComponent(hanChars[0] || hz)}">✍ Tập viết</a>
+      <span class="muted" style="font-size:.85rem">${m ? `Hộp ${m.box + 1} · ôn ${wordIsDue(m) ? 'ngay' : (m.dueAt ? fmtDate(new Date(m.dueAt)) : m.due).split('-').reverse().join('/')}` : 'Chưa học'}${inFolders.length ? ' · 📁 ' + esc(inFolders.join(', ')) : ''}</span></div>
+    <div id="wmStrokeBox" hidden style="margin-top:12px;text-align:center"></div>
+    <h3 class="mt">Từng chữ</h3><div class="grid g2" style="gap:10px">${hanChars.map(c => charInfoHTML(c, { words: false })).join('')}</div>
     <h3 class="mt">Câu ví dụ</h3><div id="wmSent" class="muted">Đang tải…</div>`);
   const fill = list => {
     const el = $('#wmSent'); if (!el) return;
@@ -796,28 +798,8 @@ function drawDictation() {
     </div></div>`);
   if (!DT.checked) { setTimeout(() => speak(w.hz, .75), 250); $('#dtIn').focus(); } else $('#nextBtn').focus();
 }
-function checkPinyinInput(input, py) {
-  const raw = input.toLowerCase().replace(/u:/g, 'v').replace(/ü/g, 'v');
-  const plainIn = stripTone(raw).replace(/ü/g, 'v').replace(/[^a-z]/g, '');
-  const syl = py.split(' ');
-  const plainT = syl.map(s => stripTone(s.toLowerCase()).replace('ü', 'v')).join('');
-  if (plainIn !== plainT) return false;
-  const want = syl.map(toneOf);
-  if (!/[0-5]/.test(raw)) {  // gõ có dấu: thanh nằm ngay trong chữ cái
-    const got = [...raw].map(c => TONE_CH[c] || 0).filter(t => t >= 1 && t <= 4);
-    return want.filter(t => t < 5).join() === got.join();
-  }
-  // gõ số: đọc lần lượt từng âm tiết theo độ dài âm tiết đích, số (nếu có) phải đứng ngay sau
-  const lens = syl.map(s => stripTone(s.toLowerCase()).length), chars = [...raw.replace(/[^a-züv0-5]/g, '')];
-  let p = 0;
-  for (let i = 0; i < lens.length; i++) {
-    let n = 0;
-    while (n < lens[i] && p < chars.length) { if (/[a-züv]/.test(chars[p])) n++; else return false; p++; }
-    let t = 5;
-    if (p < chars.length && /[0-5]/.test(chars[p])) { t = +chars[p] || 5; p++; }
-    if (t !== want[i]) return false;
-  }
-  return p === chars.length;
+function checkPinyinInput(input, py, hz = '') {
+  return pinyinMatch(input, py, hz);
 }
 
 /* --- Viết từ trí nhớ --- */
@@ -1016,12 +998,14 @@ function viewScene(id) {
 const _viewReview = viewReview;
 viewReview = function () {
   const due = dueWords(), dc = dueChars(), learned = learnedWords();
+  const sagaDues = window.JOURNEY_APP && JOURNEY_APP.ready() ? JOURNEY_APP.dueMans() : [];
   const counts = Array(INTERVALS.length).fill(0);
   learned.forEach(w => counts[Math.min(INTERVALS.length - 1, S.wordMemory[w.hz].box)]++);
   const max = Math.max(1, ...counts);
   const acc = S.totalAttempts ? Math.round(S.totalCorrect / S.totalAttempts * 100) : 0;
-  const nextDays = range(1, 8).map(k => { const d = addDays(today(), k); return [d, learned.filter(w => S.wordMemory[w.hz].due === d).length]; });
-  render(`<div class="page-head"><div><span class="eyebrow">Phòng ôn tập · lặp lại ngắt quãng</span><h1>Ôn đúng lúc sắp quên</h1><p class="lead">Nhớ thì lên hộp và giãn lịch: 1 ngày → 3 ngày → 1 tuần → 2 tuần → 1 tháng → 2 tháng → 4 tháng. Quên thì về hộp đầu.</p></div></div>
+  const nextDays = range(1, 8).map(k => { const d = addDays(today(), k); return [d, learned.filter(w => { const wm = S.wordMemory[w.hz]; return (wm.dueAt ? fmtDate(new Date(wm.dueAt)) : wm.due) === d; }).length]; });
+  render(`<div class="page-head"><div><span class="eyebrow">Phòng ôn tập · lặp lại ngắt quãng</span><h1>Ôn đúng lúc sắp quên</h1><p class="lead">Ôn tại đây hay ôn trên bản đồ Hành trình đều cập nhật chung một lịch trí nhớ (20 phút → 10 giờ → 1 ngày → 3 ngày → 7 ngày → 21 ngày+).</p></div></div>
+    ${sagaDues.length ? `<div class="card" style="margin-bottom:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>⏰ ${sagaDues.length} màn Hành trình có từ đến hạn ôn</b><div class="muted">${sagaDues.slice(0, 4).map(m => JOURNEY_APP.label(m)).join(' · ')}${sagaDues.length > 4 ? '…' : ''}</div></div><a class="btn" href="#/on/${JOURNEY_APP.href(sagaDues[0])}">Ôn ${JOURNEY_APP.label(sagaDues[0])} →</a></div>` : ''}
     <div class="grid g4 rot">
       <div class="card"><span class="eyebrow">Từ đến hạn</span><div class="streak-num" style="margin:10px 0"><b style="color:var(--a)">${due.length}</b><span class="muted">thẻ</span></div>${due.length ? '<a class="btn" href="#/review/session">Ôn từ →</a>' : '<p class="muted" style="margin:0">Hết thẻ đến hạn.</p>'}</div>
       <div class="card"><span class="eyebrow">Chữ cần viết lại</span><div class="streak-num" style="margin:10px 0"><b style="color:var(--a)">${dc.length}</b><span class="muted">chữ</span></div><a class="btn ${dc.length ? '' : 'ghost'}" href="#/practice/recall">✍ Viết từ trí nhớ</a></div>
@@ -1153,6 +1137,13 @@ updateBadge = function () { const n = dueWords().length + dueChars().length, b =
 
 Object.assign(ACTIONS, {
   'add-folder': el => folderPicker(el.dataset.hz),
+  'wm-stroke': el => {
+    const box = $('#wmStrokeBox'), c = el.dataset.c;
+    if (!box || !c) return;
+    box.hidden = false;
+    box.innerHTML = `<div class="writer-box" id="wmWriter" style="margin:0 auto"></div><p class="muted" style="font-size:.84rem;margin:6px 0 0">Thứ tự nét của chữ <b class="hz">${esc(c)}</b> (lặp lại tự động)</p>`;
+    makeWriter($('#wmWriter'), c, { size: 190, outline: true, showChar: true }).then(w => w && w.loopCharacterAnimation());
+  },
   'fp-toggle': el => {
     const f = S.folders[el.dataset.f], hz = el.dataset.hz; if (!f) return;
     if (f.words.includes(hz)) { f.words = f.words.filter(x => x !== hz); save(); } else if (!addToFolder(el.dataset.f, hz)) return toast('Không thêm được từ này');
@@ -1217,7 +1208,7 @@ document.addEventListener('submit', e => {
   } else if (a === 'lf-dict') {
     if (DT.checked) return;
     const v = String(fd.get('py') || '').trim(); if (!v) return;
-    const w = DT.items[DT.i], ok = checkPinyinInput(v, w.py);
+    const w = DT.items[DT.i], ok = checkPinyinInput(v, w.py, w.hz);
     if (ok) DT.right++;
     S.totalAttempts++; if (ok) S.totalCorrect++; remember(w.hz, ok ? 'good' : 'again'); save();
     DT.checked = { ok, input: v }; drawDictation(); speak(w.hz);

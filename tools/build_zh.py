@@ -92,9 +92,30 @@ def nums_to_marks(py_num):
 
 
 def strip_tone(s):
+    # Đổi ü (kể cả ǖǘǚǜ) thành v TRƯỚC khi tách dấu: NFD sẽ xóa cả dấu hai chấm của ü (nǚ → nu).
+    s = re.sub('[üǖǘǚǜ]', 'v', re.sub('[ÜǕǗǙǛ]', 'V', unicodedata.normalize('NFC', s)))
     s = unicodedata.normalize('NFD', s)
-    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
-    return s.replace('ü', 'v')
+    return ''.join(c for c in s if unicodedata.category(c) != 'Mn')
+
+
+# Sửa tay pinyin sai trong nguồn (pinyin có dấu, cách nhau theo âm tiết; 儿 cuốn lưỡi viết 'r').
+PY_FIX = {
+    '不一会儿': 'bù yī huì r', '着眼于': 'zhuó yǎn yú',
+    '吧': 'ba', '吗': 'ma', '呢': 'ne', '啊': 'a', '的': 'de', '了': 'le', '着': 'zhe',
+}
+# Bổ sung nghĩa tiếng Việt & Hán Việt cho các mục từ ghép không có sẵn trong CVDICT.
+VI_FIX = {
+    '车上': 'trên xe', '这时候': 'lúc này', '送到': 'giao đến, đưa đến', '不一会儿': 'một lát sau, chẳng mấy chốc',
+    '不太': 'không quá, không lắm', '见过': 'đã từng gặp, đã từng thấy', '放到': 'đặt vào, để vào',
+    '能不能': 'có thể… không', '眼里': 'trong mắt', '有劲儿': 'có sức, sung sức; thú vị',
+    '城里': 'trong thành phố', '一番': 'một phen, một hồi', '很难说': 'khó mà nói trước',
+    '指着': 'chỉ vào; trông cậy vào', '致力于': 'dốc sức vào, cống hiến cho', '怀着': 'mang theo, ấp ủ (tâm trạng)',
+    '飞往': 'bay tới', '不肯': 'không chịu, không bằng lòng', '不如说': 'chi bằng nói là, đúng hơn là',
+    '趁着': 'nhân lúc, tranh thủ lúc', '不予': 'không cho phép, không cấp', '公益性': 'tính công ích',
+    '定为': 'ấn định là, quy định là', '不难': 'không khó', '不利于': 'bất lợi cho, có hại cho',
+    '难以想象': 'khó mà tưởng tượng nổi', '说起来': 'nói ra thì, nhắc tới thì', '着眼于': 'chú trọng vào, hướng tới',
+}
+HV_FIX = {'着眼于': 'trước nhãn ư', '照相机': 'chiếu tướng cơ'}
 
 
 def plain_py(py):
@@ -371,14 +392,17 @@ def main():
         else:
             py_num = ' '.join(syllables(raw_num))
         py = nums_to_marks(py_num).lower() if len(syllables(py_num)) == len(simp) else             re.sub(r'\s+', ' ', f['transcriptions']['pinyin'].strip()).lower()
+        if simp in PY_FIX:
+            py = PY_FIX[simp]
+            py_num = ' '.join(marks_to_num(x) for x in py.split())
         trad = f.get('traditional') or simp
         cur = curated.get(simp)
         cv = cv_lookup(by_simp, simp, py_num)
         if cur and plain_py(cur['py']) == plain_py(py):
             hvw, vi, en = cur['hv'], cur['vi'], ''
         else:
-            hvw = hv.word(simp, trad, py_num, [x['trad'] for x in by_simp.get(simp, [])])
-            vi = resolve_vi(cv, by_simp) if cv else ''
+            hvw = HV_FIX.get(simp) or hv.word(simp, trad, py_num, [x['trad'] for x in by_simp.get(simp, [])])
+            vi = VI_FIX.get(simp) or (resolve_vi(cv, by_simp) if cv else '')
             en = '' if vi else '; '.join(f['meanings'][:2])
         cl = '、'.join(dict.fromkeys((cv or {}).get('cl', [])))
         hsk_words.append({'hz': simp, 'py': py, 'hv': hvw, 'vi': vi, 'en': en, 'lv': lv,
@@ -500,15 +524,26 @@ def main():
              '（': '(', '）': ')', '…': '…', '—': '-', '《': '«', '》': '»'}
 
     def segment(s):
-        toks, i = [], 0
+        # Khớp dài nhất hai chiều, chọn cách tách ít mảnh hơn (hòa thì lấy chiều ngược):
+        # chiều xuôi tách 我没洗头发 thành 洗头|发 (fā), chiều ngược tách đúng 洗|头发 (tóufa).
+        fwd, i = [], 0
         while i < len(s):
             for L in range(min(6, len(s) - i), 0, -1):
                 t = s[i:i + L]
                 if L == 1 or t in word_py:
-                    toks.append(t)
+                    fwd.append(t)
                     i += L
                     break
-        return toks
+        bwd, j = [], len(s)
+        while j > 0:
+            for L in range(min(6, j), 0, -1):
+                t = s[j - L:j]
+                if L == 1 or t in word_py:
+                    bwd.insert(0, t)
+                    j -= L
+                    break
+        singles = lambda ts: sum(1 for t in ts if len(t) == 1)
+        return fwd if (len(fwd), singles(fwd)) < (len(bwd), singles(bwd)) else bwd
 
     def sent_py(toks):
         out = []
