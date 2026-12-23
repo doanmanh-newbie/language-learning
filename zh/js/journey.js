@@ -364,54 +364,20 @@
     }
     return d;
   };
-  const PROP_SETS = [
-    [['pencil-simple', '#d97706'], ['book-open', '#2f7fc1'], ['backpack', '#c94f3d'], ['chalkboard', '#2f7d4f'], ['star', '#d99b12'], ['tree', '#2f8f4e']],
-    [['graduation-cap', '#6b4f3b'], ['books', '#b84a39'], ['laptop', '#3d6fa8'], ['coffee', '#8b5a2b'], ['lamp', '#c48a14'], ['tree', '#2f8f4e']],
-    [['briefcase', '#3b5ba5'], ['buildings', '#2f6ca3'], ['laptop', '#3d6fa8'], ['calendar-blank', '#b8452e'], ['trophy', '#c48a14'], ['plant', '#2f7d6e']],
-  ];
-  const prop = ([name, color], x, y, size, tilt) => (window.SAGA_ICONS || {})[name]
-    ? `<span class="hj-prop" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${size}px;--ic:${color};transform:translate(-50%,-50%) rotate(${tilt}deg)" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor">${SAGA_ICONS[name]}</svg></span>` : '';
-  function decoFor(li, k, q) {
-    if (k % 3 !== 1) return '';
-    const r = rnd(li * 1000 + k * 37 + 11), set = PROP_SETS[Math.max(0, li)] || PROP_SETS[0];
-    const x = q.x > 50 ? 9 + 4 * r() : 87 + 4 * r();
-    const y = Math.max(8, Math.min(92, q.y + (r() - .5) * 2));
-    return prop(set[Math.floor(r() * set.length)], x, y, 26 + Math.round(r() * 8), Math.round((r() - .5) * 16));
-  }
   const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  function peaks(r, base, h, n, fill, op, id) {
-    let d = `M-5 ${base}`, x = -5;
-    for (let k = 0; k < n; k++) {
-      const w = 110 / n * (.7 + .6 * r()), ph = h * (.45 + .55 * r()), px = x + w * (.35 + .3 * r());
-      d += ` C${(x + w * .2).toFixed(1)} ${(base - ph * .2).toFixed(1)} ${(px - w * .12).toFixed(1)} ${(base - ph).toFixed(1)} ${px.toFixed(1)} ${(base - ph).toFixed(1)}`;
-      d += ` C${(px + w * .1).toFixed(1)} ${(base - ph * .9).toFixed(1)} ${(x + w * .8).toFixed(1)} ${(base - ph * .15).toFixed(1)} ${(x + w).toFixed(1)} ${base}`;
-      x += w;
-    }
-    return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fill}" stop-opacity="${op}"/><stop offset=".55" stop-color="${fill}" stop-opacity="${op * .45}"/><stop offset="1" stop-color="${fill}" stop-opacity="0"/></linearGradient><path d="${d} L105 ${base + 30} L-5 ${base + 30}Z" fill="url(#${id})"/>`;
-  }
-  function inkArt(t, i) {
-    const r = rnd(i * 97 + 13), id = 'hjk' + i;
-    const gate = t.kind === 'gate' ? `<g transform="translate(50 47) scale(.42)" fill="#2b2622"><rect x="-17" y="-13" width="2.2" height="17"/><rect x="14.8" y="-13" width="2.2" height="17"/><rect x="-7" y="-10" width="1.6" height="14"/><rect x="5.4" y="-10" width="1.6" height="14"/><path d="M-22 -14 Q0 -19 22 -14 L20 -12 Q0 -16 -20 -12Z"/><rect x="-15" y="-10" width="30" height="1.6"/><rect x="-4" y="-9" width="8" height="4" fill="#b8452e"/></g>` : '';
-    const pines = Array.from({ length: 6 }, () => {
-      const x = 4 + 92 * r(), y = 50 + 5 * r(), s = .6 + .6 * r();
-      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})"><path d="M0 0V-6" stroke="#2b2622" stroke-width=".35"/><path d="M-2.4 -2 0 -4 2.4 -2ZM-1.9 -3.6 0 -5.6 1.9 -3.6ZM-1.2 -5 0 -6.8 1.2 -5Z"/></g>`;
-    }).join('');
-    return `<svg class="hj-ink" viewBox="0 0 100 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="56" fill="#efe7d4"/>
-      <circle cx="${(68 + 18 * r()).toFixed(1)}" cy="${(9 + 4 * r()).toFixed(1)}" r="3.2" fill="#c4452c" opacity=".8"/>
-      ${peaks(r, 26, 18, 4, t.tint, .55, id + 'a')}${peaks(r, 38, 20, 5, t.tint, .8, id + 'b')}${peaks(r, 52, 16, 6, '#2e2c2a', .85, id + 'c')}
-      ${gate}<g fill="#2b2622" opacity=".85">${pines}</g></svg>`;
+  function decoFor(regionKey, li, k, q) {
+    // Lớp 2: Chỉ đặt prop trang trí nhỏ ở khoảng trống sát lề đối diện đường cong (pointer-events: none)
+    if (!window.SAGA_ASSETS || k % 3 !== 1) return '';
+    const r = rnd((li + 3) * 1000 + k * 37 + 11);
+    const x = q.x > 50 ? 7 + 4 * r() : 89 + 4 * r();
+    const y = Math.max(6, Math.min(94, q.y + (r() - .5) * 2));
+    return window.SAGA_ASSETS.propHTML(regionKey, Math.floor(r() * 12), x, y, 24 + Math.round(r() * 8), Math.round((r() - .5) * 14));
   }
   const dueIn = ms => { const d = ms - now(); if (d <= 0) return 'bây giờ'; if (d < HOUR) return `${Math.ceil(d / MIN)} phút nữa`; if (d < DAY) return `${Math.round(d / HOUR)} giờ nữa`; return `${Math.round(d / DAY)} ngày nữa`; };
 
-  let open = undefined, lastLv = null, lastStd = null; // open: -1 = Nhập môn, 0..2 = cấp I..III, 3+ = xem trước, null = thu gọn
-  function setOpen(i) {
-    open = i;
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!document.startViewTransition || calm) { viewJourney(); return Promise.resolve(); }
-    document.documentElement.classList.add('jh-vt');
-    const t = document.startViewTransition(viewJourney);
-    t.ready.catch(() => {});
-    return t.finished.finally(() => document.documentElement.classList.remove('jh-vt'));
+  function scrollToTier(i) {
+    const el = document.querySelector(`.hj-tier[data-tier="${i}"]`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function viewJourney() {
@@ -423,9 +389,6 @@
     }
     const g = st(), T = track(), p = pos(), done = p.m >= T.flat.length, inIntro = introActive();
     const cur = T.flat[Math.min(p.m, T.flat.length - 1)], lv = cur.lv, curI = inIntro ? -1 : lv.code - 1, nL = T.levels.length;
-    if (lastStd !== g.std) { open = inIntro ? -1 : null; lastStd = g.std; lastLv = null; }
-    if (open === undefined) open = inIntro ? -1 : null;
-    if (lastLv !== curI) { if (lastLv != null && open != null) open = curI; lastLv = curI; }
     const W0 = inIntro ? INTRO_WORLD : (WORLDS[lv.code - 1] || WORLDS[3]);
     const introDoneCount = INTRO_MANS.filter(x => g.intro.done[x.no]).length;
     const got = T.flat.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? manStars(m) : 0), 0);
@@ -444,32 +407,28 @@
 
     const lockSvg = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
     const checkSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>`;
-    const chevSvg = isOpen => `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(${isOpen ? 180 : 0}deg);transition:transform .2s"><path d="M5 8l5 5 5-5"/></svg>`;
+    const thumbOf = regKey => window.SAGA_ASSETS ? window.SAGA_ASSETS.worldThumbHTML(regKey) : '';
 
     const tier = X => {
-      const i = X.i, isOpen = open === i, dir = (i % 2 === 0 ? 1 : -1), s = lvState(i);
+      const i = X.i, dir = (i % 2 === 0 ? 1 : -1), s = lvState(i);
       const roadSvg = dPath => `<svg class="hj-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="hj-road-casing" d="${dPath}"/><path class="hj-road-line" d="${dPath}"/></svg>`;
 
       if (X.kind === 'intro') {
         const L = INTRO_MANS, n = L.length, cycles = 1;
         let deco = '';
-        const stones = isOpen ? L.map((im, k) => {
+        const stones = L.map((im, k) => {
           const t = (k + .5) / n, q = pt(t, dir, cycles, 22), ps = `left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%`;
           const ss = introState(im.no);
-          deco += decoFor(0, k, q);
+          deco += decoFor('intro', -1, k, q);
           const sideCls = q.x > 52 ? 'l' : 'r';
           const words = `<span class="hj-words ${sideCls}" aria-hidden="true">${esc(im.preview)}</span>`;
           return `<button class="hj-stone ${ss}" data-intro="${im.no}" style="${ps}" aria-label="Nhập môn ${im.code}: ${esc(im.title)}">
             <span class="hj-num">${ss === 'done' ? checkSvg : ss === 'lock' ? lockSvg : im.code}</span>
             ${ss === 'now' ? '<span class="hj-you">Bắt đầu ở đây</span>' : ''}${words}</button>`;
-        }).join('') : [0.28, 0.5, 0.72].map(t => {
-          const q = pt(t, dir, 1, 14);
-          return `<i class="hj-pebble ${s}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%"></i>`;
         }).join('');
-        const dPath = isOpen ? trail(dir, cycles, 22) : trail(dir, 1, 14);
-        return `<section class="hj-tier ${isOpen ? 'open' : 'folded'} ${s} world intro" data-tier="-1" style="--c:${INTRO_WORLD.c};--n:${n}">
+        return `<section class="hj-tier ${s} world intro" data-tier="-1" style="--c:${INTRO_WORLD.c};--n:${n}">
           <div class="hj-head-wrap">
-            <button class="hj-head" data-lv="-1" aria-expanded="${isOpen}">
+            <button type="button" class="hj-head" data-scroll-tier="-1">
               <span class="hj-seal brush" aria-hidden="true">拼</span>
               <span class="hj-head-txt">
                 <b>0 · ${INTRO_WORLD.place}</b>
@@ -477,46 +436,49 @@
               </span>
               <span class="hj-head-meta">
                 <span class="hj-meta-pill">${inIntro ? `${introDoneCount}/4 màn` : '✓ Xong'}</span>
-                <span class="hj-chev">${chevSvg(isOpen)}</span>
+                ${thumbOf('intro')}
               </span>
             </button>
-            ${isOpen && inIntro ? `<div class="hj-head-act"><button class="hj-gate" data-jh="skip-intro">⛩ Đã biết Pinyin? Vào thẳng I · HSK 1 →</button></div>` : ''}
+            ${inIntro ? `<div class="hj-head-act"><button class="hj-gate" data-jh="skip-intro">⛩ Đã biết Pinyin? Vào thẳng I · HSK 1 →</button></div>` : ''}
           </div>
           <div class="hj-body">
-            <div class="hj-trail">${roadSvg(dPath)}${deco}${stones}</div>
+            <div class="hj-layer-props" aria-hidden="true">${deco}</div>
+            <div class="hj-layer-path">${roadSvg(trail(dir, cycles, 22))}</div>
+            <div class="hj-layer-nodes">${stones}</div>
           </div>
         </section>`;
       }
 
       const real = X.kind === 'world';
-      const L = real ? X.l.mans : Array.from({ length: X.kind === 'gate' ? 3 : 5 }, (_, k) => ({ no: `${X.seal}${k + 1}`, title: X.kind === 'gate' ? GATE_STEPS[k] : `${X.name} · phần ${k + 1}` }));
+      const L = real ? X.l.mans : Array.from({ length: X.kind === 'gate' ? 3 : 3 }, (_, k) => ({ no: `${X.seal}${k + 1}`, title: X.kind === 'gate' ? GATE_STEPS[k] : `${X.name} · phần ${k + 1}` }));
       const W = real ? WORLDS[i] || WORLDS[3] : {};
+      const regionKey = real ? (X.l.isBct ? 'vanphong' : (W.region || 'tre')) : 'later';
       const placeName = real ? (X.l.isBct && W.bctPlace ? W.bctPlace : W.place) : '';
       const months = real ? (X.l.isBct && W.bctM ? W.bctM : W.m) : [14, 14];
       const inf = real ? { sub: `${X.l.tag} · ${X.l.n} từ · ${L.length} màn`, m: months } : laterInfo(X);
-      const n = L.length, cycles = isOpen ? cyclesOf(n) : 1, amp = isOpen ? 24 : 14;
+      const n = L.length, cycles = cyclesOf(n), amp = 24;
       let deco = '';
-      const stones = isOpen ? Array.from({ length: n }, (_, k) => {
+      const stones = Array.from({ length: n }, (_, k) => {
         const t = (k + .5) / n, q = pt(t, dir, cycles, amp), ps = `left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%`;
         const m = L[k];
         const sideCls = q.x > 52 ? 'l' : 'r';
         if (X.kind === 'gate') {
           return `<button class="hj-stone ${curI >= 3 ? 'done' : 'todo'}" data-gate-step="${k + 1}" style="${ps}" aria-label="${esc(m.title)}"><span class="hj-num">${curI >= 3 ? checkSvg : k + 1}</span><span class="hj-words ${sideCls}" aria-hidden="true">${esc(m.title)}</span></button>`;
         }
-        if (!real) return `<button class="hj-stone todo later" data-go="${esc(inf.go || '#/work')}" style="${ps}" aria-label="${esc(m.title)}"><span class="hj-num">${k + 1}</span></button>`;
+        if (!real) {
+          deco += decoFor('later', i, k, q);
+          return `<button class="hj-stone todo later" data-go="${esc(inf.go || '#/work')}" style="${ps}" aria-label="${esc(m.title)}"><span class="hj-num">${k + 1}</span><span class="hj-words ${sideCls}" aria-hidden="true">${esc(m.title)}</span></button>`;
+        }
         const ss = manState(m), stars = manStars(m), due = (ss === 'done' || ss === 'now') && dueWordsOf(m).length;
         const previewTxt = m.topic ? m.topic : m.words.slice(0, 3).map(w => w.hz).join(' ');
         const words = `<span class="hj-words ${sideCls}" aria-hidden="true">${esc(previewTxt)}</span>`;
-        deco += decoFor(i, k, q);
+        deco += decoFor(regionKey, i, k, q);
         const said = ss === 'done' ? `đã xong, ${stars}/6 sao${due ? ', cần ôn' : ''}` : ss === 'now' ? `đang học, bước ${p.sub}/${SUB_NAMES.length}` : ss === 'todo' ? 'màn tiếp theo' : 'chưa mở';
         return `<button class="hj-stone ${ss}${due ? ' due' : ''}" data-man="${href(m)}" style="${ps}" aria-label="Màn ${m.no}${m.topic ? ' (' + esc(m.topic) + ')' : ''}, ${said}">
           <span class="hj-num">${ss === 'done' && !due ? checkSvg : ss === 'lock' ? lockSvg : m.no}</span>
           ${ss === 'done' ? `<span class="hj-st" aria-hidden="true">★${stars}</span>` : ''}
           ${due ? '<span class="hj-due" aria-hidden="true">Ôn</span>' : ''}
           ${ss === 'now' ? '<span class="hj-you">Bạn ở đây</span>' : ''}${words}</button>`;
-      }).join('') : [0.28, 0.5, 0.72].map(t => {
-        const q = pt(t, dir, 1, 14);
-        return `<i class="hj-pebble ${s}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%"></i>`;
       }).join('');
 
       const title = real ? `${X.l.roman} · ${placeName}` : (inf.title || `${X.name} · ${X.hz}`);
@@ -525,15 +487,15 @@
       const lockedBadge = real && !(i <= Math.max(0, curI) + 1 || PREVIEW);
       const metaRight = real ? `★ ${lvStars(X.l)}/${L.length * 6}` : X.kind === 'gate' ? (sectOf() === 'bct' ? 'BCT' : 'HSK 4') : when(inf.m).replace(/^(Tháng|Mốc tháng) /, 'T');
 
-      const sect = (isOpen && X.kind === 'gate') || (isOpen && X.isBranch) ? `<div class="hj-sect" role="group" aria-label="Chọn nhánh chuyên sâu">
+      const sect = X.kind === 'gate' || X.isBranch ? `<div class="hj-sect" role="group" aria-label="Chọn nhánh chuyên sâu">
           <button data-sect="bct" aria-pressed="${sectOf() === 'bct'}"><b>💼 Công việc · BCT (A)</b><small>329 từ thương mại · 25 màn công sở</small></button>
           <button data-sect="hsk" aria-pressed="${sectOf() === 'hsk'}"><b>🎓 Chứng chỉ HSK 4</b><small>${TR[g.std].levels[3].n} từ HSK 4 · ${TR[g.std].levels[3].mans.length} màn</small></button></div>` : '';
-      const laterCta = isOpen && !real && inf.go ? `<div class="hj-head-act"><a class="hj-gate" href="${inf.go}" style="text-decoration:none">${esc(inf.goLabel || 'Mở học liệu có sẵn →')}</a></div>` : '';
-      const jumpCta = isOpen && nx && i === curI ? `<div class="hj-head-act"><button class="hj-gate" data-jh="gate">⛩ Thi nhảy cóc sang ${nx.roman} · ${nx.tag}</button></div>` : '';
+      const laterCta = !real && inf.go ? `<div class="hj-head-act"><a class="hj-gate" href="${inf.go}" style="text-decoration:none">${esc(inf.goLabel || 'Mở học liệu có sẵn →')}</a></div>` : '';
+      const jumpCta = nx && i === curI ? `<div class="hj-head-act"><button class="hj-gate" data-jh="gate">⛩ Thi nhảy cóc sang ${nx.roman} · ${nx.tag}</button></div>` : '';
 
-      return `<section class="hj-tier ${isOpen ? 'open' : 'folded'} ${s} ${X.kind}${X.isBranch ? ' branch' : ''}" data-tier="${i}" style="--c:${real ? W.c : X.c};--n:${n}">
+      return `<section class="hj-tier ${s} ${X.kind}${X.isBranch ? ' branch' : ''}" data-tier="${i}" style="--c:${real ? W.c : X.c};--n:${n}">
         <div class="hj-head-wrap">
-          <button class="hj-head ${lockedBadge ? 'locked' : ''}" data-lv="${i}" aria-expanded="${isOpen}">
+          <button type="button" class="hj-head ${lockedBadge ? 'locked' : ''}" data-scroll-tier="${i}">
             <span class="hj-seal brush" aria-hidden="true">${lockedBadge ? lockSvg : seal}</span>
             <span class="hj-head-txt">
               <b>${title}</b>
@@ -541,13 +503,15 @@
             </span>
             <span class="hj-head-meta">
               <span class="hj-meta-pill">${metaRight}</span>
-              <span class="hj-chev">${chevSvg(isOpen)}</span>
+              ${real ? thumbOf(regionKey) : ''}
             </span>
           </button>
           ${sect}${laterCta}${jumpCta}
         </div>
         <div class="hj-body">
-          <div class="hj-trail">${roadSvg(trail(dir, cycles, amp))}${deco}${stones}</div>
+          <div class="hj-layer-props" aria-hidden="true">${deco}</div>
+          <div class="hj-layer-path">${roadSvg(trail(dir, cycles, amp))}</div>
+          <div class="hj-layer-nodes">${stones}</div>
         </div>
       </section>`;
     };
@@ -578,7 +542,7 @@
       ${inIntro ? `<div class="hj-duebar calm">👋 Mới học tiếng Trung? Học 4 màn Pinyin & nét chữ bên dưới — hoặc <button class="hj-inline-link" data-jh="skip-intro">vào thẳng HSK 1</button> · <a class="hj-inline-link" href="#/dauvao">🎯 Kiểm tra trình độ (3 phút) →</a></div>`
         : dues.length ? `<a class="hj-duebar ${block ? 'block' : ''}" href="#/on/${href(firstDue)}">⏰ ${dues.length} màn đến hạn ôn${block ? ' · phải ôn trước khi học màn mới' : ` · ôn ${label(firstDue)}`} →</a>`
         : nd < Infinity ? `<p class="hj-duebar calm">Lần ôn tới: ${dueIn(nd)}</p>` : ''}
-      <nav class="hj-rail" aria-label="Chọn chặng">${tiers.slice().reverse().map(X => `<button data-lv="${X.i}" class="${X.i === open ? 'on' : ''} ${lvState(X.i)} ${X.kind === 'intro' ? 'world' : X.kind}" title="${X.kind === 'intro' ? '0 · Nhập môn Pinyin & Nét chữ' : X.kind === 'world' ? `${X.l.roman} · ${X.l.tag}` : X.name}">${X.kind === 'intro' ? '拼' : X.kind === 'world' ? (X.l.isBct ? '商' : X.l.roman) : X.seal}</button>`).join('')}</nav>
+      <nav class="hj-rail" aria-label="Cuộn nhanh tới chặng">${tiers.slice().reverse().map(X => `<button type="button" data-scroll-tier="${X.i}" class="${X.i === curI ? 'now' : ''} ${lvState(X.i)} ${X.kind === 'intro' ? 'world' : X.kind}" title="${X.kind === 'intro' ? '0 · Nhập môn Pinyin & Nét chữ' : X.kind === 'world' ? `${X.l.roman} · ${X.l.tag}` : X.name}">${X.kind === 'intro' ? '拼' : X.kind === 'world' ? (X.l.isBct ? '商' : X.l.roman) : X.seal}</button>`).join('')}</nav>
       <div class="hj-world">${tiers.slice().reverse().map(tier).join('')}</div>
       <div class="hj-go">
         <span class="hj-ic hz" aria-hidden="true">${inIntro ? '拼' : esc(cur.words[0].hz.slice(0, 1))}</span>
@@ -593,8 +557,7 @@
 
     const world = $('.hj-world');
     const focus = () => {
-      const ob = open != null && world.querySelector(`.hj-tier[data-tier="${open}"]`);
-      const n = ob ? ob.querySelector('.hj-stone.now') || ob : world.querySelector(`.hj-tier[data-tier="${curI}"]`);
+      const n = world.querySelector('.hj-stone.now') || world.querySelector(`.hj-tier[data-tier="${curI}"]`);
       if (n) n.scrollIntoView({ block: 'center', behavior: 'instant' });
     };
     focus(); requestAnimationFrame(focus);
@@ -621,37 +584,26 @@
 
   document.addEventListener('click', e => {
     if (!e.target.closest('.hj') || !DATA) return;
-    const T = track(), p = pos(), inIntro = introActive();
-    const curI = inIntro ? -1 : T.flat[Math.min(p.m, T.flat.length - 1)].lv.code - 1;
+    const T = track(), inIntro = introActive();
+    const curI = inIntro ? -1 : T.flat[Math.min(pos().m, T.flat.length - 1)].lv.code - 1;
     if (e.target.closest('[data-jh="skip-intro"]')) {
-      skipIntro(); open = 0; toast('Đã mở Cấp I · HSK 1! Bạn vẫn có thể xem lại Nhập môn Pinyin bất cứ lúc nào.');
+      skipIntro(); toast('Đã mở Cấp I · HSK 1! Bạn vẫn có thể xem lại Nhập môn Pinyin bất cứ lúc nào.');
       return viewJourney();
     }
-    if (e.target.closest('[data-jh="fold"]')) return setOpen(open === curI ? null : curI);
     const sd = e.target.closest('[data-std]');
     if (sd) { st().std = sd.dataset.std; save(); return viewJourney(); }
-    const cta = e.target.closest('.hj-btn.go');
-    if (cta && open !== curI) { e.preventDefault(); const h = cta.getAttribute('href');
-      return setOpen(curI).then(() => { location.hash = h; }); }
     if (e.target.closest('[data-jh="gate"]')) { const nx = T.levels[Math.max(0, curI) + 1]; if (nx) location.hash = `#/nhay/${nx.code}`; return; }
     const sb = e.target.closest('[data-sect]');
     if (sb) {
       st().sect = sb.dataset.sect; save();
       toast(st().sect === 'bct' ? 'Đã chuyển Cấp IV sang nhánh Tiếng Trung Công việc · BCT (A)' : 'Đã chuyển Cấp IV sang nhánh Chứng chỉ HSK 4');
-      return setOpen(open === -2 ? 3 : open);
+      viewJourney();
+      return scrollToTier(3);
     }
     const gs = e.target.closest('[data-gate-step]');
-    if (gs) return setOpen(3);
-    const b = e.target.closest('[data-lv]');
-    if (b) {
-      const i = +b.dataset.lv;
-      if (i === -1 || i === -2) return setOpen(open === i ? null : i);
-      const L = T.levels[i];
-      if (!L || i <= curI || PREVIEW) return setOpen(open === i ? null : i);
-      if (inIntro && i === 0) return setOpen(open === 0 ? null : 0);
-      if (i === curI + 1) { location.hash = `#/nhay/${L.code}`; return; }
-      return toast(`🔒 Cấp ${L.roman} (${L.tag}) mở sau cấp ${T.levels[i - 1].roman} — hoặc mở từng cấp để thi nhảy cóc`);
-    }
+    if (gs) return scrollToTier(3);
+    const sc = e.target.closest('[data-scroll-tier]');
+    if (sc) return scrollToTier(sc.dataset.scrollTier);
     const introStone = e.target.closest('[data-intro]');
     if (introStone) return showIntroSheet(+introStone.dataset.intro);
     const nd = e.target.closest('.hj-stone');

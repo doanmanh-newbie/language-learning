@@ -90,21 +90,24 @@
 .hj-duebar.block { background: #dc2626; color: #fff; border-color: #b91c1c; }
 .hj-duebar.calm { background: var(--hj-card); color: var(--hj-ink); border-color: var(--hj-card-border); }
 
-/* Vùng bản đồ chính: tách rõ safe-area bên phải để rail điều hướng không bao giờ che chữ */
+/* Vùng bản đồ chính: tách rõ safe-area bên phải (>= rộng rail + khoảng đệm) & đáy (không che node cuối) */
 .hj-world {
   position: relative;
-  max-width: 720px;
+  max-width: 740px;
   margin: 0 auto;
-  padding: 6px 58px 24px 14px;
+  padding: 8px 88px 128px 24px;
 }
 
-/* Chặng (Tier): không đường cắt ngang, không đổi lưới nền, phân vùng bằng chuyển sắc mềm */
+/* Chặng (Tier): luôn mở sẵn liền mạch, không đường cắt ngang, tối ưu hiệu năng cuộn */
 .hj-tier {
   position: relative;
   display: flex;
   flex-direction: column;
   margin: 0;
   padding: 0;
+  scroll-margin-top: 72px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
   background: radial-gradient(ellipse 85% 65% at 50% 50%, color-mix(in srgb, var(--c) 8%, transparent), transparent 72%);
 }
 
@@ -148,18 +151,23 @@
   display: block; font-size: .75rem; font-weight: 700; color: var(--hj-mute); margin-top: 2px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.hj-head-meta { display: flex; align-items: center; gap: 6px; flex: none; }
+.hj-head-meta { display: flex; align-items: center; gap: 8px; flex: none; }
 .hj-meta-pill {
   font-size: .74rem; font-weight: 900; padding: 4px 9px; border-radius: 999px;
   background: color-mix(in srgb, var(--c) 12%, transparent);
   color: color-mix(in srgb, var(--c) 85%, #111);
   white-space: nowrap;
 }
-.hj-chev {
-  width: 28px; height: 28px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: rgba(148, 163, 184, .14); color: var(--hj-mute);
+/* Tranh minh họa vùng từ Asset Manifest (zh/img/worlds/w1..w4.webp) + fallback vector an toàn */
+.hj-thumb {
+  width: 56px; height: 40px; border-radius: 12px; overflow: hidden; flex: none;
+  display: grid; place-items: center; position: relative;
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  border: 1.5px solid color-mix(in srgb, var(--c) 28%, var(--hj-card-border));
 }
+.hj-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hj-thumb-fb { width: 22px; height: 22px; color: var(--c); display: grid; place-items: center; }
+.hj-thumb-fb svg { width: 100%; height: 100%; display: block; }
 .hj-head-act { display: flex; justify-content: center; margin-top: 10px; }
 .hj-gate {
   display: inline-flex; align-items: center; gap: 6px;
@@ -184,16 +192,16 @@
 .hj-sect b { display: block; font-size: .86rem; }
 .hj-sect small { display: block; font-size: .72rem; font-weight: 700; color: var(--hj-mute); margin-top: 2px; }
 
-/* Thân chặng chứa đường cong liên tục & các node */
+/* Thân chặng luôn mở sẵn, tách rõ 3 lớp: (1) nền .hj/.hj-tier, (2) .hj-layer-props (pointer-events:none), (3) .hj-layer-path + .hj-layer-nodes */
 .hj-body {
   position: relative;
   width: 100%;
-  height: 78px; /* Gọn khi thu gọn nhưng vẫn nối liền đường đi xuyên suốt */
+  height: max(240px, calc(var(--n) * 76px + 52px));
 }
-.hj-tier.open .hj-body {
-  height: max(360px, calc(var(--n) * 78px + 68px));
-}
-.hj-trail { position: absolute; inset: 0; }
+.hj-layer-props, .hj-layer-path, .hj-layer-nodes { position: absolute; inset: 0; }
+.hj-layer-props { z-index: 1; pointer-events: none; overflow: hidden; }
+.hj-layer-path { z-index: 2; pointer-events: none; }
+.hj-layer-nodes { z-index: 3; }
 .hj-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .hj-road-casing {
   fill: none; stroke: var(--hj-road-casing); stroke-width: 18;
@@ -356,18 +364,19 @@
 html.jh-vt::view-transition-group(*) { animation-duration: .35s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
 
 @media (min-width: 900px) {
-  .hj-world { padding: 8px 76px 28px 24px; }
-  .hj-rail { right: 20px; }
+  .hj-world { padding: 8px 88px 128px 24px; }
+  .hj-rail { right: 18px; }
   .hj-head-txt b { font-size: 1.04rem; }
 }
 @media (max-width: 820px) {
-  .hj { margin: -26px -16px -110px; padding-bottom: 104px; }
+  .hj { margin: -26px -16px -110px; padding-bottom: 110px; }
   .hj-go { bottom: calc(74px + env(safe-area-inset-bottom)); }
   .hj-rail { top: 48%; right: 6px; }
-  .hj-world { padding: 4px 48px 20px 10px; }
+  .hj-world { padding: 6px 64px 164px 10px; }
 }
 @media (max-width: 460px) {
   .hj-sect { grid-template-columns: 1fr; }
+  .hj-thumb { width: 44px; height: 34px; border-radius: 10px; }
   .hj-meta-pill { display: none; }
 }
 

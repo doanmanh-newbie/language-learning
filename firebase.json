@@ -15,6 +15,7 @@
       "server/**",
       "functions/**",
       "supabase/**",
+      "gamedev-repos/**",
       "_bmad/**",
       "design/**",
       "docs/**",
