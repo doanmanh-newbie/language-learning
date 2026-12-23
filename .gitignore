@@ -35,3 +35,4 @@ functions/*.local
 .firebase/
 .playwright-mcp/
 node_modules/
+gamedev-repos/

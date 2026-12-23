@@ -28,29 +28,35 @@
     const st = document.createElement('style');
     st.id = 'hfDevCss';
     st.textContent = `
-      .hf-devbar{position:fixed;top:60px;left:12px;z-index:95;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-        background:#111827e8;color:#f9fafb;border:1.5px solid #f59e0b;border-radius:12px;padding:5px 9px;
-        font-family:"Nunito",system-ui,sans-serif;font-size:.74rem;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.28);backdrop-filter:blur(6px)}
-      .hf-devbar a,.hf-devbar button{background:#1f2937;color:#fef3c7;border:1px solid #374151;border-radius:8px;padding:3px 7px;
+      .hf-devbar{position:fixed;bottom:16px;right:16px;z-index:85;display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:calc(100vw - 32px);
+        background:#111827e8;color:#f9fafb;border:1.5px solid #f59e0b;border-radius:12px;padding:4px 8px;
+        font-family:"Nunito",system-ui,sans-serif;font-size:.72rem;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.28);backdrop-filter:blur(6px)}
+      .hf-devbar a,.hf-devbar button{background:#1f2937;color:#fef3c7;border:1px solid #374151;border-radius:8px;padding:4px 8px;min-height:28px;
         font:inherit;cursor:pointer;text-decoration:none;white-space:nowrap}
       .hf-devbar button:hover,.hf-devbar a:hover{background:#374151;border-color:#f59e0b}
       .hf-devbar .dev-tag{color:#fbbf24;margin-right:2px}
-      @media (max-width:820px){.hf-devbar{top:56px;left:8px;max-width:calc(100% - 60px)}}
+      .hf-devbar.mini{padding:4px 6px}
+      @media (max-width:820px){.hf-devbar{bottom:calc(72px + env(safe-area-inset-bottom));right:10px;max-width:calc(100vw - 20px)}}
     `;
     document.head.appendChild(st);
   }
 
+  let barCollapsed = false;
   function renderBar() {
     const old = document.getElementById('hfDevBar');
     if (old) old.remove();
     if (!isDevOn()) return;
     ensureStyle();
     const inPlay = /^#\/(nhapmon|hoc|on)\//.test(location.hash);
+    const inReview = /^#\/review\/session/.test(location.hash);
     const bar = document.createElement('div');
     bar.id = 'hfDevBar';
-    bar.className = 'hf-devbar';
-    bar.innerHTML = `<span class="dev-tag">🧪 DEV</span>
+    bar.className = 'hf-devbar' + (barCollapsed ? ' mini' : '');
+    bar.innerHTML = barCollapsed
+      ? `<button type="button" data-dev="toggle-bar" title="Mở thanh Dev">🧪 DEV</button>`
+      : `<button type="button" data-dev="toggle-bar" class="dev-tag" title="Thu gọn thanh Dev" style="background:transparent;border:0;padding:2px 4px">🧪 DEV</button>
       ${inPlay ? '<button type="button" data-dev="skip-step">⏭ Bỏ qua bước</button><button type="button" data-dev="complete-man">✓ Xong màn ngay</button>' : ''}
+      ${inReview ? '<button type="button" data-dev="skip-review">⏭ Bỏ qua thẻ</button>' : ''}
       <a href="#/dev">Bảng QA</a>
       <a href="#/">Map</a>
       <button type="button" data-dev="off" title="Tắt chế độ Dev">✕</button>`;
@@ -87,28 +93,28 @@
       <div class="card section">
         <h3>1. Bỏ qua cách học & Nhảy nhanh trạng thái tiến độ</h3>
         <div class="row mt" style="flex-wrap:wrap;gap:8px">
-          <button class="btn small" type="button" data-dev="jump" data-lv="0" data-man="1">0 · Nhập môn</button>
-          <button class="btn small" type="button" data-dev="jump" data-lv="1" data-man="1">I · HSK 1 (Màn 1)</button>
-          <button class="btn small" type="button" data-dev="jump" data-lv="2" data-man="1">II · HSK 2 (Màn 1)</button>
-          <button class="btn small" type="button" data-dev="jump" data-lv="3" data-man="1">III · HSK 3 (Màn 1)</button>
-          <button class="btn small" type="button" data-dev="jump-branch" data-sect="hsk">IV · HSK 4 (Màn 1)</button>
-          <button class="btn small" type="button" data-dev="jump-branch" data-sect="bct">IV · BCT (A) (Màn 1)</button>
+          <button class="btn small" type="button" data-dev="jump" data-lv="0" data-man="1">P0 · Nhập môn</button>
+          <button class="btn small" type="button" data-dev="jump" data-lv="1" data-man="1">H1 · Màn ${tr && tr.levels[0] ? tr.levels[0].mans[0].no : 1}</button>
+          <button class="btn small" type="button" data-dev="jump" data-lv="2" data-man="1">H2 · Màn ${tr && tr.levels[1] ? tr.levels[1].mans[0].no : 52}</button>
+          <button class="btn small" type="button" data-dev="jump" data-lv="3" data-man="1">H3 · Màn ${tr && tr.levels[2] ? tr.levels[2].mans[0].no : 127}</button>
+          <button class="btn small" type="button" data-dev="jump-branch" data-sect="hsk">H4 · Màn ${tr && tr.levels[3] ? tr.levels[3].mans[0].no : 222}</button>
+          <button class="btn small" type="button" data-dev="jump-branch" data-sect="bct">BCT (A) · Màn ${tr && tr.levels[3] ? tr.levels[3].mans[0].no : 222}</button>
         </div>
         <div class="row mt" style="flex-wrap:wrap;gap:8px">
           <button class="btn ghost small" type="button" data-dev="make-due">⏰ Giả lập 5 màn đến hạn ôn</button>
-          <button class="btn ghost small" type="button" data-dev="clear-due">✓ Gỡ toàn bộ hạn ôn</button>
+          <button class="btn ghost small" type="button" data-dev="seed-mix-due">🎯 12 từ + 5 chữ đến hạn</button>
+          <button class="btn ghost small" type="button" data-dev="seed-backlog">📚 65 từ tồn đọng (Backlog)</button>
+          <button class="btn ghost small" type="button" data-dev="clear-due">✓ Gỡ toàn bộ hạn ôn (0 thẻ)</button>
+          <button class="btn ghost small" type="button" data-dev="audit-srs">🔍 Kiểm tra đồng bộ SRS</button>
           <button class="btn ghost small" type="button" data-dev="boost-xp">🔥 +500 XP & Streak 7 ngày</button>
           <button class="btn ghost small" style="color:var(--bad)" type="button" data-dev="reset-all">🗑 Reset tiến độ trắng (Test người mới)</button>
         </div>
       </div>
 
       <div class="card section">
-        <h3>2. Mở thẳng màn học bất kỳ (bỏ qua khóa)</h3>
+        <h3>2. Mở thẳng màn học bất kỳ theo số màn nối tiếp (1–${tr ? tr.flat.length : 318})</h3>
         <form data-dev-open="1" class="row mt" style="flex-wrap:wrap;gap:8px;align-items:center">
-          <label>Cấp <select name="lv" class="tool-input" style="width:auto;display:inline-block;padding:6px 10px">
-            <option value="1">I · HSK 1</option><option value="2">II · HSK 2</option><option value="3">III · HSK 3</option><option value="4">IV · HSK 4 / BCT</option>
-          </select></label>
-          <label>Màn số <input name="man" type="number" min="1" max="100" value="1" class="tool-input" style="width:90px;display:inline-block;padding:6px 10px"></label>
+          <label>Màn số <input name="seq" type="number" min="1" max="${tr ? tr.flat.length : 318}" value="52" class="tool-input" style="width:100px;display:inline-block;padding:6px 10px"></label>
           <button class="btn small" type="submit">Vào học thử →</button>
         </form>
       </div>
@@ -134,14 +140,23 @@
     const f = e.target.closest('[data-dev-open]');
     if (!f) return;
     e.preventDefault();
-    const lv = +f.lv.value || 1, man = Math.max(1, +f.man.value || 1);
-    location.hash = `#/hoc/${lv}-${man}`;
+    const seq = Math.max(1, +f.seq.value || 1);
+    location.hash = `#/hoc/${seq}`;
   });
 
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-dev]');
     if (!el) return;
     const act = el.dataset.dev;
+    if (act === 'toggle-bar') {
+      barCollapsed = !barCollapsed;
+      renderBar();
+      return;
+    }
+    if (act === 'skip-review') {
+      if (window.HF_DEV_REVIEW && window.HF_DEV_REVIEW.skip()) toast('Dev: Đã bỏ qua thẻ ôn ⏭');
+      return;
+    }
     if (act === 'off') {
       setDevOn(false);
       toast('Đã tắt chế độ Dev');
@@ -188,14 +203,68 @@
       toast('Dev: Đã tạo 5 màn đến hạn ôn ⏰');
       return viewDev();
     }
+    if (act === 'seed-mix-due') {
+      const tr = J.track(), past = Date.now() - 3600e3, future = Date.now() + 7 * 86400e3, g = J.st();
+      g.intro.m = J.INTRO_MANS.length;
+      if (J.pos().m < 3) J.placeAt(1, 4, false);
+      for (const hz of Object.keys(g.mem || {})) {
+        g.mem[hz].d = future;
+        if (S.wordMemory[hz]) { S.wordMemory[hz].dueAt = future; S.wordMemory[hz].due = fmtDate(new Date(future)); }
+      }
+      for (const hz of Object.keys(S.wordMemory || {})) {
+        S.wordMemory[hz].dueAt = future; S.wordMemory[hz].due = fmtDate(new Date(future));
+      }
+      const ws = tr.flat.slice(0, 3).flatMap(m => m.words).slice(0, 12);
+      ws.forEach((w, idx) => {
+        const lv = (idx % 3) + 1;
+        g.mem[w.hz] = { l: lv, d: past };
+        S.wordMemory[w.hz] = { box: lv - 1, due: today(), dueAt: past };
+      });
+      S.charMemory = S.charMemory || {};
+      ['一', '人', '口', '大', '学'].forEach(c => { S.charMemory[c] = { box: 0, due: today() }; });
+      save(); if (typeof updateBadge === 'function') updateBadge();
+      toast('Dev: Đã tạo đúng 12 từ + 5 chữ đến hạn ôn');
+      return viewDev();
+    }
+    if (act === 'seed-backlog') {
+      const tr = J.track(), past = Date.now() - 7200e3, g = J.st();
+      g.intro.m = J.INTRO_MANS.length;
+      if (J.pos().m < 7) J.placeAt(1, 8, false);
+      tr.flat.slice(0, 7).flatMap(m => m.words).slice(0, 65).forEach((w, idx) => {
+        const lv = (idx % 4) + 1;
+        g.mem[w.hz] = { l: lv, d: past };
+        S.wordMemory[w.hz] = { box: lv - 1, due: today(), dueAt: past };
+      });
+      save(); if (typeof updateBadge === 'function') updateBadge();
+      toast('Dev: Đã tạo 65 từ tồn đọng (Backlog)');
+      return viewDev();
+    }
+    if (act === 'audit-srs') {
+      const g = J.st();
+      const sagaKeys = Object.keys(g.mem || {});
+      const wmKeys = Object.keys(S.wordMemory || {});
+      let drift = 0;
+      for (const hz of sagaKeys) {
+        const sm = g.mem[hz], wm = S.wordMemory[hz];
+        if (!wm || wm.box !== sm.l - 1 || wm.dueAt !== sm.d) drift++;
+      }
+      toast(`SRS Audit: Saga=${sagaKeys.length} · WM=${wmKeys.length} · Lệch=${drift}`);
+      return;
+    }
     if (act === 'clear-due') {
       const g = J.st(), future = Date.now() + 7 * 86400e3;
       for (const hz of Object.keys(g.mem || {})) {
         g.mem[hz].d = future;
         if (S.wordMemory[hz]) { S.wordMemory[hz].dueAt = future; S.wordMemory[hz].due = fmtDate(new Date(future)); }
       }
+      for (const hz of Object.keys(S.wordMemory || {})) {
+        S.wordMemory[hz].dueAt = future; S.wordMemory[hz].due = fmtDate(new Date(future));
+      }
+      for (const c of Object.keys(S.charMemory || {})) {
+        S.charMemory[c].due = fmtDate(new Date(future));
+      }
       save(); if (typeof updateBadge === 'function') updateBadge();
-      toast('Dev: Đã gỡ toàn bộ hạn ôn ✓');
+      toast('Dev: Đã gỡ toàn bộ hạn ôn (0 thẻ) ✓');
       return viewDev();
     }
     if (act === 'boost-xp') {

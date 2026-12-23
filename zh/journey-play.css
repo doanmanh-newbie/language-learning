@@ -3,403 +3,411 @@
 .brush { font-family: "Ma Shan Zheng", serif; font-weight: 400; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- Bản đồ Hành trình liền mạch (Single Continuous Canvas) ----------
-   Một bề mặt nền thống nhất chuyển màu mềm theo độ cao (chân núi Nhập môn → đỉnh HSK 7–9),
-   đường đi cong liên tục nối giữa mọi chặng, thẻ chặng neo theo luồng dạng accordion,
-   và vùng an toàn bên phải tách hẳn với rail điều hướng. */
+/* ---------- Bản đồ Hành trình Saga Map chia chặng (~10 màn/chặng) ----------
+   Full-bleed cảnh nền nhiều lớp trải rộng 100% trên màn hình máy tính, 0 tràn ngang trên điện thoại,
+   linh vật Gấu trúc HánFlash tại bài hiện tại, 4 trạng thái node (>= 44px) + 1–3 sao,
+   thanh cấp độ thống nhất (P0, H1..H7+), tiêu đề động và thẻ đáy tự thu gọn khi cuộn. */
 .hj {
-  --hj-surface: linear-gradient(180deg,
-    #dce4f4 0%,
-    #dcece5 18%,
-    #d7ede4 34%,
-    #dbeaf7 52%,
-    #f6e8d1 68%,
-    #e2f0cf 85%,
-    #fdf0d7 100%);
   --hj-card: rgba(255, 255, 255, .95);
-  --hj-card-border: rgba(45, 55, 72, .13);
-  --hj-ink: #1f2937;
-  --hj-mute: #525e6f;
-  --hj-road-casing: rgba(255, 255, 255, .9);
-  --hj-road-line: rgba(100, 116, 139, .45);
-  margin: -40px calc(-1 * clamp(18px, 4vw, 56px)) -80px;
+  --hj-card-border: rgba(31, 41, 55, .13);
+  --hj-ink: #1e293b;
+  --hj-mute: #475569;
+  --hj-road-casing: rgba(255, 255, 255, .92);
+  --hj-road-line: rgba(71, 85, 105, .45);
   position: relative;
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
-  background: var(--hj-surface);
+  background: #e6f5dc;
   color: var(--hj-ink);
   font-family: "Nunito", system-ui, sans-serif;
   overflow-x: clip;
-  padding-bottom: 32px;
+  padding-bottom: 0;
 }
 .hj :where(button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
 .hj :focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
 .hj-btn.go { text-decoration: none; }
 
-/* Thanh đỉnh gọn, trong suốt mờ */
+/* Thanh đỉnh sticky: tiêu đề đổi động theo chặng đang xem */
 .hj-top {
-  position: sticky; top: 0; z-index: 30;
-  width: 0; min-width: 100%;
+  position: sticky; top: 0; z-index: 35;
+  width: 100%;
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  padding: 10px 16px 12px;
-  background: linear-gradient(180deg, rgba(248, 250, 252, .92) 65%, rgba(248, 250, 252, 0));
+  padding: 10px 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .92) 70%, rgba(255, 255, 255, 0));
   backdrop-filter: blur(8px);
 }
 .hj-brand, .hj-stats { display: flex; align-items: center; gap: 8px; }
 .hj-brand {
-  min-width: 0; flex: 0 1 auto;
+  min-width: 0; flex: 0 1 auto; max-width: calc(100% - 134px);
   background: var(--hj-card); border: 1.5px solid var(--hj-card-border);
   border-radius: 16px; padding: 5px 14px 5px 6px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, .06);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .07);
 }
 .hj-brand > span:last-child { min-width: 0; }
 .hj-brand b, .hj-brand small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hj-brand b { font-weight: 900; line-height: 1.15; font-size: .95rem; }
 .hj-brand small { font-size: .74rem; font-weight: 700; color: var(--hj-mute); }
-.hj-brand .hj-seal { background: #e85d3f; color: #fff; }
+.hj-brand .hj-seal { background: #e85d3f; color: #fff; font-size: .82rem; }
 .hj-seal {
-  width: 34px; height: 34px; border-radius: 11px;
+  min-width: 36px; height: 36px; padding: 0 6px; border-radius: 11px;
   display: grid; place-items: center; flex: none;
-  font-family: "Noto Sans SC", sans-serif; font-weight: 700;
+  font-weight: 900; font-size: .84rem; letter-spacing: .01em;
 }
 .hj-stats { flex: none; }
 .hj-pill {
-  font-weight: 900; font-size: .84rem; padding: 6px 11px; border-radius: 999px; white-space: nowrap;
+  font-weight: 900; font-size: .82rem; padding: 6px 10px; border-radius: 999px; white-space: nowrap;
   background: var(--hj-card); border: 1.5px solid var(--hj-card-border);
   color: var(--hj-ink); box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
 }
 
-/* Chọn chuẩn HSK & Thanh nhắc ôn / đầu vào */
-.hj-std {
+/* Thanh chọn chuẩn HSK + nhắc ôn */
+.hj-toolbar {
   position: relative; z-index: 20;
-  display: flex; gap: 4px; justify-content: center;
-  margin: 2px auto 10px; width: max-content; max-width: calc(100% - 24px);
-  background: var(--hj-card); border: 1.5px solid var(--hj-card-border);
-  border-radius: 999px; padding: 4px; box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+  padding: 2px 60px 8px 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
 }
-.hj-std button { font-weight: 800; font-size: .78rem; padding: 5px 14px; border-radius: 999px; color: var(--hj-mute); transition: background .15s, color .15s; }
+.hj-std {
+  display: flex; gap: 4px; justify-content: center; width: max-content; max-width: 100%;
+  background: var(--hj-card); border: 1.5px solid var(--hj-card-border);
+  border-radius: 999px; padding: 4px; box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
+}
+.hj-std button { font-weight: 800; font-size: .78rem; padding: 6px 14px; min-height: 32px; border-radius: 999px; color: var(--hj-mute); transition: background .15s, color .15s; }
 .hj-std button[aria-pressed=true] { background: #e85d3f; color: #fff; }
-
 .hj-duebar {
-  position: relative; z-index: 20; display: block;
-  width: min(calc(100% - 24px), 620px); margin: 0 auto 14px;
-  text-align: center; font-weight: 800; font-size: .84rem; line-height: 1.45;
+  display: block; width: min(100%, 580px);
+  text-align: center; font-weight: 800; font-size: .83rem; line-height: 1.45;
   padding: 9px 14px; border-radius: 14px;
   background: #fff3eb; color: #9a3412; border: 1.5px solid #f4b792;
-  text-decoration: none; box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+  text-decoration: none; box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
 }
 .hj-duebar.block { background: #dc2626; color: #fff; border-color: #b91c1c; }
 .hj-duebar.calm { background: var(--hj-card); color: var(--hj-ink); border-color: var(--hj-card-border); }
 
-/* Vùng bản đồ chính: tách rõ safe-area bên phải (>= rộng rail + khoảng đệm) & đáy (không che node cuối) */
+/* Vùng bản đồ toàn chiều ngang: cảnh nền trải full hai bên trên desktop */
 .hj-world {
   position: relative;
-  max-width: 740px;
-  margin: 0 auto;
-  padding: 8px 88px 128px 24px;
+  width: 100%;
+  padding-bottom: 130px;
 }
-
-/* Chặng (Tier): chuyển sắc nền mềm theo độ cao chặng (0 → I → II → III → IV → V–IX), không có đường cắt cứng */
-.hj-tier {
+.hj-chap {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  scroll-margin-top: 72px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 720px;
-  background: radial-gradient(ellipse 92% 72% at 50% 48%, color-mix(in srgb, var(--c) 14%, transparent), transparent 76%);
+  width: 100%;
+  overflow: hidden;
+  scroll-margin-top: 66px;
 }
-.hj-tier[data-tier="-1"] { background: linear-gradient(180deg, rgba(226, 240, 207, 0) 0%, rgba(253, 236, 203, .55) 35%, rgba(255, 244, 218, .75) 100%); }
-.hj-tier[data-tier="0"]  { background: linear-gradient(180deg, rgba(246, 232, 209, 0) 0%, rgba(208, 234, 174, .42) 30%, rgba(220, 238, 190, .48) 72%, rgba(253, 236, 203, 0) 100%); }
-.hj-tier[data-tier="1"]  { background: linear-gradient(180deg, rgba(219, 234, 247, 0) 0%, rgba(247, 224, 194, .48) 28%, rgba(249, 233, 208, .52) 72%, rgba(208, 234, 174, 0) 100%); }
-.hj-tier[data-tier="2"]  { background: linear-gradient(180deg, rgba(213, 236, 228, 0) 0%, rgba(205, 228, 248, .48) 28%, rgba(216, 235, 250, .5) 72%, rgba(247, 224, 194, 0) 100%); }
-.hj-tier[data-tier="3"]  { background: linear-gradient(180deg, rgba(220, 228, 244, 0) 0%, rgba(196, 232, 218, .46) 28%, rgba(210, 236, 226, .48) 72%, rgba(205, 228, 248, 0) 100%); }
-[data-theme=dark] .hj-tier[data-tier="-1"],
-[data-theme=dark] .hj-tier[data-tier="0"],
-[data-theme=dark] .hj-tier[data-tier="1"],
-[data-theme=dark] .hj-tier[data-tier="2"],
-[data-theme=dark] .hj-tier[data-tier="3"] {
-  background: radial-gradient(ellipse 92% 72% at 50% 48%, color-mix(in srgb, var(--c) 14%, transparent), transparent 76%);
+/* Lớp 1: Cảnh nền nhiều lớp trải rộng 100% hai bên */
+.hj-bg-scene {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.hj-scene-svg { width: 100%; height: 100%; display: block; }
+
+/* Làn đường đi căn giữa, luôn chừa safe-area bên phải cho rail cấp độ */
+.hj-lane {
+  position: relative; z-index: 2;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 68px 18px 16px;
 }
 
-/* Thẻ chặng Accordion neo gọn theo luồng (không đè lên đường nối hay node) */
+/* Cổng kiểm tra / Mốc cuối chặng */
+.hj-gate-arch {
+  position: relative; z-index: 6;
+  max-width: 540px; margin: 4px auto 12px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 18px;
+  background: var(--hj-card);
+  border: 2px dashed color-mix(in srgb, var(--c) 45%, var(--hj-card-border));
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .07);
+}
+.hj-gate-arch.boss {
+  border-style: solid;
+  border-color: #e85d3f;
+  background: linear-gradient(135deg, rgba(255, 250, 240, .97), rgba(255, 237, 213, .95));
+}
+.hj-gate-ic { font-size: 1.35rem; flex: none; }
+.hj-gate-txt { flex: 1; min-width: 140px; }
+.hj-gate-txt b { display: block; font-weight: 900; font-size: .88rem; line-height: 1.2; }
+.hj-gate-txt small { display: block; font-size: .74rem; font-weight: 700; color: var(--hj-mute); margin-top: 2px; }
+.hj-gate-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 8px 14px; border-radius: 12px;
+  font-weight: 900; font-size: .8rem; white-space: nowrap; text-decoration: none;
+  background: var(--c); color: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .2);
+}
+.hj-gate-arch.boss .hj-gate-btn { background: #e85d3f; }
+
+/* Thẻ tiêu đề chặng neo gọn ở đáy chặng (đầu hành trình của chặng khi leo từ dưới lên) */
 .hj-head-wrap {
   position: relative; z-index: 6;
-  width: 100%;
-  max-width: 580px;
-  margin: 0 auto;
-  padding: 6px 0;
+  max-width: 540px; margin: 10px auto 4px;
 }
 .hj-head {
-  width: 100%;
-  display: flex; align-items: center; gap: 12px;
-  text-align: left;
-  padding: 11px 14px 11px 11px;
-  border-radius: 18px;
+  width: 100%; min-height: 56px;
+  display: flex; align-items: center; gap: 11px; text-align: left;
+  padding: 10px 12px; border-radius: 18px;
   background: var(--hj-card);
-  border: 1.5px solid var(--hj-card-border);
-  box-shadow: 0 3px 12px rgba(15, 23, 42, .06);
-  transition: border-color .15s, box-shadow .15s, transform .15s;
-}
-.hj-head:hover { border-color: color-mix(in srgb, var(--c) 45%, var(--hj-card-border)); }
-.hj-tier.now .hj-head {
-  border-color: color-mix(in srgb, var(--c) 65%, transparent);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--c) 18%, rgba(15, 23, 42, .06));
+  border: 1.5px solid color-mix(in srgb, var(--c) 38%, var(--hj-card-border));
+  box-shadow: 0 4px 16px rgba(15, 23, 42, .08);
 }
 .hj-head .hj-seal {
-  width: 40px; height: 40px; border-radius: 13px; font-size: 1.25rem;
-  background: color-mix(in srgb, var(--c) 16%, #fff);
-  color: var(--c);
+  background: var(--c); color: #fff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .18);
 }
-.hj-tier.now .hj-head .hj-seal { background: var(--c); color: #fff; }
-.hj-head.locked .hj-seal { background: rgba(148, 163, 184, .18); color: var(--hj-mute); }
 .hj-head-txt { flex: 1; min-width: 0; }
-.hj-head-txt b {
-  display: block; font-weight: 900; font-size: .98rem; line-height: 1.2;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.hj-head-txt small {
-  display: block; font-size: .75rem; font-weight: 700; color: var(--hj-mute); margin-top: 2px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.hj-head-meta { display: flex; align-items: center; gap: 8px; flex: none; }
-.hj-meta-pill {
-  font-size: .74rem; font-weight: 900; padding: 4px 9px; border-radius: 999px;
-  background: color-mix(in srgb, var(--c) 12%, transparent);
-  color: color-mix(in srgb, var(--c) 85%, #111);
-  white-space: nowrap;
-}
-/* Tranh minh họa vùng từ Asset Manifest (zh/img/worlds/w1..w4.webp) + fallback vector an toàn */
+.hj-head-txt b { display: block; font-weight: 900; font-size: .96rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hj-head-txt small { display: block; font-size: .74rem; font-weight: 700; color: var(--hj-mute); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hj-head-meta { display: flex; align-items: center; flex: none; }
 .hj-thumb {
-  width: 56px; height: 40px; border-radius: 12px; overflow: hidden; flex: none;
+  width: 54px; height: 38px; border-radius: 10px; overflow: hidden; flex: none;
   display: grid; place-items: center; position: relative;
-  background: color-mix(in srgb, var(--c) 14%, #fff);
-  border: 1.5px solid color-mix(in srgb, var(--c) 28%, var(--hj-card-border));
+  background: color-mix(in srgb, var(--c) 16%, #fff);
+  border: 1.5px solid color-mix(in srgb, var(--c) 30%, var(--hj-card-border));
 }
 .hj-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hj-thumb-fb { width: 22px; height: 22px; color: var(--c); display: grid; place-items: center; }
+.hj-thumb-fb { width: 20px; height: 20px; color: var(--c); display: grid; place-items: center; }
 .hj-thumb-fb svg { width: 100%; height: 100%; display: block; }
-.hj-head-act { display: flex; justify-content: center; margin-top: 10px; }
-.hj-gate {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-weight: 800; font-size: .82rem; padding: 8px 15px; border-radius: 999px;
-  background: var(--hj-card); color: #9a3412;
-  border: 1.5px solid color-mix(in srgb, var(--c) 40%, var(--hj-card-border));
-  box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
-  white-space: nowrap;
-}
+
 .hj-sect {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-  margin-top: 10px;
+  max-width: 540px; margin: 0 auto 12px;
 }
 .hj-sect button {
-  text-align: left; background: var(--hj-card);
-  border: 1.5px solid var(--hj-card-border); border-radius: 14px;
-  padding: 9px 11px; transition: border-color .15s, background .15s;
+  min-height: 48px; text-align: left; background: var(--hj-card);
+  border: 1.5px solid var(--hj-card-border); border-radius: 14px; padding: 9px 11px;
 }
-.hj-sect button[aria-pressed=true] {
-  border-color: #c2410c; background: rgba(232, 93, 63, .08);
-}
-.hj-sect b { display: block; font-size: .86rem; }
-.hj-sect small { display: block; font-size: .72rem; font-weight: 700; color: var(--hj-mute); margin-top: 2px; }
+.hj-sect button[aria-pressed=true] { border-color: #e85d3f; background: rgba(232, 93, 63, .1); }
+.hj-sect b { display: block; font-size: .84rem; }
+.hj-sect small { display: block; font-size: .71rem; font-weight: 700; color: var(--hj-mute); margin-top: 2px; }
 
-/* Thân chặng luôn mở sẵn, tách rõ 3 lớp: (1) nền .hj/.hj-tier, (2) .hj-layer-props (pointer-events:none), (3) .hj-layer-path + .hj-layer-nodes */
-.hj-body {
-  position: relative;
-  width: 100%;
-  height: max(240px, calc(var(--n) * 76px + 52px));
-}
+/* Thân chặng 3 lớp: Lớp 2 prop lề (pointer-events:none), Lớp 3 đường nối & node */
+.hj-body { position: relative; width: 100%; }
 .hj-layer-props, .hj-layer-path, .hj-layer-nodes { position: absolute; inset: 0; }
-.hj-layer-props { z-index: 1; pointer-events: none; overflow: hidden; }
+.hj-layer-props { z-index: 1; pointer-events: none; overflow: visible; }
 .hj-layer-path { z-index: 2; pointer-events: none; }
 .hj-layer-nodes { z-index: 3; }
 .hj-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .hj-road-casing {
-  fill: none; stroke: var(--hj-road-casing); stroke-width: 18;
+  fill: none; stroke: var(--hj-road-casing); stroke-width: 22;
   stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
 }
 .hj-road-line {
-  fill: none; stroke: color-mix(in srgb, var(--c) 52%, var(--hj-road-line));
-  stroke-width: 4; stroke-dasharray: 9 8; stroke-linecap: round;
+  fill: none; stroke: color-mix(in srgb, var(--c) 68%, var(--hj-road-line));
+  stroke-width: 5; stroke-dasharray: 10 9; stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-.hj-tier.done .hj-road-line { stroke: #d99b12; stroke-dasharray: none; opacity: .75; }
-.hj-tier.lock .hj-road-line { stroke: var(--hj-road-line); opacity: .5; }
 
-/* Đá bước nhỏ khi chặng đang thu gọn */
-.hj-pebble {
-  position: absolute; transform: translate(-50%, -50%);
-  width: 10px; height: 10px; border-radius: 50%;
-  background: var(--hj-card); border: 2.5px solid color-mix(in srgb, var(--c) 55%, #94a3b8);
-  pointer-events: none;
+/* Cụm landmark minh họa màu xen kẽ hai bên đường cong */
+.hj-landmark {
+  position: absolute; z-index: 1; pointer-events: none;
+  transform: translate(-50%, -50%); width: var(--lw, 86px);
+  filter: drop-shadow(0 5px 10px rgba(15, 23, 42, .12));
 }
-.hj-pebble.done { background: #f5b82e; border-color: #c48a10; }
+.hj-landmark svg { display: block; width: 100%; height: auto; overflow: visible; }
+.hj-prop { position: absolute; z-index: 1; pointer-events: none; width: var(--s); height: var(--s); color: var(--ic); opacity: .35; }
+.hj-prop svg { display: block; width: 100%; height: 100%; }
 
-/* Node màn học (tactile, độ tương phản cao, node hiện tại nổi bật nhất) */
+/* Nút màn học 4 trạng thái (vùng bấm tối thiểu >= 48px) + 1–3 sao + Linh vật Gấu trúc */
 .hj-stone {
   position: absolute; transform: translate(-50%, -50%);
-  z-index: 3; display: grid; place-items: center;
+  z-index: 4; min-width: 48px; min-height: 48px;
+  display: grid; place-items: center;
 }
 .hj-num {
-  width: 46px; height: 46px; border-radius: 50%;
+  width: 48px; height: 48px; border-radius: 50%;
   display: grid; place-items: center;
-  font-weight: 900; font-size: .92rem;
+  font-weight: 900; font-size: .95rem;
   background: var(--hj-card); color: var(--hj-ink);
-  border: 2.5px solid color-mix(in srgb, var(--c) 55%, #94a3b8);
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 35%, #94a3b8), 0 6px 14px rgba(15, 23, 42, .12);
-  transition: transform .15s, box-shadow .15s;
+  border: 3px solid color-mix(in srgb, var(--c) 65%, #94a3b8);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 48%, #64748b), 0 8px 16px rgba(15, 23, 42, .14);
+  transition: transform .15s;
 }
+.hj-num.d3 { font-size: .84rem; letter-spacing: -.02em; }
 .hj-stone:hover .hj-num { transform: translateY(-2px); }
-.hj-stone.done .hj-num {
-  background: linear-gradient(180deg, #ffd866, #f5b82e);
-  color: #6b4200; border-color: #e2a418;
-  box-shadow: 0 4px 0 #c48a10, 0 6px 14px rgba(196, 138, 16, .24);
-}
-.hj-stone.now { z-index: 5; }
-.hj-stone.now .hj-num {
-  width: 58px; height: 58px; font-size: 1.08rem;
-  background: linear-gradient(180deg, #ff7a55, #e85d3f);
-  color: #fff; border: 4px solid #fff;
-  box-shadow: 0 5px 0 #b83d22, 0 0 0 8px rgba(232, 93, 63, .22), 0 12px 24px rgba(232, 93, 63, .35);
-  animation: hj-bob 2s ease-in-out infinite;
-}
-.hj-stone.todo .hj-num {
-  background: var(--hj-card); color: var(--c);
-  border-color: var(--c);
-}
+.hj-stone.todo .hj-num { background: #fff; color: var(--c); border-color: var(--c); }
 .hj-stone.lock .hj-num {
-  width: 42px; height: 42px;
-  background: rgba(226, 232, 240, .82); color: #7b8794;
-  border-color: rgba(148, 163, 184, .45);
-  box-shadow: 0 3px 0 rgba(148, 163, 184, .4);
+  width: 44px; height: 44px;
+  background: rgba(226, 232, 240, .86); color: #64748b;
+  border-color: rgba(148, 163, 184, .6);
+  box-shadow: 0 3px 0 rgba(100, 116, 139, .4);
+}
+.hj-stone.done .hj-num {
+  background: linear-gradient(180deg, #ffe074, #f5b82e);
+  color: #6b4200; border-color: #d99b12;
+  box-shadow: 0 4px 0 #b87f09, 0 8px 16px rgba(184, 127, 9, .26);
+}
+.hj-stone.now { z-index: 8; }
+.hj-stone.now .hj-num {
+  width: 60px; height: 60px; font-size: 1.12rem;
+  background: linear-gradient(180deg, #ff7e56, #e85d3f);
+  color: #fff; border: 4px solid #fff;
+  box-shadow: 0 5px 0 #b83d22, 0 0 0 9px rgba(232, 93, 63, .24), 0 12px 24px rgba(232, 93, 63, .38);
+  animation: hj-bob 2.2s ease-in-out infinite;
 }
 .hj-stone.due .hj-num {
-  box-shadow: 0 4px 0 #c48a10, 0 0 0 4px #ef4444, 0 8px 16px rgba(239, 68, 68, .25);
-}
-.hj-st {
-  position: absolute; top: 100%; margin-top: 5px;
-  font-size: .7rem; font-weight: 900; color: #9a6500;
-  background: rgba(255, 251, 235, .94); border: 1px solid #f5d07a;
-  padding: 1px 7px; border-radius: 999px; white-space: nowrap;
-}
-.hj-due {
-  position: absolute; top: -8px; right: -10px;
-  background: #ef4444; color: #fff;
-  font-size: .65rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
-  box-shadow: 0 2px 6px rgba(239, 68, 68, .35);
-}
-.hj-you {
-  position: absolute; bottom: 100%; margin-bottom: 9px;
-  background: #1f2937; color: #fff;
-  font-weight: 900; font-size: .72rem; padding: 4px 10px; border-radius: 999px;
-  white-space: nowrap; box-shadow: 0 4px 12px rgba(15, 23, 42, .22);
+  border-color: #ef4444;
+  box-shadow: 0 4px 0 #b91c1c, 0 0 0 5px rgba(239, 68, 68, .28), 0 8px 16px rgba(239, 68, 68, .26);
 }
 
-/* Nhãn từ vựng đặt gọn phía ngoài đường cong, không đè đường nối */
+/* 1–3 sao hoàn thành */
+.hj-stars {
+  position: absolute; top: 100%; margin-top: 4px;
+  display: inline-flex; align-items: center; gap: 1px;
+  padding: 2px 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, .94); border: 1px solid rgba(245, 158, 11, .4);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .1);
+}
+.hj-sheet-in .hj-stars { position: static; margin-left: 8px; }
+.hj-due {
+  position: absolute; top: -10px; right: -12px;
+  background: #ef4444; color: #fff;
+  font-size: .64rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, .38); white-space: nowrap;
+}
+.hj-you {
+  position: absolute; bottom: 100%; margin-bottom: 8px;
+  background: #1e293b; color: #fff;
+  font-weight: 900; font-size: .72rem; padding: 4px 10px; border-radius: 999px;
+  white-space: nowrap; box-shadow: 0 4px 12px rgba(15, 23, 42, .25);
+}
+
+/* Linh vật Gấu trúc HánFlash đứng bên cạnh màn hiện tại */
+.hj-mascot {
+  position: absolute; top: -18px; width: 52px; height: 64px;
+  pointer-events: none; z-index: 9;
+  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, .25));
+  animation: hj-bob 2.6s ease-in-out infinite;
+}
+.hj-mascot.r { left: 54px; }
+.hj-mascot.l { right: 54px; }
+.hj-mascot svg { position: static; width: 52px; height: 64px; transform: none; animation: none; display: block; }
+.hj-mascot.fb { font-size: 2rem; display: grid; place-items: center; }
+
+/* Nhãn từ vựng ngắn bên cạnh nút, tương phản cao, không đè đường nối */
 .hj-words {
   position: absolute; top: 50%; transform: translateY(-50%);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  max-width: min(168px, 34vw);
+  max-width: min(160px, 34vw);
   font-family: "Noto Sans SC", "Be Vietnam Pro", sans-serif;
   font-weight: 700; font-size: .78rem;
   padding: 4px 10px; border-radius: 10px; pointer-events: none;
   background: var(--hj-card); color: var(--hj-ink);
-  border: 1px solid var(--hj-card-border);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, .05);
+  border: 1.5px solid var(--hj-card-border);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, .08);
 }
 .hj-words.r { left: 100%; margin-left: 10px; }
 .hj-words.l { right: 100%; margin-right: 10px; }
-.hj-stone.lock .hj-words { opacity: .55; }
+.hj-stone.now .hj-words.r { margin-left: 14px; }
+.hj-stone.now .hj-words.l { margin-right: 14px; }
+.hj-stone.lock .hj-words { opacity: .62; }
 
-/* Cụm landmark minh họa màu ở Lớp 2 (từ shared/journey/journey-art.js), bỏ qua hit-test hoàn toàn */
-.hj-landmark {
-  position: absolute; z-index: 1; pointer-events: none;
-  transform: translate(-50%, -50%);
-  width: var(--lw, 84px);
-  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, .1));
-  opacity: .92;
-}
-.hj-landmark svg { display: block; width: 100%; height: auto; overflow: visible; }
-[data-theme=dark] .hj-landmark { opacity: .78; filter: brightness(.88) drop-shadow(0 4px 10px rgba(0, 0, 0, .35)); }
-.hj-prop { position: absolute; z-index: 1; pointer-events: none; width: var(--s); height: var(--s); color: var(--ic); opacity: .28; }
-.hj-prop svg { display: block; width: 100%; height: 100%; }
-
-/* Rail điều hướng nhanh bên phải — nằm hoàn toàn trong vùng safe-area riêng */
+/* Rail cấp độ thống nhất bên phải (P0, H1..H7+) */
 .hj-rail {
   position: fixed; right: 10px; top: 50%; transform: translateY(-50%);
-  z-index: 25; display: grid; gap: 4px; padding: 5px; border-radius: 999px;
+  z-index: 30; display: grid; gap: 4px; padding: 5px 4px; border-radius: 18px;
   background: var(--hj-card); border: 1.5px solid var(--hj-card-border);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, .1); backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .12); backdrop-filter: blur(8px);
 }
 .hj-rail button {
-  width: 28px; height: 28px; border-radius: 50%;
-  font-weight: 800; font-size: .76rem;
+  min-width: 34px; height: 32px; padding: 0 4px; border-radius: 11px;
+  font-weight: 900; font-size: .72rem; letter-spacing: -.01em;
   color: var(--hj-mute); background: transparent;
   transition: background .15s, color .15s;
 }
-.hj-rail button:hover { background: rgba(148, 163, 184, .18); color: var(--hj-ink); }
-.hj-rail button:not(.world) { font-family: "Noto Sans SC", sans-serif; font-weight: 700; }
-.hj-rail button.now { background: #fde68a; color: #78350f; }
-.hj-rail button.on { background: #e85d3f; color: #fff; }
-.hj-rail .gate { margin: 2px 0; }
+.hj-rail button:hover { background: rgba(148, 163, 184, .2); color: var(--hj-ink); }
+.hj-rail button.on { background: #e85d3f; color: #fff; box-shadow: 0 2px 6px rgba(232, 93, 63, .35); }
 
-/* Thanh đáy cố định gọn gàng: 1 nút CTA chính duy nhất, ellipsis an toàn */
+/* Nút nổi "Về bài đang học" (>= 44px) khi cuộn rời xa linh vật */
+.hj-back-now {
+  position: fixed; right: 62px; bottom: 92px; z-index: 42;
+  min-height: 44px; padding: 0 16px; border-radius: 999px;
+  background: #1e293b; color: #fff; font-weight: 900; font-size: .82rem;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, .3);
+  border: 2px solid rgba(255, 255, 255, .2);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.hj-back-now[hidden] { display: none; }
+
+/* Thẻ đáy cố định — tự thu gọn (.compact) khi cuộn để không che đường đi */
 .hj-go {
-  position: sticky; bottom: 14px; z-index: 40;
-  width: min(540px, calc(100% - 24px));
-  margin: 12px auto 0;
+  position: fixed; left: calc(124px + 50%); bottom: 14px; transform: translateX(-50%);
+  z-index: 40;
+  width: min(500px, calc(100vw - 320px));
   display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: 10px; align-items: center;
-  padding: 9px 10px; border-radius: 20px;
+  padding: 9px 11px; border-radius: 20px;
   background: var(--hj-card); border: 1.5px solid var(--hj-card-border);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, .16); backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, .18); backdrop-filter: blur(10px);
+  transition: transform .22s ease, padding .22s ease, width .22s ease, opacity .22s ease;
 }
+.hj-go.compact {
+  width: auto; max-width: min(360px, calc(100vw - 80px));
+  padding: 6px 8px; gap: 8px; border-radius: 999px;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  opacity: .94;
+}
+.hj-go.compact .hj-ic { width: 36px; height: 36px; border-radius: 50%; font-size: 1.05rem; }
+.hj-go.compact .hj-got { min-width: 120px; }
+.hj-go.compact .hj-got small,
+.hj-go.compact .hj-prog { display: none; }
+.hj-go.compact .hj-btn { padding: 8px 13px; font-size: .8rem; min-height: 36px; border-radius: 999px; }
+
 .hj-ic {
   width: 44px; height: 44px; border-radius: 13px;
   display: grid; place-items: center;
   font-family: "Noto Sans SC", sans-serif; font-size: 1.35rem; font-weight: 700;
-  background: rgba(232, 93, 63, .12); color: #c2410c;
+  background: rgba(232, 93, 63, .14); color: #c2410c;
 }
 .hj-got { display: block; min-width: 0; text-align: left; }
-.hj-got b {
-  display: block; font-weight: 900; font-size: .92rem; line-height: 1.2;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.hj-got small {
-  display: block; font-size: .74rem; font-weight: 700; color: var(--hj-mute); margin-top: 2px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.hj-prog { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, .22); margin-top: 6px; overflow: hidden; }
-.hj-prog i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5bae7e, #e85d3f); }
-.hj-btn { font-weight: 900; font-size: .88rem; padding: 10px 16px; border-radius: 14px; white-space: nowrap; }
+.hj-got b { display: block; font-weight: 900; font-size: .9rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hj-got small { display: block; font-size: .73rem; font-weight: 700; color: var(--hj-mute); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hj-prog { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, .24); margin-top: 5px; overflow: hidden; }
+.hj-prog i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3f8f54, #e85d3f); }
+.hj-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: .86rem; padding: 10px 16px; border-radius: 14px; white-space: nowrap; }
 .hj-btn.go { background: #e85d3f; color: #fff; box-shadow: 0 3px 0 #b83d22; }
 .hj-btn.ghost { background: var(--hj-card); color: var(--hj-ink); border: 1.5px solid var(--hj-card-border); }
 .hj-btn:active { transform: translateY(1px); }
 
 @keyframes hj-bob { 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
-  .hj-stone.now .hj-num { animation: none; }
-  html.jh-vt::view-transition-group(*), html.jh-vt::view-transition-old(*), html.jh-vt::view-transition-new(*) { animation: none !important; }
+  .hj-stone.now .hj-num, .hj-mascot { animation: none; }
+  .hj-go { transition: none; }
 }
-html.jh-vt::view-transition-group(*) { animation-duration: .35s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
 
+/* Desktop rộng: đường đi gọn giữa, cảnh nền nhiều lớp trải rộng toàn màn hình hai bên */
 @media (min-width: 900px) {
-  .hj-world { padding: 8px 88px 128px 24px; }
-  .hj-rail { right: 18px; }
-  .hj-head-txt b { font-size: 1.04rem; }
+  .hj-lane { max-width: 760px; padding: 18px 84px 22px 24px; }
+  .hj-rail { right: 16px; }
+  .hj-head-txt b { font-size: 1.02rem; }
 }
+/* Mobile (<= 820px): 0 tràn ngang, thẻ đáy nằm gọn ngay trên bottom tab bar */
 @media (max-width: 820px) {
-  .hj { margin: -26px -16px -110px; padding-bottom: 104px; }
-  .hj-go { bottom: calc(66px + env(safe-area-inset-bottom)); }
-  .hj-rail { top: 48%; right: 6px; }
-  .hj-world { padding: 6px 64px 154px 10px; }
-  .hj-landmark { width: calc(var(--lw, 84px) * .78); }
+  .hj-top { padding: 8px 10px; }
+  .hj-brand { max-width: calc(100% - 118px); }
+  .hj-toolbar { padding: 2px 54px 8px 10px; }
+  .hj-lane { padding: 10px 54px 14px 10px; }
+  .hj-world { padding-bottom: 168px; }
+  .hj-rail { right: 6px; top: 48%; }
+  .hj-rail button { min-width: 32px; height: 30px; font-size: .7rem; }
+  .hj-go {
+    left: 50%; width: calc(100vw - 20px); max-width: 480px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  .hj-go.compact { width: auto; max-width: calc(100vw - 24px); grid-template-columns: 36px auto; }
+  .hj-go.compact .hj-got { display: none; }
+  .hj-back-now { right: 54px; bottom: calc(140px + env(safe-area-inset-bottom)); }
+  .hj-landmark { width: calc(var(--lw, 86px) * .72); }
+  .hj-mascot { width: 42px; height: 52px; top: -14px; }
+  .hj-mascot svg { width: 42px; height: 52px; }
+  .hj-mascot.r { left: 48px; }
+  .hj-mascot.l { right: 48px; }
+  .hj-words { max-width: 32vw; font-size: .74rem; padding: 3px 8px; }
 }
 @media (max-width: 460px) {
   .hj-sect { grid-template-columns: 1fr; }
-  .hj-thumb { width: 44px; height: 34px; border-radius: 10px; }
-  .hj-meta-pill { display: none; }
+  .hj-thumb { width: 44px; height: 32px; }
+  .hj-gate-arch { padding: 9px 11px; }
 }
 
 /* ---------- Trang Thêm ---------- */
@@ -567,31 +575,25 @@ html.jh-vt::view-transition-group(*) { animation-duration: .35s; animation-timin
 [data-theme=dark] [data-region=vanphong]{--acc:#5899e2;--acc-d:#7db3f0}
 
 [data-theme=dark] .hj {
-  --hj-surface: linear-gradient(180deg,
-    #121828 0%,
-    #131e24 22%,
-    #132220 42%,
-    #141e2c 62%,
-    #1d191a 82%,
-    #1b1a16 100%);
-  --hj-card: rgba(27, 36, 52, .92);
-  --hj-card-border: rgba(148, 163, 184, .18);
-  --hj-ink: #eef2f7;
-  --hj-mute: #9aa6b8;
+  --hj-card: rgba(24, 34, 52, .93);
+  --hj-card-border: rgba(148, 163, 184, .22);
+  --hj-ink: #f1f5f9;
+  --hj-mute: #9fb0c7;
   --hj-road-casing: rgba(15, 23, 42, .65);
-  --hj-road-line: rgba(148, 163, 184, .42);
+  --hj-road-line: rgba(148, 163, 184, .5);
+  background: #162738;
 }
-[data-theme=dark] .hj-top { background: linear-gradient(180deg, rgba(16, 22, 36, .92) 65%, rgba(16, 22, 36, 0)); }
+[data-theme=dark] .hj-top { background: linear-gradient(180deg, rgba(16, 26, 44, .92) 70%, rgba(16, 26, 44, 0)); }
 [data-theme=dark] .hj-inline-link { color: #fbbf24; }
-[data-theme=dark] .hj-head .hj-seal { background: color-mix(in srgb, var(--c) 24%, #1e293b); color: #fff; }
-[data-theme=dark] .hj-meta-pill { color: #e2e8f0; background: color-mix(in srgb, var(--c) 22%, transparent); }
-[data-theme=dark] .hj-stone.lock .hj-num { background: rgba(30, 41, 59, .85); color: #64748b; border-color: rgba(100, 116, 139, .35); }
-[data-theme=dark] .hj-stone.now .hj-num { border-color: #1b2434; }
-[data-theme=dark] .hj-st { background: rgba(30, 41, 59, .95); border-color: rgba(245, 184, 46, .45); color: #fde68a; }
-[data-theme=dark] .hj-you { background: #fde68a; color: #1f2937; }
-[data-theme=dark] .hj-gate { color: #fde68a; }
+[data-theme=dark] .hj-gate-arch.boss { background: linear-gradient(135deg, rgba(40, 29, 36, .95), rgba(30, 38, 56, .95)); }
+[data-theme=dark] .hj-stone.todo .hj-num { background: #1d2b42; color: #f8fafc; }
+[data-theme=dark] .hj-stone.lock .hj-num { background: rgba(30, 41, 59, .86); color: #64748b; border-color: rgba(100, 116, 139, .38); }
+[data-theme=dark] .hj-stone.now .hj-num { border-color: #162738; }
+[data-theme=dark] .hj-stars { background: rgba(20, 30, 48, .94); border-color: rgba(245, 184, 46, .45); }
+[data-theme=dark] .hj-you { background: #fde68a; color: #1e293b; }
+[data-theme=dark] .hj-back-now { background: #fde68a; color: #1e293b; border-color: rgba(0, 0, 0, .15); }
 [data-theme=dark] .hj-ic { background: rgba(232, 93, 63, .22); color: #fda48b; }
-[data-theme=dark] .hj-rail button.now { background: #d4a017; color: #1b1400; }
+[data-theme=dark] .hj-landmark { opacity: .9; filter: brightness(.92) drop-shadow(0 5px 12px rgba(0, 0, 0, .38)); }
 [data-theme=dark] .hj-sheet-in{background:#1a2232;border-color:#4b6cb7;box-shadow:0 6px 0 #1e3a8a,0 18px 40px rgba(0,0,0,.6);color:#eef2f7}
 [data-theme=dark] .hj-sheet-x{background:#263248;color:#eef2f7}
 [data-theme=dark] .hj-sheet-steps li{background:#232f45;border-color:#4b6591;color:#bfdbfe}

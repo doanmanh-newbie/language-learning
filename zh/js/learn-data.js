@@ -246,7 +246,7 @@ const PRACTICES = [
   ['Phát âm', [
     ['tone1', '声', 'Nghe chọn thanh', 'Máy đọc 1 âm tiết, bạn chọn thanh 1–4.'],
     ['tonepair', '调', 'Cặp thanh điệu', '20 tổ hợp thanh trên từ 2 âm tiết thật.'],
-    ['minimal/zh-z', '舌', 'Cặp âm dễ nhầm', 'zh/z, ch/c, sh/s, j/q/x, n/l, -n/-ng, u/ü.'],
+    ['minimal', '舌', 'Cặp âm dễ nhầm', 'zh/z, ch/c, sh/s, j/q/x, n/l, -n/-ng, u/ü.'],
     ['shadow', '录', 'Nghe – nhại – thu âm', 'Thu giọng mình, nghe lại so với giọng mẫu, máy chấm nếu hỗ trợ.'],
     ['dictation', '听', 'Nghe chép pinyin', 'Nghe từ, gõ pinyin kèm số thanh (ni3hao3).'],
   ]],

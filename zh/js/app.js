@@ -26,6 +26,7 @@ const DEFAULT = () => ({
   v: 1, xp: 0, streak: 0, lastPlayed: '', studyDays: [], grammarStars: {}, vocabStars: {}, placementPasses: {},
   wordMemory: {}, starred: {}, totalCorrect: 0, totalAttempts: 0, dailyXp: 0, dailyDate: '',
   charMemory: {}, folders: {}, wordBank: {}, units: {}, days: {}, mySentences: {}, track: '', startDate: '', newPerDay: 8,
+  weakWords: {}, practiceStats: {}, reviewCap: 20,
   settings: { theme: 'system', lead: 'auto', size: 'md', pinyin: true, hanviet: true, toneColor: true, goal: 60, rate: 0.82, voiceURI: '', autoNext: true, cloudTts: true },
 });
 function load() {
@@ -371,34 +372,60 @@ function getDeck(id) {
 }
 const hskDeckCount = lv => Math.ceil(VOCAB.filter(w => w.hsk === lv).length / 10);
 
-/* ---------- Trí nhớ ngắt quãng (Leitner 6 hộp) ---------- */
+/* ---------- Trí nhớ ngắt quãng thống nhất (6 cấp khớp Saga Map) ---------- */
+const SRS_IV = [0, 20 * 60e3, 10 * 3600e3, 86400e3, 3 * 86400e3, 7 * 86400e3, 21 * 86400e3];
+const SRS_NAMES = ['Chưa học', 'Mới học', 'Biết', 'Gần thuộc', 'Đã thuộc', 'Nhớ dai', 'Không quên'];
+const SRS_SHORT = ['', '20 phút', '10 giờ', '1 ngày', '3 ngày', '7 ngày', '21 ngày+'];
 const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120];
 const BOX_NAMES = ['Mới', '1 ngày', '3 ngày', '1 tuần', '2 tuần', '1 tháng', '2 tháng', '4 tháng'];
 const wordIsDue = m => !!(m && (m.dueAt ? m.dueAt <= Date.now() : m.due <= today()));
+function srsLevelOf(hz) {
+  if (S.saga && S.saga.mem && S.saga.mem[hz]) return Math.max(1, Math.min(6, S.saga.mem[hz].l || 1));
+  const m = S.wordMemory && S.wordMemory[hz];
+  if (!m) return 0;
+  return Math.max(1, Math.min(6, (m.box || 0) + 1));
+}
+function nextIntervalLabel(hz, result) {
+  const cur = srsLevelOf(hz) || 1;
+  if (result === 'good') return SRS_SHORT[Math.min(6, cur + 1)];
+  if (result === 'hard') return SRS_SHORT[cur];
+  return 'ôn lại ngay';
+}
+function recordWeak(hz, ok) {
+  if (!hz) return;
+  S.weakWords = S.weakWords || {};
+  if (ok) {
+    if (S.weakWords[hz]) {
+      S.weakWords[hz].c--;
+      if (S.weakWords[hz].c <= 0) delete S.weakWords[hz];
+    }
+  } else {
+    const prev = S.weakWords[hz] || { c: 0, t: 0 };
+    S.weakWords[hz] = { c: Math.min(9, (prev.c || 0) + 1), t: Date.now() };
+  }
+}
 function remember(hz, result) {
+  recordWeak(hz, result === 'good');
+  const cur = srsLevelOf(hz) || 1;
+  const nextL = result === 'good' ? Math.min(6, cur + 1) : result === 'hard' ? cur : Math.max(1, cur - 1);
   if (window.JOURNEY_APP && S.saga && S.saga.mem && S.saga.mem[hz]) {
     if (result === 'good') JOURNEY_APP.promote(hz);
     else if (result === 'hard') JOURNEY_APP.keep(hz);
     else JOURNEY_APP.drop(hz);
     return;
   }
-  const m = S.wordMemory[hz] || { box: 0, due: today() };
-  delete m.dueAt;
-  if (result === 'good') { m.box = Math.min(INTERVALS.length - 1, m.box + 1); m.due = addDays(today(), INTERVALS[m.box]); }
-  else if (result === 'hard') { m.due = addDays(today(), 1); }
-  else { m.box = 0; m.due = today(); }
+  const dueMs = Date.now() + SRS_IV[nextL];
+  const dueStr = fmtDate(new Date(dueMs));
+  S.wordMemory[hz] = { box: nextL - 1, due: dueStr, dueAt: dueMs };
   if (S.saga) {
-    const lv = Math.max(1, Math.min(6, m.box + 1));
-    const dueMs = m.box === 0 ? Date.now() + 20 * 60e3 : new Date(m.due + 'T00:00:00').getTime();
     S.saga.mem = S.saga.mem || {};
-    S.saga.mem[hz] = { l: lv, d: dueMs };
-    m.dueAt = dueMs;
+    S.saga.mem[hz] = { l: nextL, d: dueMs };
   }
-  S.wordMemory[hz] = m;
 }
 const dueWords = () => VOCAB.filter(w => wordIsDue(S.wordMemory[w.hz]));
 function updateBadge() {
   const n = dueWords().length, b = $('#dueBadge');
+  if (!b) return;
   b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
 }
 
@@ -416,7 +443,7 @@ const routes = [
   [/^flash\/([\w-]+)$/, m => viewFlash(m[1])],
   [/^quiz\/deck\/([\w-]+)$/, m => startDeckQuiz(m[1])],
   [/^review$/, viewReview],
-  [/^review\/session$/, viewReviewSession],
+  [/^review\/session(?:\/(active|flash))?(?:\/(\d+|all))?$/, m => viewReviewSession(m[1] || 'active', m[2] || '')],
   [/^library(?:\/(\w+))?$/, m => viewLibrary(m[1] || 'tones')],
   [/^tools$/, viewTools],
   [/^tools\/write(?:\/(.+))?$/, m => viewWrite(m[1] ? decodeURIComponent(m[1]) : '')],
@@ -431,7 +458,9 @@ function navKey(h) {
 }
 function router() {
   const h = decodeURI(location.hash.replace(/^#\/?/, ''));
-  QZ = null; VIEW = ''; FL = null;
+  QZ = null; VIEW = ''; FL = null; RV = null;
+  if (rvAutoTimer) { clearTimeout(rvAutoTimer); rvAutoTimer = null; }
+  if (typeof window.stopPracticeMedia === 'function') window.stopPracticeMedia();
   stopAudio();
   closeModal();
   const k = navKey(h);
@@ -1015,41 +1044,195 @@ function viewReview() {
     <div class="card section"><div class="section-head"><h3>Phân bố trí nhớ</h3><span class="muted">Hộp càng xa, từ càng “bám rễ”.</span></div>
       <div class="boxes rot">${counts.map((c, i) => `<div><b>${c}</b><i style="height:${c / max * 100}%"></i><span>${BOX_NAMES[i]}</span></div>`).join('')}</div></div>`);
 }
-let RV = null;
-function viewReviewSession() {
-  const due = shuffle(dueWords());
-  if (!due.length) return viewReview();
-  RV = { queue: due, done: 0, retried: new Set(), flipped: false, total: due.length };
+let RV = null, rvAutoTimer = null;
+const RV_KINDS = ['mean', 'listen', 'dict', 'hz'];
+function rvMakeItem(w, idx) {
+  let kind = RV_KINDS[idx % RV_KINDS.length];
+  if (kind === 'listen' && !canSpeak()) kind = 'hz';
+  return { w, kind, first: true };
+}
+function rvMakeOpts(w, kind) {
+  const pool = VOCAB.filter(x => x.hz !== w.hz && (x.hsk === w.hsk || x.h3 === w.h3 || !w.hsk));
+  const fallback = pool.length >= 3 ? pool : VOCAB.filter(x => x.hz !== w.hz);
+  const seen = new Set([kind === 'mean' ? w.vi : w.hz]), out = [];
+  for (const x of shuffle(fallback)) {
+    const key = kind === 'mean' ? x.vi : x.hz;
+    if (!key || seen.has(key)) continue;
+    seen.add(key); out.push(x);
+    if (out.length >= 3) break;
+  }
+  return shuffle([w, ...out]);
+}
+function viewReviewSession(mode = 'active', limitArg = '') {
+  if (rvAutoTimer) { clearTimeout(rvAutoTimer); rvAutoTimer = null; }
+  const allDue = shuffle(dueWords());
+  if (!allDue.length) return viewReview();
+  const cap = limitArg === 'all' ? allDue.length : (+limitArg || +S.reviewCap || 20);
+  const picked = cap > 0 ? allDue.slice(0, cap) : allDue;
+  const isFlash = mode === 'flash';
+  RV = {
+    mode: isFlash ? 'flash' : 'active',
+    cap: limitArg || String(cap),
+    queue: isFlash ? picked : picked.map((w, idx) => rvMakeItem(w, idx)),
+    done: 0, right: 0, wrong: 0, retried: new Set(), flipped: false,
+    total: picked.length, remainingTotal: allDue.length,
+    opts: null, picked: null, typed: '', checked: null,
+  };
   VIEW = 'review';
   drawReview();
 }
 function drawReview() {
+  if (!RV) return;
+  if (rvAutoTimer) { clearTimeout(rvAutoTimer); rvAutoTimer = null; }
   if (!RV.queue.length) {
     VIEW = '';
-    return render(`<div class="quiz-wrap"><div class="card result"><div class="big-stars"><span class="on">✦</span></div><h2>Ôn xong ${RV.total} thẻ!</h2><p class="muted">Lịch ôn đã được cập nhật. Hẹn bạn ở lượt ôn sau.</p><div class="row"><a class="btn" href="#/review">Về phòng ôn tập</a><a class="btn ghost" href="#/">Trang chủ</a></div></div></div>`);
+    const leftDue = dueWords().length;
+    const accPct = RV.done ? Math.round(RV.right / RV.done * 100) : 100;
+    const moreHref = `#/review/session/${RV.mode}/${RV.cap}`;
+    return render(`<div class="quiz-wrap"><div class="card result"><div class="big-stars"><span class="on">✦</span></div>
+      <h2>Ôn xong ${RV.total} thẻ!</h2>
+      <p class="muted">${RV.mode === 'active' ? `Đúng ${RV.right}/${RV.done} lượt (${accPct}%) · ` : ''}Lịch ôn 6 cấp đã cập nhật đồng bộ với Hành trình.${leftDue ? ` Còn <b>${leftDue}</b> thẻ đến hạn.` : ' Hết sạch thẻ đến hạn hôm nay!'}</p>
+      <div class="row">${leftDue ? `<a class="btn" href="${moreHref}">Ôn tiếp →</a>` : ''}<a class="btn ${leftDue ? 'ghost' : ''}" href="#/review">Về phòng ôn tập</a><a class="btn ghost" href="#/">Về Hành trình</a></div></div></div>`);
   }
+  if (RV.mode === 'active') return drawActiveReview();
   const w = RV.queue[0];
-  render(`<div class="quiz-top" style="max-width:520px;margin:0 auto 22px"><a class="icon-btn" href="#/review" aria-label="Thoát">✕</a>
+  const lv = srsLevelOf(w.hz) || 1;
+  const sandhi = spokenPy(w.py, w.hz);
+  render(`<div class="quiz-top" style="max-width:540px;margin:0 auto 20px"><a class="icon-btn" href="#/review" aria-label="Thoát">✕</a>
       <div class="meter"><i style="width:${RV.done / (RV.done + RV.queue.length) * 100}%"></i></div><span class="quiz-count">còn ${RV.queue.length}</span></div>
     <div class="flash-stage"><div class="flash ${RV.flipped ? 'flipped' : ''}" id="flash" data-action="rv-flip" role="button" tabindex="0" aria-label="Lật thẻ">
-      <div class="flash-face front"><span class="corner chip">Hộp ${S.wordMemory[w.hz].box + 1}</span><div class="hz-xl">${w.hz}</div><span class="hint">Nhớ nghĩa và cách đọc rồi lật thẻ</span></div>
-      <div class="flash-face back"><div class="hz-xl" style="font-size:3.4rem">${w.hz}</div><div style="font-size:1.6rem">${pyHTML(w.py)}</div><div class="hv">${esc(w.hv)}</div><div style="font-size:1.2rem;font-weight:600">${esc(w.vi)}</div></div>
+      <div class="flash-face front"><span class="corner chip">Cấp ${lv} · ${SRS_NAMES[lv]}</span><div class="hz-xl">${esc(w.hz)}</div><span class="hint">Tự nhớ nghĩa và cách đọc rồi bấm lật thẻ</span></div>
+      <div class="flash-face back"><span class="corner chip">Cấp ${lv} · ${SRS_NAMES[lv]}</span><div class="hz-xl" style="font-size:3.2rem">${esc(w.hz)}</div>
+        <div style="font-size:1.5rem">${pyHTML(w.py)}${sandhi ? ` <small class="muted">(đọc: ${esc(sandhi)})</small>` : ''}</div>
+        <div class="hv">${esc(w.hv)}</div><div style="font-size:1.15rem;font-weight:600">${esc(w.vi)}</div></div>
     </div></div>
-    <div class="flash-nav">${speakBtn(w.hz)}${starBtn(w.hz)}</div>
-    ${RV.flipped ? `<div class="srs-btns"><button class="again" data-action="rv" data-r="again"><kbd>1</kbd> Quên<small>ôn lại ngay</small></button><button class="hard" data-action="rv" data-r="hard"><kbd>2</kbd> Khó<small>ngày mai</small></button><button class="good" data-action="rv" data-r="good"><kbd>3</kbd> Nhớ<small>${BOX_NAMES[Math.min(5, S.wordMemory[w.hz].box + 1)]}</small></button></div>`
-    : `<p class="muted" style="text-align:center;margin-top:18px"><kbd>Space</kbd> để lật thẻ</p>`}`);
+    <div class="flash-nav">${speakBtn(w.hz)}${slowBtn(w.hz)}${starBtn(w.hz)}</div>
+    ${RV.flipped ? `<div class="srs-btns">
+        <button class="again" data-action="rv" data-r="again"><kbd>1</kbd> Quên<small>${nextIntervalLabel(w.hz, 'again')}</small></button>
+        <button class="hard" data-action="rv" data-r="hard"><kbd>2</kbd> Khó<small>${nextIntervalLabel(w.hz, 'hard')}</small></button>
+        <button class="good" data-action="rv" data-r="good"><kbd>3</kbd> Nhớ<small>${nextIntervalLabel(w.hz, 'good')}</small></button>
+      </div>`
+    : `<div class="row" style="justify-content:center;margin-top:18px"><button class="btn" data-action="rv-flip">Lật thẻ <kbd style="margin-left:6px">Space</kbd></button></div>`}`);
 }
-function rvFlip() { RV.flipped = !RV.flipped; drawReview(); if (RV.flipped) speak(RV.queue[0].hz); }
+function drawActiveReview() {
+  const item = RV.queue[0], w = item.w, k = item.kind;
+  const lv = srsLevelOf(w.hz) || 1;
+  const answered = RV.picked != null || !!RV.checked;
+  const isOk = RV.checked ? RV.checked.ok : (RV.picked != null && RV.opts && RV.opts[RV.picked].hz === w.hz);
+  const sandhi = spokenPy(w.py, w.hz);
+  const kindLbl = { mean: 'Chọn nghĩa đúng', listen: 'Nghe và chọn chữ Hán', dict: 'Gõ Pinyin + số thanh', hz: 'Chọn chữ Hán đúng' }[k];
+  let body = '';
+  if (k === 'dict') {
+    body = `<div style="text-align:center">
+        ${canSpeak() ? `<div class="row" style="justify-content:center;margin-bottom:10px">${speakBtn(w.hz)}${slowBtn(w.hz)}</div>` : ''}
+        <div class="q-big">${esc(w.hz)}</div>
+        <div class="q-sub" style="text-align:center">${esc(w.vi)}</div>
+      </div>
+      <form data-action="rv-dict" class="mt"><input class="tool-input" id="rvDictIn" name="py" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ pinyin + số thanh (vd: ni3hao3 · v = ü)" ${answered ? 'disabled' : ''} value="${esc(RV.typed)}" style="font-size:1.15rem;text-align:center">
+        ${answered ? '' : '<div class="row mt" style="justify-content:center"><button class="btn" type="submit">Kiểm tra</button></div>'}</form>`;
+  } else {
+    if (!RV.opts) RV.opts = rvMakeOpts(w, k);
+    const prompt = k === 'mean'
+      ? `<div class="q-big">${esc(w.hz)}</div><div class="row" style="justify-content:center;margin-top:6px">${pyHTML(w.py)}${sandhi ? ` <small class="muted">(đọc: ${esc(sandhi)})</small>` : ''}${speakBtn(w.hz)}${slowBtn(w.hz)}</div>`
+      : k === 'listen'
+        ? `<div style="text-align:center"><div class="row" style="justify-content:center">${speakBtn(w.hz)}${slowBtn(w.hz)}</div><div class="q-sub" style="text-align:center;margin-top:8px">Nghe và chọn chữ Hán đúng</div></div>`
+        : `<div class="q-prompt">Chữ Hán nào có nghĩa là:</div><div class="q-big" style="font-family:var(--font-display);font-size:clamp(1.6rem,4vw,2.3rem)">“${esc(w.vi)}”</div>${w.hv ? `<div class="hv" style="text-align:center">${esc(w.hv)}</div>` : ''}`;
+    body = `${prompt}<div class="options mt">${RV.opts.map((o, i) => {
+      const cls = answered ? (o.hz === w.hz ? 'right' : i === RV.picked ? 'wrong' : '') : '';
+      const txt = k === 'mean' ? esc(o.vi) : `<span class="hz" style="font-size:1.65rem">${esc(o.hz)}</span>`;
+      return `<button class="opt ${cls}" data-action="rv-pick" data-i="${i}" ${answered ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${txt}</span></button>`;
+    }).join('')}</div>`;
+  }
+  const fb = answered ? `<div class="feedback ${isOk ? 'ok' : 'no'} mt">
+      <div><b>${isOk ? `✓ Chính xác · hẹn ôn sau ${SRS_SHORT[lv]}` : '✗ Chưa đúng · sẽ hỏi lại ở cuối phiên'}</b>
+      <div><span class="hz" style="font-size:1.3rem">${esc(w.hz)}</span> ${pyHTML(w.py)} <span class="hv" style="font-size:1rem">${esc(w.hv)}</span> · ${esc(w.vi)}</div>
+      ${RV.checked && !RV.checked.ok ? `<div class="muted">Bạn gõ: ${esc(RV.checked.input)}</div>` : ''}</div>
+      <div class="row">${speakBtn(w.hz)}<button class="btn" data-action="rv-next" id="rvNextBtn">Tiếp →</button></div>
+    </div>` : '';
+  render(`<div class="quiz-wrap"><div class="quiz-top"><a class="icon-btn" href="#/review" aria-label="Thoát">✕</a>
+      <div class="meter"><i style="width:${RV.done / (RV.done + RV.queue.length) * 100}%"></i></div>
+      <span class="quiz-count">còn ${RV.queue.length}</span></div>
+    <div class="card q-card">
+      <div class="row" style="margin-bottom:8px"><span class="q-kind" style="margin:0">${kindLbl}</span><span class="spacer"></span><span class="chip">Cấp ${lv} · ${SRS_NAMES[lv]}</span>${!item.first ? '<span class="chip" style="background:var(--son-soft);color:var(--son)">Ôn lại</span>' : ''}</div>
+      ${body}${fb}
+    </div></div>`);
+  if (!answered) {
+    if (k === 'listen' || k === 'dict') setTimeout(() => speak(w.hz, 0.8), 180);
+    if (k === 'dict') { const inp = $('#rvDictIn'); inp && inp.focus(); }
+  } else {
+    const nb = $('#rvNextBtn'); nb && nb.focus();
+  }
+}
+function rvFinishActiveAnswer(ok, extraChecked = null) {
+  const item = RV.queue[0], w = item.w;
+  if (extraChecked) RV.checked = extraChecked;
+  S.totalAttempts++; if (ok) S.totalCorrect++;
+  if (item.first) {
+    remember(w.hz, ok ? 'good' : 'again');
+  } else {
+    recordWeak(w.hz, ok);
+  }
+  if (ok) RV.right++; else RV.wrong++;
+  if (!ok && !RV.retried.has(w.hz)) {
+    RV.retried.add(w.hz);
+    RV.queue.push({ w, kind: item.kind, first: false });
+  }
+  study(ok ? 3 : 1);
+  updateBadge();
+  drawReview();
+  speak(w.hz);
+  if (ok && S.settings.autoNext !== false && item.kind !== 'dict') {
+    rvAutoTimer = setTimeout(() => { rvAutoTimer = null; if (VIEW === 'review' && RV && RV.mode === 'active') rvActiveNext(); }, 760);
+  }
+}
+function rvActivePick(i) {
+  if (!RV || RV.mode !== 'active' || RV.picked != null) return;
+  RV.picked = i;
+  const ok = RV.opts[i].hz === RV.queue[0].w.hz;
+  rvFinishActiveAnswer(ok);
+}
+function rvActiveDict(input) {
+  if (!RV || RV.mode !== 'active' || RV.checked) return;
+  const v = String(input || '').trim();
+  if (!v) return;
+  RV.typed = v;
+  const w = RV.queue[0].w;
+  const ok = pinyinMatch(v, w.py, w.hz);
+  rvFinishActiveAnswer(ok, { ok, input: v });
+}
+function rvActiveNext() {
+  if (!RV || RV.mode !== 'active') return;
+  if (rvAutoTimer) { clearTimeout(rvAutoTimer); rvAutoTimer = null; }
+  RV.queue.shift();
+  RV.done++;
+  RV.opts = null; RV.picked = null; RV.typed = ''; RV.checked = null;
+  drawReview();
+}
+function rvFlip() { if (!RV || RV.mode !== 'flash') return; RV.flipped = !RV.flipped; drawReview(); if (RV.flipped) speak(RV.queue[0].hz); }
 function rvRate(r) {
-  if (!RV.flipped) return;
+  if (!RV || RV.mode !== 'flash' || !RV.flipped) return;
   const w = RV.queue.shift();
   remember(w.hz, r);
+  S.totalAttempts++; if (r === 'good') S.totalCorrect++;
+  if (r === 'good') RV.right++; else RV.wrong++;
   if (r === 'again' && !RV.retried.has(w.hz)) { RV.retried.add(w.hz); RV.queue.push(w); }
   RV.done++; RV.flipped = false;
   study(r === 'again' ? 1 : 3);
   updateBadge();
   drawReview();
 }
+window.HF_DEV_REVIEW = {
+  skip() {
+    if (VIEW !== 'review' || !RV || !RV.queue.length) return false;
+    if (RV.mode === 'flash') { RV.flipped = true; rvRate('good'); return true; }
+    const w = RV.queue[0].w;
+    remember(w.hz, 'good');
+    RV.right++;
+    rvActiveNext();
+    updateBadge();
+    return true;
+  },
+};
 
 /* =========================================================
    HỌC LIỆU
@@ -1395,6 +1578,8 @@ const ACTIONS = {
   'fl-next': () => flMove(1),
   'rv-flip': rvFlip,
   rv: el => rvRate(el.dataset.r),
+  'rv-pick': el => rvActivePick(+el.dataset.i),
+  'rv-next': rvActiveNext,
   'tone-lv': el => { TT.lv = +el.dataset.lv; newToneWord(); },
   'tone-pick': el => { TT.picks[+el.dataset.i] = +el.dataset.t; drawTone(); },
   'tone-check': toneCheck,
@@ -1437,6 +1622,9 @@ document.addEventListener('submit', e => {
     e.preventDefault();
     const c = [...new FormData(e.target).get('c').trim()].find(x => /[\u3400-\u9fff]/.test(x));
     if (c) location.hash = `#/tools/write/${encodeURIComponent(c)}`; else toast('Hãy nhập một chữ Hán');
+  } else if (e.target.dataset.action === 'rv-dict') {
+    e.preventDefault();
+    rvActiveDict(new FormData(e.target).get('py'));
   }
 });
 document.addEventListener('keydown', e => {
@@ -1454,9 +1642,19 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'ArrowRight') flMove(1);
     else if (e.key === 'ArrowLeft') flMove(-1);
     else if (e.key.toLowerCase() === 's') speak(FL.d.words[FL.i].hz);
-  } else if (VIEW === 'review' && RV) {
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!RV.flipped) rvFlip(); }
-    else if (RV.flipped && ['1', '2', '3'].includes(e.key)) rvRate(['again', 'hard', 'good'][+e.key - 1]);
+  } else if (VIEW === 'review' && RV && RV.queue.length) {
+    if (RV.mode === 'flash') {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!RV.flipped) rvFlip(); }
+      else if (RV.flipped && ['1', '2', '3'].includes(e.key)) rvRate(['again', 'hard', 'good'][+e.key - 1]);
+      else if (e.key.toLowerCase() === 's') speak(RV.queue[0].hz);
+      else if (e.key.toLowerCase() === 't') speak(RV.queue[0].hz, 0.52);
+    } else {
+      const answered = RV.picked != null || !!RV.checked;
+      if (!answered && RV.queue[0].kind !== 'dict' && /^[1-4]$/.test(e.key) && RV.opts && +e.key <= RV.opts.length) { e.preventDefault(); rvActivePick(+e.key - 1); }
+      else if (answered && e.key === 'Enter') { e.preventDefault(); rvActiveNext(); }
+      else if (e.key.toLowerCase() === 's') speak(RV.queue[0].w.hz);
+      else if (e.key.toLowerCase() === 't') speak(RV.queue[0].w.hz, 0.52);
+    }
   } else if (VIEW === 'tone' && TT) {
     if (e.key === 'Enter') { e.preventDefault(); TT.checked ? newToneWord() : (TT.picks.every(Boolean) && toneCheck()); }
   }

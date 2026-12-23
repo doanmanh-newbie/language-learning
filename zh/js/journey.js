@@ -1,12 +1,11 @@
 /* =========================================================
-   HánFlash — Hành trình dạng Saga map + Chặng Nhập môn + trang "Thêm"
-   Bản đồ: Chặng 0 Nhập môn (Pinyin, thanh điệu, biến điệu, nét cơ bản) → 3 cấp thân chung I, II, III (= HSK 1, 2, 3)
-           → cổng Sơn Môn → 6 cảnh giới Tu Tiên.
-   Dữ liệu: data/saga.json (dựng bằng tools/build_saga.cjs) — hai lộ trình HSK 3.0 và HSK 2.0.
-   Mỗi màn từ vựng có 4 bước: N.1 Từ vựng · N.2 Tập viết nét · N.3 Nghe chép & dịch · N.4 Đặt câu (journey-play.js).
-   Tiến độ: S.saga = { std:'hsk3'|'hsk2', intro:{ m:0..4, done:{} }, pos:{ hsk3:{m,sub,b} }, mem:{ hz:{ l:1..6, d:ms } }, sect }
-   Trí nhớ 6 cấp: 1 Mới học (20 phút) · 2 Biết (10 giờ) · 3 Gần thuộc (1 ngày) · 4 Đã thuộc (3 ngày)
-     · 5 Nhớ dai (7 ngày) · 6 Không quên (21 ngày). Sao của màn = cấp nhớ thấp nhất trong màn (tối đa 6).
+   HánFlash — Hành trình dạng Saga Map phiêu lưu chia chặng (~10 màn/chặng)
+   - Chia chặng theo chủ đề từ vựng: Chặng 0 Nhập môn Pinyin → HSK 1 (5 chặng) → HSK 2 → HSK 3 → HSK 4 / BCT (A) → HSK 5–9.
+   - Mỗi chặng có tên, bảng màu Sáng/Tối riêng, cảnh nền nhiều lớp trải rộng hai bên màn hình và cổng kiểm tra cuối chặng.
+   - 4 trạng thái nút (khóa · đã mở · hiện tại · hoàn thành 1–3 sao) + kiểu riêng cho màn ôn tập & cổng thử thách.
+   - Linh vật Gấu trúc HánFlash đứng tại màn hiện tại + nút "Về bài đang học" + tiêu đề đổi động theo chặng + thu gọn thẻ đáy khi cuộn.
+   - Windowed rendering (chỉ render DOM chi tiết cho các chặng gần vùng đang xem).
+   - Giữ nguyên 100% dữ liệu bài (saga.json), logic tiến độ (S.saga), SRS, routes và chế độ Dev (?dev=1).
    ========================================================= */
 (function () {
   const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -16,7 +15,9 @@
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const BLOCK_AT = 4;
   if (/[?&]dev=1(?:&|$)/.test(location.search)) { try { sessionStorage.setItem('hf_dev_mode', '1'); } catch (e) {} }
-  const isPreview = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]dev=1(?:&|$)/.test(location.search) || (function () { try { return sessionStorage.getItem('hf_dev_mode') === '1'; } catch (e) { return false; } })();
+  const isPreview = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+    || /[?&]dev=1(?:&|$)/.test(location.search)
+    || (function () { try { return sessionStorage.getItem('hf_dev_mode') === '1'; } catch (e) { return false; } })();
   const STDS = { hsk3: 'HSK 3.0', hsk2: 'HSK 2.0' };
 
   /* Chặng 0 · Nhập môn Pinyin, Thanh điệu & Nét chữ (4 màn thực hành cho người mới bắt đầu) */
@@ -119,6 +120,53 @@
     },
   ];
 
+  /* Bảng chủ đề chặng (~10 màn/chặng) bám sát nhóm từ vựng thực tế của từng cấp */
+  const CHAPTER_THEMES = {
+    1: [
+      { name: 'Lớp học đầu tiên', sub: 'Chào hỏi, gia đình, số đếm & bữa ăn', theme: 'school', region: 'truong' },
+      { name: 'Phố chợ & Mua sắm', sub: 'Thời gian, hỏi giá, đi lại cơ bản', theme: 'market', region: 'truong' },
+      { name: 'Nhịp sống hằng ngày', sub: 'Sinh hoạt, gặp gỡ, giao tiếp quanh nhà', theme: 'park', region: 'truong' },
+      { name: 'Sân bay & Du lịch', sub: 'Hỏi đường, phương hướng, chuyến bay', theme: 'airport', region: 'truong' },
+      { name: 'Cuối tuần & Tổng kết', sub: 'Kỳ nghỉ, lịch hẹn & ôn chuẩn HSK 1', theme: 'campus', region: 'truong' },
+    ],
+    2: [
+      { name: 'Giảng đường Đại học', sub: 'Môn học, thư viện & bạn cùng lớp', theme: 'campus', region: 'daihoc' },
+      { name: 'Phố Trà sữa & Ẩm thực', sub: 'Gọi món, khẩu vị & hẹn cuối tuần', theme: 'market', region: 'daihoc' },
+      { name: 'Tàu cao tốc & Ga phố', sub: 'Di chuyển liên tỉnh, đặt vé & khách sạn', theme: 'airport', region: 'daihoc' },
+      { name: 'Công viên & Sức khỏe', sub: 'Thể thao, bệnh viện, thói quen & sở thích', theme: 'city', region: 'daihoc' },
+      { name: 'Ký túc xá & Đời sống', sub: 'Đồ dùng, thời tiết & sinh hoạt', theme: 'school', region: 'daihoc' },
+      { name: 'Cầu đá & Dạo hồ', sub: 'Kể chuyện, so sánh & trao đổi', theme: 'park', region: 'daihoc' },
+      { name: 'Mùa thi & Bứt phá HSK 2', sub: 'Ôn luyện tổng hợp trước khi lên cấp 3', theme: 'campus', region: 'daihoc' },
+    ],
+    3: [
+      { name: 'Ngày đầu đi làm', sub: 'Đồng nghiệp, phòng ban & lịch họp', theme: 'office', region: 'vanphong' },
+      { name: 'Nhịp sống Đô thị', sub: 'Thông báo, y tế, kế hoạch & giải quyết việc', theme: 'city', region: 'vanphong' },
+      { name: 'Phố ăn uống giờ trưa', sub: 'Tán gẫu, cảm xúc & trải nghiệm', theme: 'market', region: 'vanphong' },
+      { name: 'Sân bay & Công tác xa', sub: 'Chuyến bay, hội thảo & tiếp khách', theme: 'airport', region: 'vanphong' },
+      { name: 'Vườn trúc cuối tuần', sub: 'Văn hóa, du lịch & thói quen sống', theme: 'bamboo', region: 'vanphong' },
+      { name: 'Phòng họp & Thuyết trình', sub: 'Trình bày ý kiến, nguyên nhân – kết quả', theme: 'office', region: 'vanphong' },
+      { name: 'Thương lượng & Hợp tác', sub: 'Điều kiện, thỏa thuận & xử lý sự cố', theme: 'harbor', region: 'vanphong' },
+      { name: 'Quảng trường Thành phố', sub: 'Tin tức, công nghệ & xã hội', theme: 'city', region: 'vanphong' },
+      { name: 'Cửa ngõ Sơn Môn HSK 3', sub: 'Hoàn thiện nền tảng trước nhánh chuyên sâu', theme: 'bamboo', region: 'vanphong' },
+    ],
+    4: [
+      { name: 'Rừng trúc Chuyên sâu', sub: 'Diễn đạt lập luận & nối câu phức', theme: 'bamboo', region: 'tre' },
+      { name: 'Phỏng vấn & Sự nghiệp', sub: 'Hồ sơ, kinh nghiệm & kỹ năng làm việc', theme: 'office', region: 'tre' },
+      { name: 'Thương trường & Phố thị', sub: 'Kinh tế, tiêu dùng & truyền thông', theme: 'market', region: 'tre' },
+      { name: 'Hành trình Xuyên tỉnh', sub: 'Khám phá địa lý, tàu cao tốc & phong tục', theme: 'airport', region: 'tre' },
+      { name: 'Hồ sen & Tâm giao', sub: 'Cảm xúc tinh tế, khuyên nhủ & tranh luận', theme: 'park', region: 'tre' },
+      { name: 'Khoa học & Đô thị mới', sub: 'Công nghệ, môi trường & sức khỏe', theme: 'city', region: 'tre' },
+      { name: 'Thư viện Cổ văn', sub: 'Thành ngữ phổ thông & văn viết chuẩn', theme: 'campus', region: 'tre' },
+      { name: 'Cảng lớn & Giao thương', sub: 'Phân tích ưu nhược điểm & giải pháp', theme: 'harbor', region: 'tre' },
+      { name: 'Đỉnh cao HSK 4', sub: 'Chặng nước rút sẵn sàng thi chứng chỉ', theme: 'peak', region: 'tre' },
+    ],
+    bct: [
+      { name: 'BCT · Giao tiếp Công sở', sub: 'Chức danh, tiếp khách, điện thoại & lịch hẹn', theme: 'office', region: 'vanphong' },
+      { name: 'BCT · Họp hành & Công tác', sub: 'Email, báo cáo, sân bay & nhà máy', theme: 'airport', region: 'vanphong' },
+      { name: 'BCT · Báo giá & Xuất cảng', sub: 'Hợp đồng, kho vận, hóa đơn & giao hàng', theme: 'harbor', region: 'vanphong' },
+    ],
+  };
+
   let DATA = null, loading = null;
   const TR = {};
 
@@ -136,10 +184,12 @@
         const flat = [];
         const levels = rawLevels.map((lv, li) => {
           const isBct = !!lv.topics || /^BCT/i.test(lv.tag || '');
-          const L = { code: li + 1, roman: ROMAN[li], n: lv.n, mans: [], isBct, tag: isBct ? 'BCT (A)' : `HSK ${li + 1}` };
+          const L = { code: li + 1, roman: ROMAN[li], n: lv.n, mans: [], isBct, tag: isBct ? 'BCT (A)' : `HSK ${li + 1}`, shortCode: isBct ? 'BCT' : `H${li + 1}` };
           lv.man.forEach((ids, k) => {
             const topic = (lv.topics && lv.topics[k]) || '';
-            const m = { g: flat.length, lv: L, k, no: k + 1, topic, words: ids.map(i => words[i]) };
+            /* Đánh số màn nối tiếp xuyên suốt từ Cấp I → II → III → IV (m.no = flat.length + 1),
+               giữ m.lvNo = k + 1 để URL #/hoc/<cấp>-<lvNo> và tiến độ cũ tương thích 100%. */
+            const m = { g: flat.length, lv: L, k, lvNo: k + 1, no: flat.length + 1, topic, words: ids.map(i => words[i]) };
             L.mans.push(m); flat.push(m);
           });
           return L;
@@ -156,7 +206,7 @@
       .then(d => { prepare(d); return d; }).catch(e => { loading = null; throw e; }));
   }
 
-  /* ---------- Tiến độ & trí nhớ ---------- */
+  /* ---------- Tiến độ & trí nhớ (giữ nguyên 100% cấu trúc S.saga) ---------- */
   function st() {
     if (!S.saga) S.saga = { std: 'hsk3', pos: {}, mem: {}, sect: (S.journey && S.journey.sect) || 'hsk' };
     const g = S.saga; g.pos = g.pos || {}; g.mem = g.mem || {};
@@ -189,8 +239,6 @@
 
   const sectKey = () => st().sect === 'bct' ? 'bct' : 'hsk';
   const track = () => TR[`${st().std}+${sectKey()}`] || TR[st().std];
-  /* Thân chung Cấp I–III dùng chung g.pos[std]; từ Cấp IV trở đi mỗi nhánh (HSK 4 vs BCT A) giữ vị trí riêng
-     trong g.pos[std + '+hsk'] và g.pos[std + '+bct'] để đổi nhánh lúc nào cũng không mất tiến độ nhánh kia. */
   function pos() {
     const g = st(), t = track();
     let base = g.pos[g.std];
@@ -198,7 +246,6 @@
     if (t && base.m >= t.core) {
       const bk = `${g.std}+${sectKey()}`;
       if (!g.pos[bk]) {
-        // Di chuyển tiến độ Cấp IV cũ (nếu có) vào đúng nhánh đang chọn; nhánh còn lại bắt đầu từ màn đầu Cấp IV
         g.pos[bk] = base.m > t.core && base.m <= t.flat.length
           ? { m: base.m, sub: base.sub || 1, b: base.b || 0 }
           : { m: t.core, sub: 1, b: 0 };
@@ -230,13 +277,21 @@
   const isDue = hz => { const m = mem(hz); return !!m && m.d <= now(); };
   const manStarted = m => m.words.some(w => mem(w.hz));
   function manState(m) {
-    if (introActive() && !isPreview()) return m.g === 0 ? 'todo' : 'lock';
+    /* Đảm bảo chỉ có ĐÚNG 1 màn 'now' trên toàn bản đồ: khi đang ở Nhập môn Pinyin thì HSK 1 Màn 1 là 'todo' */
+    if (introActive()) return (m.g === 0 || isPreview()) ? 'todo' : 'lock';
     const p = pos();
     if (m.g < p.m) return 'done';
     if (m.g === p.m) return 'now';
     return m.g === p.m + 1 || isPreview() ? 'todo' : 'lock';
   }
   const manStars = m => m.words.reduce((s, w) => Math.min(s, (mem(w.hz) || { l: 0 }).l), 6);
+  /* Quy đổi thang trí nhớ 1..6 hiện có thành 1..3 sao hiển thị trên node hoàn thành */
+  const stars3 = m => {
+    const l = manStars(m);
+    if (l >= 5) return 3;
+    if (l >= 3) return 2;
+    return l >= 1 || m.g < pos().m ? 1 : 0;
+  };
   const dueWordsOf = m => m.words.filter(w => isDue(w.hz));
   const dueMans = () => (track() ? track().flat.filter(m => m.g <= pos().m && dueWordsOf(m).length) : []);
   const nextDueAt = () => { let t = Infinity; for (const m of track().flat) for (const w of m.words) { const x = mem(w.hz); if (x && x.d < t) t = x.d; } return t; };
@@ -246,9 +301,10 @@
     if (!cur || p.sub > 1 || p.b > 0 || manStarted(cur)) return false;
     return dueMans().length >= BLOCK_AT;
   }
-  const manOf = (code, no) => { const L = track() && track().levels[code - 1]; return L ? L.mans[no - 1] || null : null; };
-  const label = m => `${m.lv.isBct ? 'BCT' : m.lv.roman} · Màn ${m.no}`;
-  const href = m => `${m.lv.code}-${m.no}`;
+  const manOf = (code, lvNo) => { const L = track() && track().levels[code - 1]; return L ? L.mans[lvNo - 1] || null : null; };
+  const manBySeq = seq => (track() && track().flat[seq - 1]) || null;
+  const label = m => `${m.lv.isBct ? 'BCT' : m.lv.tag} · Màn ${m.no}`;
+  const href = m => `${m.lv.code}-${m.lvNo}`;
   function savePos(o) {
     const g = st(), t = track(), curP = pos();
     Object.assign(curP, o);
@@ -279,7 +335,6 @@
       savePos({ m: L.mans[0].g, sub: 1, b: 0 });
     }
   }
-
   function placeAt(code, manNo = 1, seedPrev = true) {
     const g = st(), t = track();
     if (!t) return;
@@ -293,7 +348,6 @@
     if (!L || !L.mans.length) return;
     const targetMan = L.mans[Math.max(0, Math.min(manNo - 1, L.mans.length - 1))];
     if (seedPrev) {
-      // Rải lịch ôn SRS nhẹ nhàng (từ 2 đến 14 ngày tới) cho vốn từ các màn trước đó để tránh dồn ứ ngày đầu
       const prevWords = t.flat.slice(0, targetMan.g).flatMap(m => m.words);
       const base = now();
       prevWords.forEach((w, idx) => {
@@ -316,49 +370,100 @@
   }
 
   window.JOURNEY_APP = {
-    load, ready: () => !!DATA, track, pos, st, mem, isDue, manState, manStars, manStarted, dueWordsOf, dueMans, blocked, manOf, label, href,
+    load, ready: () => !!DATA, track, pos, st, mem, isDue, manState, manStars, stars3, manStarted, dueWordsOf, dueMans, blocked, manOf, manBySeq, label, href,
     learned, known, promote, keep, drop, savePos, finishMan, skipTo, placeAt,
     INTRO_MANS, introActive, introState, finishIntro, skipIntro,
     get PREVIEW() { return isPreview(); }, IV, MEM_NAMES, SUB_NAMES, ROMAN, BLOCK_AT, nextDueAt,
   };
 
-  /* ---------- Trang chủ: bản đồ dạng các dải thế giới xếp chồng ---------- */
-  const INTRO_WORLD = { place: 'Nhập môn Pinyin & Nét chữ', c: '#d47a2a', bg: ['#d47a2a', '#9c5218'], region: 'truong' };
-  const WORLDS = [
-    { place: 'Trường học', m: [1, 3], c: '#5bae5e', bg: ['#4f9a63', '#2f6f47'], region: 'truong' },
-    { place: 'Đại học', m: [4, 7], c: '#c94f3d', bg: ['#c0614a', '#8e3b2d'], region: 'daihoc' },
-    { place: 'Văn phòng', m: [8, 14], c: '#2f7fc1', bg: ['#3a7cb8', '#23527e'], region: 'vanphong' },
-    { place: 'Chuyên sâu', m: [15, 19], c: '#3f7f75', bg: ['#3f7f75', '#285750'], region: 'tre', bctPlace: 'Thương mại BCT (A)', bctM: [15, 17] },
+  /* ---------- Chia danh sách màn thành các Chặng ~10 màn theo chủ đề ---------- */
+  const LATER_LEVELS = [
+    { lvKey: 'H5', tag: 'HSK 5', name: 'Trung cấp 2 · Đọc báo & Công việc', sub: '1.059 từ HSK 5 · kho thẻ & ngữ pháp có sẵn', theme: 'office', go: '#/roadmap/hsk/5', goLabel: 'Mở bộ từ HSK 5 →', bctName: 'BCT (B) · Đàm phán thương mại', bctGo: '#/practice/bct', bctGoLabel: 'Luyện đề BCT →' },
+    { lvKey: 'H6', tag: 'HSK 6', name: 'Thành thạo công việc', sub: '1.123 từ HSK 6 · thảo luận chuyên sâu', theme: 'bamboo', go: '#/roadmap/hsk/6', goLabel: 'Mở bộ từ HSK 6 →', bctName: 'Hội thoại thương mại nâng cao', bctGo: '#/work/scenes', bctGoLabel: 'Mở 10 tình huống →' },
+    { lvKey: 'H7+', tag: 'HSK 7–9', name: 'Đỉnh cao Học thuật & Chuyên ngành', sub: '5.606 từ HSK 7–9', theme: 'peak', go: '#/roadmap/hsk/7', goLabel: 'Mở kho từ HSK 7–9 →' },
   ];
-  const GATE_DEF = { kind: 'gate', name: 'Cổng phân nhánh', hz: 'Chọn hướng chuyên sâu', seal: '门', c: '#b8452e', tint: '#7d8f86',
-    hsk: { sub: 'Xong HSK 1–3 · Chọn nhánh Công việc/BCT hoặc HSK 4–9', m: [14, 14] } };
-  const Rl = (name, hz, seal, c, tint, hsk, bct) => ({ kind: 'realm', name, hz, seal, c, tint, hsk, bct });
-  const LATER = [
-    Rl('V · Trung cấp 2', 'HSK 5 · BCT (B)', '五', '#3f7f9f', '#5f8fa8',
-      { title: 'V · HSK 5 (Trung cấp 2)', sub: '1.059 từ HSK 5 · đọc báo & làm việc', m: [20, 27], go: '#/roadmap/hsk/5', goLabel: 'Mở bộ từ & ngữ pháp HSK 5 →' },
-      { title: 'BCT (B) · Thương mại & Đàm phán', sub: 'Báo giá, đơn hàng, nhà máy & đề BCT', m: [18, 25], go: '#/practice/bct', goLabel: 'Luyện ngay kiểu đề BCT →' }),
-    Rl('VI · Trung cấp 3', 'HSK 6', '六', '#c08a2a', '#b8935a',
-      { title: 'VI · HSK 6 (Thành thạo công việc)', sub: '1.123 từ HSK 6 · thảo luận chuyên sâu', m: [28, 36], go: '#/roadmap/hsk/6', goLabel: 'Mở kho từ HSK 6 →' },
-      { title: 'Hội thoại thương mại nâng cao', sub: '10 tình huống đàm phán & tiếp khách', m: [26, 32], go: '#/work/scenes', goLabel: 'Luyện 10 tình huống hội thoại →' }),
-    Rl('VII–IX · Cao cấp', 'HSK 7–9', '高', '#5d6a96', '#6b7aa6',
-      { title: 'VII–IX · HSK 7–9 (Cao cấp)', sub: '5.606 từ chuyên ngành & học thuật', m: [37, 60], go: '#/roadmap/hsk/7', goLabel: 'Mở kho từ HSK 7–9 →' }),
-  ];
-  const GATE_STEPS = ['Ôn tổng hợp HSK 1–3', 'Chọn hướng Công việc hoặc HSK', 'Vào chặng chuyên sâu'];
-  const ym = m => { const y = Math.floor(m / 12), r = m % 12; return [y && `${y} năm`, r && `${r} tháng`].filter(Boolean).join(' '); };
-  const when = ([a, b]) => a === b ? `Mốc tháng ${a}` : `Tháng ${a}–${b}`;
-  const sectOf = () => st().sect === 'bct' ? 'bct' : 'hsk';
-  const laterInfo = t => sectOf() === 'bct' && t.bct ? t.bct : t.hsk;
-  /* Đường cong liên tục xuyên suốt các chặng:
-     Mọi chặng đều đi vào chính giữa đáy (50, 100) và đi ra chính giữa đỉnh (50, 0)
-     với tiếp tuyến thẳng đứng (sin(2π·cycles·t) = 0 tại t=0 và t=1), nên đường đi nối liền 100% giữa mọi chặng. */
-  const cyclesOf = n => Math.max(1, Math.round(n / 6));
-  const pt = (t, dir, cycles, amp = 24) => ({
+
+  function buildChapters(T, g, inIntro) {
+    const chaps = [];
+    let chapNo = 0;
+    const isBct = sectKey() === 'bct';
+
+    // Chặng 0 · Nhập môn Pinyin
+    chaps.push({
+      id: 'chap-0', no: 0, lvKey: 'P0', lvTag: 'Nhập môn',
+      title: 'Chặng 0 · Cổng làng Pinyin',
+      sub: '4 màn nền móng · 4 thanh điệu, ü, bật hơi, biến điệu & nét chữ',
+      theme: 'sunrise', kind: 'intro', mans: INTRO_MANS,
+      hasActive: inIntro,
+      gate: { title: 'Cổng vào HSK 1', sub: 'Hoàn thành 4 màn Pinyin hoặc bỏ qua nếu đã biết', act: inIntro ? 'skip-intro' : 'scroll-h1', label: inIntro ? 'Vào thẳng HSK 1 →' : 'Tới Chặng 1 ↑' },
+    });
+
+    // Các cấp chơi được (HSK 1–4 hoặc HSK 1–3 + BCT A), mỗi chặng ~10 màn
+    const activeG = pos().m;
+    for (const L of T.levels) {
+      const specs = L.isBct ? CHAPTER_THEMES.bct : (CHAPTER_THEMES[L.code] || CHAPTER_THEMES[4]);
+      const nMans = L.mans.length;
+      const numChaps = Math.max(1, Math.min(specs.length, Math.round(nMans / 10)));
+      const baseSize = Math.floor(nMans / numChaps);
+      const extra = nMans % numChaps;
+      let cursor = 0;
+      for (let c = 0; c < numChaps; c++) {
+        chapNo++;
+        const take = baseSize + (c < extra ? 1 : 0);
+        const slice = L.mans.slice(cursor, cursor + take);
+        cursor += take;
+        const sp = specs[c % specs.length];
+        const firstNo = slice[0].no, lastNo = slice[slice.length - 1].no;
+        const isLastOfLevel = c === numChaps - 1;
+        const hasActive = !inIntro && slice.some(m => m.g === activeG);
+        const mockId = L.isBct ? 'bct' : `hsk${L.code}`;
+        chaps.push({
+          id: `chap-${L.shortCode}-${c + 1}`,
+          no: chapNo,
+          lvKey: L.shortCode,
+          lvCode: L.code,
+          lvTag: L.tag,
+          isBct: L.isBct,
+          isFirstOfLevel: c === 0,
+          isBranchStart: L.code === 4 && c === 0,
+          title: `Chặng ${chapNo} · ${sp.name}`,
+          sub: `${L.tag} · Màn ${firstNo}–${lastNo} · ${sp.sub}`,
+          theme: sp.theme,
+          kind: 'world',
+          mans: slice,
+          hasActive,
+          gate: isLastOfLevel
+            ? { title: `Cổng Thử thách ${L.tag}`, sub: 'Thi thử 3 kỹ năng Nghe · Đọc · Viết hoặc nhảy cóc mở cấp kế', href: `#/thithu/${mockId}`, label: `Thi thử ${L.tag} →`, boss: true }
+            : { title: `Mốc cuối Chặng ${chapNo}`, sub: `Ôn nhanh từ vựng Màn ${firstNo}–${lastNo} trước khi sang chặng mới`, href: `#/on/${href(slice[slice.length - 1])}`, label: 'Ôn chốt chặng →', boss: false },
+        });
+      }
+    }
+
+    // Các cấp cao hơn (H5, H6, H7+) — số màn tiếp tục nối liền từ màn cuối của Cấp IV
+    let nextSeq = T.flat.length;
+    for (const lt of LATER_LEVELS) {
+      chapNo++;
+      const useBct = isBct && lt.bctName;
+      chaps.push({
+        id: `chap-${lt.lvKey}`, no: chapNo, lvKey: lt.lvKey, lvTag: lt.tag,
+        title: `${lt.tag} · ${useBct ? lt.bctName : lt.name}`,
+        sub: lt.sub, theme: lt.theme, kind: 'later',
+        mans: [1, 2, 3].map(k => { nextSeq++; return { no: nextSeq, title: `${lt.tag} · Học phần ${k}`, go: useBct ? lt.bctGo : lt.go }; }),
+        hasActive: false,
+        gate: { title: `Kho học liệu ${lt.tag}`, sub: 'Mở bộ thẻ từ, ngữ pháp & bài luyện chuyên sâu', href: useBct ? lt.bctGo : lt.go, label: useBct ? lt.bctGoLabel : lt.goLabel, boss: false },
+      });
+    }
+    return chaps;
+  }
+
+  /* ---------- Hình học đường cong & Render theo cửa sổ nhìn (Windowed Rendering) ---------- */
+  const pt = (t, dir, cycles, amp = 26) => ({
     x: 50 + dir * amp * Math.sin(t * Math.PI * 2 * cycles),
     y: 100 - t * 100,
   });
-  const trail = (dir, cycles, amp = 24) => {
+  const trail = (dir, cycles, amp = 26) => {
     let d = '';
-    const steps = Math.max(48, cycles * 36);
+    const steps = Math.max(40, cycles * 32);
     for (let k = 0; k <= steps; k++) {
       const q = pt(k / steps, dir, cycles, amp);
       d += (k ? 'L' : 'M') + q.x.toFixed(2) + ' ' + q.y.toFixed(2);
@@ -366,23 +471,148 @@
     return d;
   };
   const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  function decoFor(regionKey, li, k, q) {
-    // Lớp 2: Cụm landmark minh họa màu đặt xen kẽ hai bên khoảng trống đường cong (pointer-events: none)
-    if (!window.SAGA_ASSETS || k % 2 !== 1) return '';
-    const r = rnd((li + 3) * 1000 + k * 37 + 11);
-    const x = q.x > 50 ? 13 + 4 * r() : 83 + 4 * r();
-    const y = Math.max(7, Math.min(93, q.y + (r() - .5) * 2.5));
-    const size = 76 + Math.round(r() * 20);
-    return window.SAGA_ASSETS.propHTML(regionKey, Math.floor(k / 2) + Math.abs(li), x, y, size);
-  }
   const dueIn = ms => { const d = ms - now(); if (d <= 0) return 'bây giờ'; if (d < HOUR) return `${Math.ceil(d / MIN)} phút nữa`; if (d < DAY) return `${Math.round(d / HOUR)} giờ nữa`; return `${Math.round(d / DAY)} ngày nữa`; };
 
-  function scrollToTier(i) {
-    const el = document.querySelector(`.hj-tier[data-tier="${i}"]`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const LOCK_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+  const CHECK_SVG = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>`;
+  const STAR_SVG = on => `<svg viewBox="0 0 20 20" width="13" height="13" fill="${on ? '#f59e0b' : 'rgba(148,163,184,.45)'}" aria-hidden="true"><path d="M10 1.6l2.5 5.1 5.6.8-4.1 4 .97 5.6L10 14.4 5.03 17.1 6 11.5l-4.1-4 5.6-.8L10 1.6z"/></svg>`;
+  const starsRowHTML = n => `<span class="hj-stars" aria-label="${n}/3 sao">${[1, 2, 3].map(k => STAR_SVG(k <= n)).join('')}</span>`;
+
+  let CHAPTER_MAP = new Map();
+  let VIEW_OBS = null, NOW_OBS = null, TOP_OBS = null, SCROLL_CLEANUP = null;
+
+  function cleanupObservers() {
+    if (VIEW_OBS) { VIEW_OBS.disconnect(); VIEW_OBS = null; }
+    if (NOW_OBS) { NOW_OBS.disconnect(); NOW_OBS = null; }
+    if (TOP_OBS) { TOP_OBS.disconnect(); TOP_OBS = null; }
+    if (SCROLL_CLEANUP) { SCROLL_CLEANUP(); SCROLL_CLEANUP = null; }
+  }
+
+  function renderChapterInner(C, g, T, p, inIntro) {
+    const A = window.SAGA_ASSETS;
+    const n = C.mans.length;
+    const cycles = Math.max(1, Math.round(n / 5.5));
+    const dir = C.no % 2 === 0 ? 1 : -1;
+    const dPath = trail(dir, cycles, 25);
+
+    let propsHTML = '';
+    const stonesHTML = C.mans.map((m, k) => {
+      const t = (k + .55) / (n + .15);
+      const q = pt(t, dir, cycles, 25);
+      const ps = `left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%`;
+      const sideCls = q.x > 52 ? 'l' : 'r';
+
+      // Lớp 2: đặt cụm landmark minh họa xen kẽ hai bên khoảng trống đường cong
+      if (A && (k % 2 === 0 || n <= 4)) {
+        const r = rnd((C.no + 5) * 997 + k * 53 + 17);
+        const px = q.x > 50 ? 10 + 5 * r() : 85 + 5 * r();
+        const py = Math.max(8, Math.min(92, q.y + (r() - .5) * 3));
+        propsHTML += A.propHTML(C.theme, k + C.no, px, py, 82 + Math.round(r() * 20));
+      }
+
+      if (C.kind === 'intro') {
+        const ss = introState(m.no);
+        const mascotSide = sideCls === 'l' ? 'r' : 'l';
+        const mascot = ss === 'now' && A ? A.mascotHTML(C.theme, mascotSide) : '';
+        return `<button type="button" class="hj-stone ${ss}" data-intro="${m.no}" style="${ps}" aria-label="Nhập môn ${m.code}: ${esc(m.title)}">
+          ${mascot}
+          <span class="hj-num">${ss === 'done' ? CHECK_SVG : ss === 'lock' ? LOCK_SVG : m.code}</span>
+          ${ss === 'done' ? starsRowHTML(3) : ''}
+          ${ss === 'now' ? '<span class="hj-you">Bạn ở đây</span>' : ''}
+          <span class="hj-words ${sideCls}" aria-hidden="true">${esc(m.preview)}</span>
+        </button>`;
+      }
+      if (C.kind === 'later') {
+        return `<button type="button" class="hj-stone todo later" data-go="${esc(m.go)}" style="${ps}" aria-label="${esc(m.title)}">
+          <span class="hj-num${m.no >= 100 ? ' d3' : ''}">${m.no}</span>
+          <span class="hj-words ${sideCls}" aria-hidden="true">${esc(m.title)}</span>
+        </button>`;
+      }
+
+      const ss = manState(m);
+      const st3 = ss === 'done' ? stars3(m) : 0;
+      const due = (ss === 'done' || ss === 'now') && dueWordsOf(m).length > 0;
+      const previewTxt = m.topic ? m.topic : m.words.slice(0, 3).map(w => w.hz).join(' ');
+      const mascotSide = sideCls === 'l' ? 'r' : 'l';
+      const mascot = ss === 'now' && A ? A.mascotHTML(C.theme, mascotSide) : '';
+      const said = ss === 'done' ? `đã xong, ${st3}/3 sao${due ? ', đến hạn ôn' : ''}` : ss === 'now' ? `đang học, bước ${p.sub}/${SUB_NAMES.length}` : ss === 'todo' ? 'đã mở' : 'đang khóa';
+      return `<button type="button" class="hj-stone ${ss}${due ? ' due' : ''}" data-man="${href(m)}" style="${ps}" aria-label="Màn ${m.no}${m.topic ? ' (' + esc(m.topic) + ')' : ''}, ${said}">
+        ${mascot}
+        <span class="hj-num${m.no >= 100 ? ' d3' : ''}">${ss === 'done' && !due ? CHECK_SVG : ss === 'lock' ? LOCK_SVG : m.no}</span>
+        ${ss === 'done' ? starsRowHTML(st3) : ''}
+        ${due ? '<span class="hj-due" aria-hidden="true">⏰ Ôn</span>' : ''}
+        ${ss === 'now' ? '<span class="hj-you">Bạn ở đây</span>' : ''}
+        <span class="hj-words ${sideCls}" aria-hidden="true">${esc(previewTxt)}</span>
+      </button>`;
+    }).join('');
+
+    const backdrop = A ? A.chapterBackdropSVG(C.theme, C.no) : '';
+    const gate = C.gate;
+    const gateBtn = gate.act === 'skip-intro'
+      ? `<button type="button" class="hj-gate-btn" data-jh="skip-intro">${esc(gate.label)}</button>`
+      : gate.act === 'scroll-h1'
+      ? `<button type="button" class="hj-gate-btn" data-scroll-lv="H1">${esc(gate.label)}</button>`
+      : `<a class="hj-gate-btn" href="${gate.href}">${esc(gate.label)}</a>`;
+
+    const branchSwitch = C.isBranchStart ? `<div class="hj-sect" role="group" aria-label="Chọn nhánh chuyên sâu">
+      <button type="button" data-sect="bct" aria-pressed="${sectKey() === 'bct'}"><b>💼 Công việc · BCT (A)</b><small>329 từ thương mại · 25 màn công sở</small></button>
+      <button type="button" data-sect="hsk" aria-pressed="${sectKey() === 'hsk'}"><b>🎓 Chứng chỉ HSK 4</b><small>${TR[g.std].levels[3].n} từ HSK 4 · ${TR[g.std].levels[3].mans.length} màn</small></button>
+    </div>` : '';
+
+    return `<div class="hj-bg-scene" aria-hidden="true">${backdrop}</div>
+      <div class="hj-lane">
+        <div class="hj-gate-arch ${gate.boss ? 'boss' : ''}">
+          <span class="hj-gate-ic" aria-hidden="true">${gate.boss ? '⛩' : '🚩'}</span>
+          <span class="hj-gate-txt"><b>${esc(gate.title)}</b><small>${esc(gate.sub)}</small></span>
+          ${gateBtn}
+        </div>
+        ${branchSwitch}
+        <div class="hj-body" style="height:${C.bodyH}px">
+          <div class="hj-layer-props" aria-hidden="true">${propsHTML}</div>
+          <div class="hj-layer-path"><svg class="hj-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="hj-road-casing" d="${dPath}"/><path class="hj-road-line" d="${dPath}"/></svg></div>
+          <div class="hj-layer-nodes">${stonesHTML}</div>
+        </div>
+        <div class="hj-head-wrap">
+          <button type="button" class="hj-head" data-scroll-chap="${esc(C.id)}">
+            <span class="hj-seal" aria-hidden="true">${esc(C.lvKey)}</span>
+            <span class="hj-head-txt">
+              <b>${esc(C.title)}</b>
+              <small>${esc(C.sub)}</small>
+            </span>
+            <span class="hj-head-meta">
+              ${A ? A.worldThumbHTML(C.theme) : ''}
+            </span>
+          </button>
+        </div>
+      </div>`;
+  }
+
+  function hydrateChapter(sec, g, T, p, inIntro) {
+    if (!sec || sec.dataset.hydrated === '1') return;
+    const C = CHAPTER_MAP.get(sec.dataset.chapId);
+    if (!C) return;
+    sec.innerHTML = renderChapterInner(C, g, T, p, inIntro);
+    sec.dataset.hydrated = '1';
+  }
+
+  function scrollToLevel(lvKey) {
+    const matches = $$(`.hj-chap[data-lv-key="${lvKey}"]`);
+    const sec = matches[matches.length - 1];
+    if (!sec) return;
+    // Hydrate ngay trước khi cuộn để tránh nhảy bố cục
+    hydrateChapter(sec, st(), track(), pos(), introActive());
+    sec.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }
+
+  function scrollToCurrent(behavior = 'smooth') {
+    const activeSec = document.querySelector('.hj-chap[data-active-chap="1"]');
+    if (activeSec) hydrateChapter(activeSec, st(), track(), pos(), introActive());
+    const n = document.querySelector('.hj-stone.now') || activeSec;
+    if (n) n.scrollIntoView({ block: 'center', behavior });
   }
 
   function viewJourney() {
+    cleanupObservers();
     if (!DATA) {
       render(`<div class="empty"><span class="hz">路</span><h2>Đang mở bản đồ…</h2></div>`);
       const here = location.hash;
@@ -390,135 +620,29 @@
         .catch(() => render(`<div class="empty"><span class="hz">路</span><h2>Chưa tải được hành trình</h2><p>Kiểm tra mạng rồi tải lại trang.</p></div>`));
     }
     const g = st(), T = track(), p = pos(), done = p.m >= T.flat.length, inIntro = introActive();
-    const cur = T.flat[Math.min(p.m, T.flat.length - 1)], lv = cur.lv, curI = inIntro ? -1 : lv.code - 1, nL = T.levels.length;
-    const W0 = inIntro ? INTRO_WORLD : (WORLDS[lv.code - 1] || WORLDS[3]);
-    const introDoneCount = INTRO_MANS.filter(x => g.intro.done[x.no]).length;
-    const got = T.flat.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? manStars(m) : 0), 0);
-    const lvStars = L => L.mans.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? manStars(m) : 0), 0);
-    const lvState = i => i === -1 ? (inIntro ? 'now' : 'done')
-      : i === -2 ? (curI >= 3 ? 'done' : curI === 2 ? 'todo' : 'lock')
-      : (inIntro ? (i === 0 ? 'todo' : isPreview() ? 'todo' : 'lock') : i < curI ? 'done' : i === curI ? 'now' : isPreview() ? 'todo' : 'lock');
+    const cur = T.flat[Math.min(p.m, T.flat.length - 1)], lv = cur.lv;
+    const chaps = buildChapters(T, g, inIntro);
+    CHAPTER_MAP = new Map();
+    const activeIdx = Math.max(0, chaps.findIndex(c => c.hasActive));
+    chaps.forEach((C, idx) => {
+      C.idx = idx;
+      C.bodyH = Math.max(290, C.mans.length * 86 + 64);
+      CHAPTER_MAP.set(C.id, C);
+    });
+
     const dues = dueMans(), block = blocked();
-    const tiers = [
-      { kind: 'intro', i: -1 },
-      ...T.levels.slice(0, 3).map((l, i) => ({ kind: 'world', l, i })),
-      { ...GATE_DEF, i: -2 },
-      ...T.levels.slice(3).map((l, k) => ({ kind: 'world', l, i: 3 + k, isBranch: true })),
-      ...LATER.map((t, k) => ({ ...t, i: nL + k })),
+    const gotStars = T.flat.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? stars3(m) : 0), 0);
+    const streakNow = typeof currentStreak === 'function' ? currentStreak() : (S.streak || 0);
+    const imCur = inIntro ? INTRO_MANS[g.intro.m] : null;
+    const activeChap = chaps[activeIdx] || chaps[0];
+
+    // Danh sách nút thanh cấp độ thống nhất theo dữ liệu thật: P0, H1, H2, H3, H4/BCT, H5, H6, H7+
+    const railItems = [
+      { key: 'P0', label: 'P0', title: 'Chặng 0 · Nhập môn Pinyin' },
+      ...T.levels.map(L => ({ key: L.shortCode, label: L.shortCode, title: `${L.tag} (${L.n} từ · ${L.mans.length} màn)` })),
+      ...LATER_LEVELS.map(L => ({ key: L.lvKey, label: L.lvKey, title: `${L.tag} · ${L.name}` })),
     ];
 
-    const lockSvg = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
-    const checkSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>`;
-    const thumbOf = regKey => window.SAGA_ASSETS ? window.SAGA_ASSETS.worldThumbHTML(regKey) : '';
-
-    const tier = X => {
-      const i = X.i, dir = (i % 2 === 0 ? 1 : -1), s = lvState(i);
-      const roadSvg = dPath => `<svg class="hj-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="hj-road-casing" d="${dPath}"/><path class="hj-road-line" d="${dPath}"/></svg>`;
-
-      if (X.kind === 'intro') {
-        const L = INTRO_MANS, n = L.length, cycles = 1;
-        let deco = '';
-        const stones = L.map((im, k) => {
-          const t = (k + .5) / n, q = pt(t, dir, cycles, 22), ps = `left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%`;
-          const ss = introState(im.no);
-          deco += decoFor('intro', -1, k, q);
-          const sideCls = q.x > 52 ? 'l' : 'r';
-          const words = `<span class="hj-words ${sideCls}" aria-hidden="true">${esc(im.preview)}</span>`;
-          return `<button class="hj-stone ${ss}" data-intro="${im.no}" style="${ps}" aria-label="Nhập môn ${im.code}: ${esc(im.title)}">
-            <span class="hj-num">${ss === 'done' ? checkSvg : ss === 'lock' ? lockSvg : im.code}</span>
-            ${ss === 'now' ? '<span class="hj-you">Bắt đầu ở đây</span>' : ''}${words}</button>`;
-        }).join('');
-        return `<section class="hj-tier ${s} world intro" data-tier="-1" style="--c:${INTRO_WORLD.c};--n:${n}">
-          <div class="hj-head-wrap">
-            <button type="button" class="hj-head" data-scroll-tier="-1">
-              <span class="hj-seal brush" aria-hidden="true">拼</span>
-              <span class="hj-head-txt">
-                <b>0 · ${INTRO_WORLD.place}</b>
-                <small>4 màn thực hành · 4 thanh, ü, bật hơi, biến điệu & nét chữ</small>
-              </span>
-              <span class="hj-head-meta">
-                <span class="hj-meta-pill">${inIntro ? `${introDoneCount}/4 màn` : '✓ Xong'}</span>
-                ${thumbOf('intro')}
-              </span>
-            </button>
-            ${inIntro ? `<div class="hj-head-act"><button class="hj-gate" data-jh="skip-intro">⛩ Đã biết Pinyin? Vào thẳng I · HSK 1 →</button></div>` : ''}
-          </div>
-          <div class="hj-body">
-            <div class="hj-layer-props" aria-hidden="true">${deco}</div>
-            <div class="hj-layer-path">${roadSvg(trail(dir, cycles, 22))}</div>
-            <div class="hj-layer-nodes">${stones}</div>
-          </div>
-        </section>`;
-      }
-
-      const real = X.kind === 'world';
-      const L = real ? X.l.mans : Array.from({ length: X.kind === 'gate' ? 3 : 3 }, (_, k) => ({ no: `${X.seal}${k + 1}`, title: X.kind === 'gate' ? GATE_STEPS[k] : `${X.name} · phần ${k + 1}` }));
-      const W = real ? WORLDS[i] || WORLDS[3] : {};
-      const regionKey = real ? (X.l.isBct ? 'vanphong' : (W.region || 'tre')) : 'later';
-      const placeName = real ? (X.l.isBct && W.bctPlace ? W.bctPlace : W.place) : '';
-      const months = real ? (X.l.isBct && W.bctM ? W.bctM : W.m) : [14, 14];
-      const inf = real ? { sub: `${X.l.tag} · ${X.l.n} từ · ${L.length} màn`, m: months } : laterInfo(X);
-      const n = L.length, cycles = cyclesOf(n), amp = 24;
-      let deco = '';
-      const stones = Array.from({ length: n }, (_, k) => {
-        const t = (k + .5) / n, q = pt(t, dir, cycles, amp), ps = `left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%`;
-        const m = L[k];
-        const sideCls = q.x > 52 ? 'l' : 'r';
-        if (X.kind === 'gate') {
-          return `<button class="hj-stone ${curI >= 3 ? 'done' : 'todo'}" data-gate-step="${k + 1}" style="${ps}" aria-label="${esc(m.title)}"><span class="hj-num">${curI >= 3 ? checkSvg : k + 1}</span><span class="hj-words ${sideCls}" aria-hidden="true">${esc(m.title)}</span></button>`;
-        }
-        if (!real) {
-          deco += decoFor('later', i, k, q);
-          return `<button class="hj-stone todo later" data-go="${esc(inf.go || '#/work')}" style="${ps}" aria-label="${esc(m.title)}"><span class="hj-num">${k + 1}</span><span class="hj-words ${sideCls}" aria-hidden="true">${esc(m.title)}</span></button>`;
-        }
-        const ss = manState(m), stars = manStars(m), due = (ss === 'done' || ss === 'now') && dueWordsOf(m).length;
-        const previewTxt = m.topic ? m.topic : m.words.slice(0, 3).map(w => w.hz).join(' ');
-        const words = `<span class="hj-words ${sideCls}" aria-hidden="true">${esc(previewTxt)}</span>`;
-        deco += decoFor(regionKey, i, k, q);
-        const said = ss === 'done' ? `đã xong, ${stars}/6 sao${due ? ', cần ôn' : ''}` : ss === 'now' ? `đang học, bước ${p.sub}/${SUB_NAMES.length}` : ss === 'todo' ? 'màn tiếp theo' : 'chưa mở';
-        return `<button class="hj-stone ${ss}${due ? ' due' : ''}" data-man="${href(m)}" style="${ps}" aria-label="Màn ${m.no}${m.topic ? ' (' + esc(m.topic) + ')' : ''}, ${said}">
-          <span class="hj-num">${ss === 'done' && !due ? checkSvg : ss === 'lock' ? lockSvg : m.no}</span>
-          ${ss === 'done' ? `<span class="hj-st" aria-hidden="true">★${stars}</span>` : ''}
-          ${due ? '<span class="hj-due" aria-hidden="true">Ôn</span>' : ''}
-          ${ss === 'now' ? '<span class="hj-you">Bạn ở đây</span>' : ''}${words}</button>`;
-      }).join('');
-
-      const title = real ? `${X.l.roman} · ${placeName}` : (inf.title || `${X.name} · ${X.hz}`);
-      const seal = real ? (X.l.isBct ? '商' : X.l.roman) : X.seal;
-      const nx = real && T.levels[i + 1];
-      const lockedBadge = real && !(i <= Math.max(0, curI) + 1 || isPreview());
-      const metaRight = real ? `★ ${lvStars(X.l)}/${L.length * 6}` : X.kind === 'gate' ? (sectOf() === 'bct' ? 'BCT' : 'HSK 4') : when(inf.m).replace(/^(Tháng|Mốc tháng) /, 'T');
-
-      const sect = X.kind === 'gate' || X.isBranch ? `<div class="hj-sect" role="group" aria-label="Chọn nhánh chuyên sâu">
-          <button data-sect="bct" aria-pressed="${sectOf() === 'bct'}"><b>💼 Công việc · BCT (A)</b><small>329 từ thương mại · 25 màn công sở</small></button>
-          <button data-sect="hsk" aria-pressed="${sectOf() === 'hsk'}"><b>🎓 Chứng chỉ HSK 4</b><small>${TR[g.std].levels[3].n} từ HSK 4 · ${TR[g.std].levels[3].mans.length} màn</small></button></div>` : '';
-      const laterCta = !real && inf.go ? `<div class="hj-head-act"><a class="hj-gate" href="${inf.go}" style="text-decoration:none">${esc(inf.goLabel || 'Mở học liệu có sẵn →')}</a></div>` : '';
-      const jumpCta = nx && i === curI ? `<div class="hj-head-act"><button class="hj-gate" data-jh="gate">⛩ Thi nhảy cóc sang ${nx.roman} · ${nx.tag}</button></div>` : '';
-
-      return `<section class="hj-tier ${s} ${X.kind}${X.isBranch ? ' branch' : ''}" data-tier="${i}" style="--c:${real ? W.c : X.c};--n:${n}">
-        <div class="hj-head-wrap">
-          <button type="button" class="hj-head ${lockedBadge ? 'locked' : ''}" data-scroll-tier="${i}">
-            <span class="hj-seal brush" aria-hidden="true">${lockedBadge ? lockSvg : seal}</span>
-            <span class="hj-head-txt">
-              <b>${title}</b>
-              <small>${inf.sub} · ${when(inf.m)}</small>
-            </span>
-            <span class="hj-head-meta">
-              <span class="hj-meta-pill">${metaRight}</span>
-              ${real ? thumbOf(regionKey) : ''}
-            </span>
-          </button>
-          ${sect}${laterCta}${jumpCta}
-        </div>
-        <div class="hj-body">
-          <div class="hj-layer-props" aria-hidden="true">${deco}</div>
-          <div class="hj-layer-path">${roadSvg(trail(dir, cycles, amp))}</div>
-          <div class="hj-layer-nodes">${stones}</div>
-        </div>
-      </section>`;
-    };
-
-    const imCur = inIntro ? INTRO_MANS[g.intro.m] : null;
     const nSub = SUB_NAMES.length;
     const groups = Math.ceil(cur.words.length / 5);
     const prog = inIntro ? Math.round(g.intro.m / INTRO_MANS.length * 100)
@@ -526,29 +650,54 @@
     const steps = `<div class="hj-prog" role="progressbar" aria-label="Tiến độ màn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${prog}"><i style="width:${prog}%"></i></div>`;
     const firstDue = dues[0];
     const goText = inIntro ? `Nhập môn ${imCur.code} · ${imCur.title}`
-      : done ? `Đã xong ${T.name} (${lv.tag})` : `${label(cur)}${cur.topic ? ' · ' + cur.topic : ''} · ${cur.words.length} từ`;
-    const goSub = inIntro ? `Màn ${imCur.no}/${INTRO_MANS.length} · Pinyin, thanh điệu & nét chữ`
-      : done ? 'Ôn lại các màn để giữ sao' : block ? `🔒 ${dues.length} màn đến hạn ôn — ôn trước để mở màn mới`
-      : `Bước ${p.sub}/${nSub} · ${cur.no}.${p.sub} ${SUB_NAMES[p.sub - 1]}${p.sub === 1 && p.b ? ` · nhóm ${p.b + 1}/${groups}` : ''}`;
+      : done ? `Đã xong ${T.name} (${lv.tag})` : `${label(cur)}${cur.topic ? ' · ' + cur.topic : ''}`;
+    const goSub = inIntro ? `Màn ${imCur.no}/${INTRO_MANS.length} · Pinyin & nét chữ`
+      : done ? 'Ôn lại các màn để đạt 3 sao' : block ? `🔒 ${dues.length} màn đến hạn ôn — ôn trước để mở mới`
+      : `Bước ${p.sub}/${nSub} · ${SUB_NAMES[p.sub - 1]}`;
     const cta = inIntro ? `<a class="hj-btn go" href="#/nhapmon/${imCur.no}">${g.intro.m > 0 ? 'Học tiếp' : 'Học Pinyin'}</a>`
-      : block || done ? (firstDue ? `<a class="hj-btn go" href="#/on/${href(firstDue)}">Ôn ${label(firstDue)}</a>` : '')
+      : block || done ? (firstDue ? `<a class="hj-btn go" href="#/on/${href(firstDue)}">Ôn ngay</a>` : '')
       : `<a class="hj-btn go" href="#/hoc/${href(cur)}">${p.sub > 1 || p.b > 0 ? 'Học tiếp' : 'Bắt đầu'}</a>`;
     const nd = !dues.length && T.flat.some(m => manStarted(m)) ? nextDueAt() : Infinity;
-    const streakNow = typeof currentStreak === 'function' ? currentStreak() : (S.streak || 0);
 
-    render(`<div class="hj" data-region="${W0.region}">
-      <header class="hj-top"><div class="hj-brand"><span class="hj-seal brush" aria-hidden="true">${inIntro ? '拼' : (lv.isBct ? '商' : lv.roman)}</span><span><b>${inIntro ? '0 · Nhập môn Pinyin' : `${lv.roman} · ${lv.tag}`}</b><small>${inIntro ? `Màn ${imCur.no}/${INTRO_MANS.length} · Nền móng` : `${done ? 'Hoàn thành' : `Màn ${cur.no}/${lv.mans.length}`} · ${T.name}`}</small></span></div>
-        <div class="hj-stats"><span class="hj-pill" title="Chuỗi ngày học">🔥 ${streakNow}</span><span class="hj-pill" title="Tổng sao (mỗi màn tối đa 6)">⭐ ${got}</span></div></header>
-      <h1 class="sr-only">Hành trình ${T.name}: ${inIntro ? 'Nhập môn Pinyin' : `cấp ${lv.roman} (HSK ${lv.code})`}</h1>
-      <div class="hj-std" role="group" aria-label="Chọn chuẩn HSK">${Object.entries(STDS).map(([k, n]) => `<button data-std="${k}" aria-pressed="${g.std === k}">${n}</button>`).join('')}</div>
-      ${inIntro ? `<div class="hj-duebar calm">👋 Mới học tiếng Trung? Học 4 màn Pinyin & nét chữ bên dưới — hoặc <button class="hj-inline-link" data-jh="skip-intro">vào thẳng HSK 1</button> · <a class="hj-inline-link" href="#/dauvao">🎯 Kiểm tra trình độ (3 phút) →</a></div>`
-        : dues.length ? `<a class="hj-duebar ${block ? 'block' : ''}" href="#/on/${href(firstDue)}">⏰ ${dues.length} màn đến hạn ôn${block ? ' · phải ôn trước khi học màn mới' : ` · ôn ${label(firstDue)}`} →</a>`
-        : nd < Infinity ? `<p class="hj-duebar calm">Lần ôn tới: ${dueIn(nd)}</p>` : ''}
-      <nav class="hj-rail" aria-label="Cuộn nhanh tới chặng">${tiers.slice().reverse().map(X => `<button type="button" data-scroll-tier="${X.i}" class="${X.i === curI ? 'now' : ''} ${lvState(X.i)} ${X.kind === 'intro' ? 'world' : X.kind}" title="${X.kind === 'intro' ? '0 · Nhập môn Pinyin & Nét chữ' : X.kind === 'world' ? `${X.l.roman} · ${X.l.tag}` : X.name}">${X.kind === 'intro' ? '拼' : X.kind === 'world' ? (X.l.isBct ? '商' : X.l.roman) : X.seal}</button>`).join('')}</nav>
-      <div class="hj-world">${tiers.slice().reverse().map(tier).join('')}</div>
-      <div class="hj-go">
+    // Render các chặng theo thứ tự từ cao xuống thấp (đáy là Chặng 0, cuộn lên là leo đỉnh)
+    const chapsHTML = chaps.slice().reverse().map(C => {
+      const eager = Math.abs(C.idx - activeIdx) <= 1;
+      const pCol = window.SAGA_ASSETS ? window.SAGA_ASSETS.palOf(C.theme) : { acc: '#3f8f54', sky1: '#e6f5dc', sky2: '#d5ecc7' };
+      const estH = C.bodyH + 178;
+      return `<section class="hj-chap theme-${C.theme}" data-chap-id="${esc(C.id)}" data-lv-key="${esc(C.lvKey)}" data-chap-title="${esc(C.title)}" data-chap-sub="${esc(C.sub)}" data-active-chap="${C.hasActive ? '1' : '0'}" data-hydrated="${eager ? '1' : '0'}" style="--c:${pCol.acc};min-height:${estH}px">
+        ${eager ? renderChapterInner(C, g, T, p, inIntro) : `<div class="hj-lane"><div class="hj-body" style="height:${C.bodyH}px"></div><div class="hj-head-wrap"><button type="button" class="hj-head" data-scroll-chap="${esc(C.id)}"><span class="hj-seal">${esc(C.lvKey)}</span><span class="hj-head-txt"><b>${esc(C.title)}</b><small>${esc(C.sub)}</small></span></button></div></div>`}
+      </section>`;
+    }).join('');
+
+    render(`<div class="hj" data-region="${inIntro ? 'truong' : (lv.isBct ? 'vanphong' : ['truong', 'daihoc', 'vanphong', 'tre'][lv.code - 1] || 'truong')}">
+      <header class="hj-top">
+        <div class="hj-brand">
+          <span class="hj-seal" id="hjTopSeal" aria-hidden="true">${esc(activeChap.lvKey)}</span>
+          <span><b id="hjTopTitle">${esc(activeChap.title)}</b><small id="hjTopSub">${esc(activeChap.sub)}</small></span>
+        </div>
+        <div class="hj-stats">
+          <span class="hj-pill" title="Chuỗi ngày học">🔥 ${streakNow}</span>
+          <span class="hj-pill" title="Tổng sao (1–3 sao/màn)">⭐ ${gotStars}</span>
+        </div>
+      </header>
+      <h1 class="sr-only">Hành trình ${T.name}</h1>
+
+      <div class="hj-toolbar">
+        <div class="hj-std" role="group" aria-label="Chọn chuẩn HSK">${Object.entries(STDS).map(([k, n]) => `<button type="button" data-std="${k}" aria-pressed="${g.std === k}">${n}</button>`).join('')}</div>
+        ${inIntro ? `<div class="hj-duebar calm">👋 Mới học? Học 4 màn Pinyin hoặc <button type="button" class="hj-inline-link" data-jh="skip-intro">vào thẳng HSK 1</button> · <a class="hj-inline-link" href="#/dauvao">🎯 Xếp lớp 3 phút →</a></div>`
+          : dues.length ? `<a class="hj-duebar ${block ? 'block' : ''}" href="#/on/${href(firstDue)}">⏰ ${dues.length} màn đến hạn ôn${block ? ' · ôn trước để mở mới' : ` · ôn ${label(firstDue)}`} →</a>`
+          : nd < Infinity ? `<p class="hj-duebar calm">Lần ôn tới: ${dueIn(nd)}</p>` : ''}
+      </div>
+
+      <nav class="hj-rail" aria-label="Nhảy nhanh theo cấp độ">${railItems.slice().reverse().map(r => `<button type="button" data-scroll-lv="${esc(r.key)}" class="${r.key === activeChap.lvKey ? 'on' : ''}" title="${esc(r.title)}">${esc(r.label)}</button>`).join('')}</nav>
+
+      <div class="hj-world">${chapsHTML}</div>
+
+      <button type="button" class="hj-back-now" id="hjBackNow" hidden aria-label="Về bài đang học">📍 Về bài đang học</button>
+
+      <div class="hj-go" id="hjGoBar">
         <span class="hj-ic hz" aria-hidden="true">${inIntro ? '拼' : esc(cur.words[0].hz.slice(0, 1))}</span>
-        <button class="hj-got" ${inIntro ? `data-intro-info="${imCur.no}"` : `data-info="${href(cur)}"`} aria-label="Xem nội dung màn hiện tại">
+        <button type="button" class="hj-got" ${inIntro ? `data-intro-info="${imCur.no}"` : `data-info="${href(cur)}"`} aria-label="Xem nội dung bài đang học">
           <b>${esc(goText)}</b>
           <small>${esc(goSub)}</small>
           ${steps}
@@ -557,12 +706,76 @@
       </div>
     </div>`);
 
-    const world = $('.hj-world');
-    const focus = () => {
-      const n = world.querySelector('.hj-stone.now') || world.querySelector(`.hj-tier[data-tier="${curI}"]`);
-      if (n) n.scrollIntoView({ block: 'center', behavior: 'instant' });
+    // 1. Windowed hydration: chỉ render SVG & node của các chặng gần khung nhìn
+    const chapEls = $$('.hj-chap');
+    if ('IntersectionObserver' in window) {
+      VIEW_OBS = new IntersectionObserver(entries => {
+        for (const en of entries) {
+          if (en.isIntersecting) hydrateChapter(en.target, st(), track(), pos(), introActive());
+        }
+      }, { rootMargin: '1100px 0px' });
+      chapEls.forEach(el => VIEW_OBS.observe(el));
+    }
+
+    // 2. Đồng bộ tiêu đề động & rail cấp độ theo chặng nằm gần giữa màn hình nhất + tự thu gọn thẻ đáy khi người dùng cuộn
+    const syncHeaderByScroll = () => {
+      const mid = window.innerHeight * 0.42;
+      let best = null, bestDist = Infinity;
+      for (const el of chapEls) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) continue;
+        const dist = (r.top <= mid && r.bottom >= mid) ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+        if (dist < bestDist) { bestDist = dist; best = el; }
+      }
+      if (!best) return;
+      const seal = $('#hjTopSeal'), tt = $('#hjTopTitle'), sub = $('#hjTopSub');
+      if (seal) seal.textContent = best.dataset.lvKey;
+      if (tt) tt.textContent = best.dataset.chapTitle;
+      if (sub) sub.textContent = best.dataset.chapSub;
+      $$('.hj-rail button').forEach(b => b.classList.toggle('on', b.dataset.scrollLv === best.dataset.lvKey));
     };
-    focus(); requestAnimationFrame(focus);
+
+    // 3. Nút nổi "Về bài đang học" khi node hiện tại ra khỏi khung nhìn
+    if ('IntersectionObserver' in window) {
+      const nowNode = $('.hj-stone.now');
+      const backBtn = $('#hjBackNow');
+      if (nowNode && backBtn) {
+        NOW_OBS = new IntersectionObserver(entries => {
+          const vis = entries[0] && entries[0].isIntersecting;
+          backBtn.hidden = !!vis;
+        }, { threshold: 0.1 });
+        NOW_OBS.observe(nowNode);
+      }
+    }
+
+    // Cuộn ngay đến màn hiện tại (nơi Linh vật Gấu trúc đứng), sau đó mới lắng nghe cuộn của người dùng
+    scrollToCurrent('instant');
+    let lastY = window.scrollY, raf = 0, idleTm = null, readyScroll = false;
+    const goBar = $('#hjGoBar');
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        syncHeaderByScroll();
+        if (!readyScroll || !goBar) return;
+        const y = window.scrollY;
+        if (Math.abs(y - lastY) > 14) {
+          goBar.classList.add('compact');
+          lastY = y;
+        }
+        clearTimeout(idleTm);
+        idleTm = setTimeout(() => {
+          if (goBar && !goBar.matches(':hover')) goBar.classList.remove('compact');
+        }, 1800);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    SCROLL_CLEANUP = () => { window.removeEventListener('scroll', onScroll); clearTimeout(idleTm); if (raf) cancelAnimationFrame(raf); };
+    requestAnimationFrame(() => {
+      scrollToCurrent('instant');
+      syncHeaderByScroll();
+      setTimeout(() => { lastY = window.scrollY; readyScroll = true; }, 220);
+    });
   }
 
   function viewMore() {
@@ -586,26 +799,30 @@
 
   document.addEventListener('click', e => {
     if (!e.target.closest('.hj') || !DATA) return;
-    const T = track(), inIntro = introActive();
-    const curI = inIntro ? -1 : T.flat[Math.min(pos().m, T.flat.length - 1)].lv.code - 1;
+    if (e.target.closest('#hjBackNow')) return scrollToCurrent('smooth');
+    const goBar = e.target.closest('#hjGoBar.compact');
+    if (goBar && !e.target.closest('a, button')) { goBar.classList.remove('compact'); return; }
     if (e.target.closest('[data-jh="skip-intro"]')) {
-      skipIntro(); toast('Đã mở Cấp I · HSK 1! Bạn vẫn có thể xem lại Nhập môn Pinyin bất cứ lúc nào.');
+      skipIntro(); toast('Đã mở Chặng 1 · HSK 1! Bạn vẫn có thể xem lại Pinyin bất cứ lúc nào.');
       return viewJourney();
     }
     const sd = e.target.closest('[data-std]');
     if (sd) { st().std = sd.dataset.std; save(); return viewJourney(); }
-    if (e.target.closest('[data-jh="gate"]')) { const nx = T.levels[Math.max(0, curI) + 1]; if (nx) location.hash = `#/nhay/${nx.code}`; return; }
     const sb = e.target.closest('[data-sect]');
     if (sb) {
       st().sect = sb.dataset.sect; save();
-      toast(st().sect === 'bct' ? 'Đã chuyển Cấp IV sang nhánh Tiếng Trung Công việc · BCT (A)' : 'Đã chuyển Cấp IV sang nhánh Chứng chỉ HSK 4');
+      toast(st().sect === 'bct' ? 'Đã chuyển Cấp 4 sang nhánh Công việc · BCT (A)' : 'Đã chuyển Cấp 4 sang nhánh Chứng chỉ HSK 4');
       viewJourney();
-      return scrollToTier(3);
+      return scrollToLevel(st().sect === 'bct' ? 'BCT' : 'H4');
     }
-    const gs = e.target.closest('[data-gate-step]');
-    if (gs) return scrollToTier(3);
-    const sc = e.target.closest('[data-scroll-tier]');
-    if (sc) return scrollToTier(sc.dataset.scrollTier);
+    const sl = e.target.closest('[data-scroll-lv]');
+    if (sl) return scrollToLevel(sl.dataset.scrollLv);
+    const sc = e.target.closest('[data-scroll-chap]');
+    if (sc) {
+      const el = document.querySelector(`.hj-chap[data-chap-id="${sc.dataset.scrollChap}"]`);
+      if (el) { hydrateChapter(el, st(), track(), pos(), introActive()); el.scrollIntoView({ behavior: 'smooth', block: 'end' }); }
+      return;
+    }
     const introStone = e.target.closest('[data-intro]');
     if (introStone) return showIntroSheet(+introStone.dataset.intro);
     const nd = e.target.closest('.hj-stone');
@@ -622,8 +839,8 @@
     }
     if (s === 'done') return `<a class="hj-btn go" href="#/on/${href(m)}">Ôn lại màn này</a>`;
     if (s === 'now') return blocked() ? `<p class="hj-note">🔒 Có ${dueMans().length} màn đến hạn ôn — ôn trước rồi học màn mới</p>`
-      : `<a class="hj-btn go" href="#/hoc/${href(m)}">${p.sub > 1 || p.b > 0 ? 'Học tiếp' : 'Bắt đầu học'}</a>`;
-    if (isPreview()) return `<a class="hj-btn go" href="#/hoc/${href(m)}">Học thử</a>`;
+      : `<a class="hj-btn go" href="#/hoc/${href(m)}">${p.sub > 1 || p.b > 0 ? 'Học tiếp' : 'Học ngay'}</a>`;
+    if (isPreview()) return `<a class="hj-btn go" href="#/hoc/${href(m)}">Học thử (Dev)</a>`;
     return `<p class="hj-note">🔒 ${s === 'todo' ? `Học xong ${label(T.flat[p.m])} để mở màn này` : 'Màn này mở khi bạn học tới đó'}</p>`;
   }
   function closeSheet() { const el = document.querySelector('.hj-sheet'); if (el) el.remove(); }
@@ -635,22 +852,25 @@
     const el = document.createElement('div');
     el.className = 'hj-sheet';
     el.innerHTML = `<div class="hj-sheet-in" role="dialog" aria-modal="true" aria-labelledby="hj-sheet-t">
-      <header><span class="hj-seal brush" aria-hidden="true">拼</span><span><b id="hj-sheet-t">Nhập môn ${im.code} · ${esc(im.title)}</b><small>${esc(im.sub)}</small></span>
-        <button class="hj-sheet-x" aria-label="Đóng">✕</button></header>
+      <header><span class="hj-seal" aria-hidden="true">P0</span><span><b id="hj-sheet-t">Nhập môn ${im.code} · ${esc(im.title)}</b><small>${esc(im.sub)}</small></span>
+        ${ss === 'done' ? starsRowHTML(3) : ''}<button type="button" class="hj-sheet-x" aria-label="Đóng">✕</button></header>
       <ol class="hj-sheet-steps"><li><b>1</b> Nghe & đối chiếu âm</li><li><b>2</b> Luyện phân biệt</li><li><b>3</b> ${im.writes ? 'Cầm bút viết 5 chữ' : 'Tập gõ Pinyin'}</li></ol>
-      <ul class="hj-sheet-words">${im.cards.map(c => `<li style="grid-column:1/-1"><span class="hz">${esc(c.hz)}</span><small>${esc(c.badge)}</small><span class="vs">${esc(c.vi.split('\n')[0])}</span></li>`).join('')}</ul>
-      <div class="hj-sheet-act">${ss === 'lock' && !isPreview() ? `<p class="hj-note">🔒 Hoàn thành màn N${no - 1} trước để mở màn này</p>` : `<a class="hj-btn go" href="#/nhapmon/${no}">${ss === 'done' ? 'Ôn lại màn này' : 'Bắt đầu học →'}</a>`}</div></div>`;
+      <ul class="hj-sheet-words">${im.cards.map(c => `<li style="grid-column:1/-1"><span class="hz">${esc(c.hz)}</span><small>${esc(c.py)} · ${esc(c.badge)}</small><span class="vs">${esc(c.vi.split('\n')[0])}</span></li>`).join('')}</ul>
+      <div class="hj-sheet-act">${ss === 'lock' && !isPreview() ? `<p class="hj-note">🔒 Hoàn thành màn N${no - 1} trước để mở màn này</p>` : `<a class="hj-btn go" href="#/nhapmon/${no}">${ss === 'done' ? 'Ôn lại màn này' : 'Học ngay →'}</a>`}</div></div>`;
     document.body.appendChild(el);
     el.querySelector('.hj-sheet-x').focus();
   }
   function showSheet(m) {
     if (!m) return;
     closeSheet();
+    const ss = manState(m), st3 = ss === 'done' ? stars3(m) : 0;
     const el = document.createElement('div');
     el.className = 'hj-sheet';
     el.innerHTML = `<div class="hj-sheet-in" role="dialog" aria-modal="true" aria-labelledby="hj-sheet-t">
-      <header><span class="hj-seal brush" aria-hidden="true">${m.lv.isBct ? '商' : m.lv.roman}</span><span><b id="hj-sheet-t">${label(m)}${m.topic ? ' · ' + esc(m.topic) : ''}</b><small>${m.lv.tag} · ${m.words.length} từ mới</small></span>
-        <button class="hj-sheet-x" aria-label="Đóng">✕</button></header>
+      <header><span class="hj-seal" aria-hidden="true">${esc(m.lv.shortCode)}</span>
+        <span><b id="hj-sheet-t">${label(m)}${m.topic ? ' · ' + esc(m.topic) : ''}</b><small>${m.lv.tag} · ${m.words.length} từ mới${ss === 'done' ? ` · ${st3}/3 sao` : ''}</small></span>
+        ${ss === 'done' ? starsRowHTML(st3) : ''}
+        <button type="button" class="hj-sheet-x" aria-label="Đóng">✕</button></header>
       <ol class="hj-sheet-steps">${SUB_NAMES.map((n, k) => `<li><b>${m.no}.${k + 1}</b> ${n}</li>`).join('')}</ol>
       <ul class="hj-sheet-words">${m.words.map(w => `<li data-action="word" data-hz="${esc(w.hz)}" style="cursor:pointer" title="Bấm để xem bộ thủ & nét chữ"><span class="hz">${esc(w.hz)}</span><small>${pyHTML(w.py)}</small><span class="vs">${esc(w.vs)}${w.tip ? ' 💡' : ''}</span></li>`).join('')}</ul>
       <div class="hj-sheet-act">${sheetAction(m)}</div></div>`;
@@ -668,10 +888,14 @@
     if (sh && (e.target === sh || e.target.closest('.hj-sheet-x') || e.target.closest('.hj-sheet a'))) closeSheet();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
-  window.addEventListener('hashchange', closeSheet);
+  window.addEventListener('hashchange', () => { closeSheet(); cleanupObservers(); });
 
   load().catch(() => {});
   routes.unshift([/^$/, viewJourney], [/^them$/, viewMore], [/^homnay$/, () => viewHome()],
+    [/^hoc\/(\d+)$/, m => {
+      const go = () => { const target = manBySeq(+m[1]); location.hash = target ? `#/hoc/${href(target)}` : '#/'; };
+      DATA ? go() : load().then(go).catch(() => { location.hash = '#/'; });
+    }],
     [/^hoc\/\d+\.\d+$/, () => { location.hash = '#/'; }]);
   navKey = h => !h || /^(hoc|on|nhay|nhapmon)\//.test(h) ? 'home'
     : /^tools\/dict/.test(h) ? 'dict'

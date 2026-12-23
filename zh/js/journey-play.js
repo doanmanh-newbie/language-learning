@@ -252,7 +252,7 @@
     const s = J.manState(m);
     if (s === 'done') { location.hash = `#/on/${J.href(m)}`; return; }
     if (s === 'todo' && J.PREVIEW) { P = { mode: 'learn', preview: true, m, sub: 1, batches: chunk(m.words, 5), b: 0, mistakes: 0, skippedKnown: new Set() }; return enterSub(); }
-    if (s !== 'now') { toast(`🔒 Màn ${no} chưa mở`); location.hash = '#/'; return; }
+    if (s !== 'now') { toast(`🔒 Màn ${m.no} chưa mở`); location.hash = '#/'; return; }
     if (J.blocked()) { toast(`🔒 Có ${J.dueMans().length} màn đến hạn ôn — ôn trước rồi học màn mới`); location.hash = '#/'; return; }
     const p = J.pos();
     P = { mode: 'learn', m, sub: p.sub, batches: chunk(m.words, 5), b: p.b || 0, mistakes: 0, skippedKnown: new Set() };

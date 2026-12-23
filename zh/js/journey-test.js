@@ -82,7 +82,7 @@
     render(`<div class="jp jp-done" data-region="${region(target)}"><div class="jp-cele">
       <h1>Chào mừng tới cấp ${target.roman}!</h1>
       <p>${right}/${n} câu đúng — bạn đã nhảy cóc sang ${target.tag || ('HSK ' + target.code)}. Từ của cấp trước không được tính là đã học.</p>
-      <div class="jp-row"><a class="jp-btn" href="#/hoc/${J.href(target.mans[0])}">Vào màn 1 →</a><a class="jp-btn ghost" href="#/">Về bản đồ</a></div></div></div>`);
+      <div class="jp-row"><a class="jp-btn" href="#/hoc/${J.href(target.mans[0])}">Vào màn ${target.mans[0].no} →</a><a class="jp-btn ghost" href="#/">Về bản đồ</a></div></div></div>`);
     T = null;
   }
 
@@ -151,6 +151,7 @@
 
   function computePlacement(stats, totalRight, totalQ) {
     const tr = J.track();
+    const seqOf = (lv, idx) => ((tr.levels[lv - 1] && tr.levels[lv - 1].mans[idx - 1]) || { no: idx }).no;
     const rate = lv => stats[lv].t ? stats[lv].r / stats[lv].t : -1;
     let recLv = 1, recMan = 1, desc = '';
     if (totalRight <= 3) {
@@ -158,34 +159,34 @@
       desc = 'Bạn mới làm quen tiếng Trung — nên bắt đầu từ Chặng 0 (Nhập môn Pinyin & Nét chữ) để nắm vững 4 thanh điệu trước khi vào HSK 1.';
     } else if (rate(4) >= 0.75 && stats[4].t >= 3 && rate(3) >= 0.65) {
       recLv = 4; recMan = 1;
-      desc = `Bạn nắm vững nền tảng HSK 1–3! Bạn có thể bắt đầu thẳng ở Cấp IV (${tr.levels[3].tag} · Màn 1) và ôn rải rác từ vựng cũ qua SRS.`;
+      desc = `Bạn nắm vững nền tảng HSK 1–3! Bạn có thể bắt đầu thẳng ở Cấp IV (${tr.levels[3].tag} · Màn ${seqOf(4, 1)}) và ôn rải rác từ vựng cũ qua SRS.`;
     } else if (rate(3) >= 0.7 && stats[3].t >= 3) {
       recLv = 3; recMan = Math.min(12, Math.max(1, Math.round(tr.levels[2].mans.length * 0.2)));
-      desc = `Bạn đã qua mức HSK 2 và nắm được một phần HSK 3 — đề xuất vào Cấp III (HSK 3 · Màn ${recMan}).`;
+      desc = `Bạn đã qua mức HSK 2 và nắm được một phần HSK 3 — đề xuất vào Cấp III (HSK 3 · Màn ${seqOf(3, recMan)}).`;
     } else if (rate(2) >= 0.7 && stats[2].t >= 3) {
       recLv = 3; recMan = 1;
-      desc = 'Bạn đã vững HSK 1–2 — đề xuất bắt đầu từ Cấp III (HSK 3 · Màn 1) để lên trung cấp nhanh nhất.';
+      desc = `Bạn đã vững HSK 1–2 — đề xuất bắt đầu từ Cấp III (HSK 3 · Màn ${seqOf(3, 1)}) để lên trung cấp nhanh nhất.`;
     } else if (rate(2) >= 0.45 && stats[2].t >= 2) {
       recLv = 2; recMan = Math.min(10, Math.max(1, Math.round(tr.levels[1].mans.length * 0.25)));
-      desc = `Bạn đã vững HSK 1 và biết một phần HSK 2 — đề xuất vào Cấp II (HSK 2 · Màn ${recMan}).`;
+      desc = `Bạn đã vững HSK 1 và biết một phần HSK 2 — đề xuất vào Cấp II (HSK 2 · Màn ${seqOf(2, recMan)}).`;
     } else if (rate(1) >= 0.7 && stats[1].t >= 2) {
       recLv = 2; recMan = 1;
-      desc = 'Bạn đã nắm cơ bản HSK 1 — đề xuất bắt đầu ở Cấp II (HSK 2 · Màn 1).';
+      desc = `Bạn đã nắm cơ bản HSK 1 — đề xuất bắt đầu ở Cấp II (HSK 2 · Màn ${seqOf(2, 1)}).`;
     } else if (totalRight >= 7) {
       recLv = 1; recMan = Math.min(12, Math.max(1, Math.round(tr.levels[0].mans.length * 0.35)));
-      desc = `Bạn đã biết Pinyin và một phần từ vựng HSK 1 — đề xuất vào Cấp I (HSK 1 · Màn ${recMan}).`;
+      desc = `Bạn đã biết Pinyin và một phần từ vựng HSK 1 — đề xuất vào Cấp I (HSK 1 · Màn ${seqOf(1, recMan)}).`;
     } else {
       recLv = 1; recMan = 1;
-      desc = 'Bạn đã biết một số từ cơ bản — đề xuất vào thẳng Cấp I (HSK 1 · Màn 1) để học hệ thống từ đầu.';
+      desc = `Bạn đã biết một số từ cơ bản — đề xuất vào thẳng Cấp I (HSK 1 · Màn ${seqOf(1, 1)}) để học hệ thống từ đầu.`;
     }
-    return { recLv, recMan, desc, totalRight, totalQ };
+    return { recLv, recMan, recSeq: recLv === 0 ? 0 : seqOf(recLv, recMan), desc, totalRight, totalQ };
   }
 
   function showAdaptiveResult() {
     const res = computePlacement(P.stats, P.right, P.total);
     const tr = J.track();
     const targetLabel = res.recLv === 0 ? 'Chặng 0 · Nhập môn Pinyin & Nét chữ'
-      : `${tr.levels[res.recLv - 1].roman} · ${tr.levels[res.recLv - 1].tag} · Màn ${res.recMan}`;
+      : `${tr.levels[res.recLv - 1].roman} · ${tr.levels[res.recLv - 1].tag} · Màn ${res.recSeq}`;
     const bars = [1, 2, 3, 4].filter(lv => P.stats[lv].t > 0).map(lv => {
       const s = P.stats[lv], p = Math.round(s.r / s.t * 100);
       return `<div style="display:flex;align-items:center;gap:10px;margin:6px 0;text-align:left">
