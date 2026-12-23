@@ -28,14 +28,14 @@
     const st = document.createElement('style');
     st.id = 'hfDevCss';
     st.textContent = `
-      .hf-devbar{position:fixed;left:12px;bottom:14px;z-index:95;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-        background:#111827ee;color:#f9fafb;border:1.5px solid #f59e0b;border-radius:14px;padding:6px 10px;
-        font-family:"Nunito",system-ui,sans-serif;font-size:.76rem;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
-      .hf-devbar a,.hf-devbar button{background:#1f2937;color:#fef3c7;border:1px solid #374151;border-radius:9px;padding:4px 8px;
+      .hf-devbar{position:fixed;top:60px;left:12px;z-index:95;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+        background:#111827e8;color:#f9fafb;border:1.5px solid #f59e0b;border-radius:12px;padding:5px 9px;
+        font-family:"Nunito",system-ui,sans-serif;font-size:.74rem;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.28);backdrop-filter:blur(6px)}
+      .hf-devbar a,.hf-devbar button{background:#1f2937;color:#fef3c7;border:1px solid #374151;border-radius:8px;padding:3px 7px;
         font:inherit;cursor:pointer;text-decoration:none;white-space:nowrap}
       .hf-devbar button:hover,.hf-devbar a:hover{background:#374151;border-color:#f59e0b}
       .hf-devbar .dev-tag{color:#fbbf24;margin-right:2px}
-      @media (max-width:820px){.hf-devbar{bottom:calc(138px + env(safe-area-inset-bottom));left:8px;max-width:calc(100% - 16px)}}
+      @media (max-width:820px){.hf-devbar{top:56px;left:8px;max-width:calc(100% - 60px)}}
     `;
     document.head.appendChild(st);
   }

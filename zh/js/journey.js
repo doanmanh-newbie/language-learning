@@ -367,12 +367,13 @@
   };
   const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function decoFor(regionKey, li, k, q) {
-    // Lớp 2: Chỉ đặt prop trang trí nhỏ ở khoảng trống sát lề đối diện đường cong (pointer-events: none)
-    if (!window.SAGA_ASSETS || k % 3 !== 1) return '';
+    // Lớp 2: Cụm landmark minh họa màu đặt xen kẽ hai bên khoảng trống đường cong (pointer-events: none)
+    if (!window.SAGA_ASSETS || k % 2 !== 1) return '';
     const r = rnd((li + 3) * 1000 + k * 37 + 11);
-    const x = q.x > 50 ? 7 + 4 * r() : 89 + 4 * r();
-    const y = Math.max(6, Math.min(94, q.y + (r() - .5) * 2));
-    return window.SAGA_ASSETS.propHTML(regionKey, Math.floor(r() * 12), x, y, 24 + Math.round(r() * 8), Math.round((r() - .5) * 14));
+    const x = q.x > 50 ? 13 + 4 * r() : 83 + 4 * r();
+    const y = Math.max(7, Math.min(93, q.y + (r() - .5) * 2.5));
+    const size = 76 + Math.round(r() * 20);
+    return window.SAGA_ASSETS.propHTML(regionKey, Math.floor(k / 2) + Math.abs(li), x, y, size);
   }
   const dueIn = ms => { const d = ms - now(); if (d <= 0) return 'bây giờ'; if (d < HOUR) return `${Math.ceil(d / MIN)} phút nữa`; if (d < DAY) return `${Math.round(d / HOUR)} giờ nữa`; return `${Math.round(d / DAY)} ngày nữa`; };
 
