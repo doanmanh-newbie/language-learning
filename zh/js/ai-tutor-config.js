@@ -13,7 +13,7 @@ window.HF_AI_CONFIG = window.HF_AI_CONFIG || {
     appCheckSiteKey: '',
   },
   supabase: {
-    url: '',      // Ví dụ: 'https://<project-ref>.supabase.co' (hoặc nhập trong Cài đặt trên web)
-    anonKey: '',  // Supabase anon / publishable key (an toàn phía client nhờ RLS trong supabase/schema.sql)
+    url: 'https://mudbcecgwpiydhctbgim.supabase.co',
+    anonKey: 'sb_publishable_eKrQ-fPRquzJymDIUZM6UQ_f7QI1EXc',
   },
 };

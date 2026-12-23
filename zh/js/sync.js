@@ -409,9 +409,11 @@
           } else {
             res = await client.auth.signInWithPassword({ email, password: pass });
             if (res.error && /invalid login credentials/i.test(res.error.message || '')) out.sbMissing = true;
+            if (res.error && /email not confirmed/i.test(res.error.message || '')) cloudStatus.supabase = 'unconfirmed';
           }
           if (res.error) throw res.error;
-          if (res.data && res.data.user) out.sbUid = res.data.user.id;
+          if (res.data && res.data.session && res.data.user) out.sbUid = res.data.user.id;
+          else if (res.data && res.data.user && !res.data.session) cloudStatus.supabase = 'unconfirmed';
         } catch (e) { out.errors.push({ provider: 'supabase', code: e && (e.code || e.message) || 'error' }); }
       })());
     }
@@ -423,7 +425,8 @@
       try {
         const { client } = await supabase();
         const r = await client.auth.signUp({ email, password: pass, options: { data: { username: name } } });
-        if (!r.error && r.data && r.data.user) out.sbUid = r.data.user.id;
+        if (!r.error && r.data && r.data.session && r.data.user) out.sbUid = r.data.user.id;
+        else if (!r.error && r.data && r.data.user && !r.data.session) cloudStatus.supabase = 'unconfirmed';
       } catch (e) { /* không chặn đăng nhập chính */ }
     }
     if (!signup && out.sbUid && !out.fbUid && out.fbMissing && hasFirebase()) {
@@ -617,8 +620,11 @@
   function statusBadge(name, enabled, uid, stKey) {
     if (!enabled) return `<span class="chip">⚪ ${name}: Chưa cấu hình</span>`;
     if (!user) return `<span class="chip">🔵 ${name}: Sẵn sàng</span>`;
-    if (!uid) return `<span class="chip">🟡 ${name}: Chưa gắn phiên</span>`;
     const st = cloudStatus[stKey];
+    if (!uid) {
+      if (st === 'unconfirmed') return `<span class="chip" style="color:var(--bad)">⚠ ${name}: Chờ tắt Confirm email</span>`;
+      return `<span class="chip">🟡 ${name}: Chưa gắn phiên</span>`;
+    }
     if (st === 'err') return `<span class="chip" style="color:var(--bad)">⚠ ${name}: Lỗi mạng (sẽ thử lại)</span>`;
     return `<span class="chip" style="color:var(--ok)">✓ ${name}: Đang đồng bộ</span>`;
   }
@@ -634,6 +640,7 @@
         ${statusBadge('Firebase Firestore', hasFirebase(), user && user.fbUid, 'firebase')}
         ${statusBadge('Supabase Postgres', hasSupabase(), user && user.sbUid, 'supabase')}
       </div>
+      ${cloudStatus.supabase === 'unconfirmed' ? '<p class="muted" style="color:var(--bad);font-size:.84rem;margin:0 0 10px">⚠ Supabase đang bật xác nhận email. Vào <b>Supabase Dashboard → Authentication → Sign In / Providers → Email</b> tắt <b>Confirm email</b> rồi đăng nhập lại để kích hoạt đồng bộ kép.</p>' : ''}
       ${user
         ? `<p class="muted">Đang đăng nhập: <b>${esc(user.name)}</b>. Tiến độ tự động gộp 3 chiều và sao lưu song song lên <b>${esc(activeCloudsLabel())}</b>.</p>
            <div class="row" style="flex-wrap:wrap;gap:8px">${btn('Đồng bộ ngay', 'sync-now', 'btn ghost small')}${btn('Đăng xuất', 'sync-logout', 'btn ghost small')}</div>`
