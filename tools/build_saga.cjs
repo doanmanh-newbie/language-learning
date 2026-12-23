@@ -40,7 +40,9 @@ const EXTRA = {
   '玩': ['ngoạn', 'chơi'], '羊肉': ['dương nhục', 'thịt cừu'], '表示': ['biểu thị', 'biểu thị, tỏ ý'], '春': ['xuân', 'mùa xuân'],
   '电子': ['điện tử', 'điện tử'], '冬': ['đông', 'mùa đông'], '面条': ['miến điều', 'mì sợi'], '秋': ['thu', 'mùa thu'],
   '数学': ['số học', 'toán học'], '夏': ['hạ', 'mùa hè'], '行李箱': ['hành lý tương', 'va li'], '熊猫': ['hùng miêu', 'gấu trúc'],
-  '照相机': ['chiếu tướng cơ', 'máy ảnh'],
+  '照相机': ['chiếu tướng cơ', 'máy ảnh'], '放暑假': ['phóng thử giả', 'nghỉ hè'], '猴子': ['hầu tử', 'con khỉ'],
+  '垃圾桶': ['lạp ngập thống', 'thùng rác'], '老虎': ['lão hổ', 'con hổ'], '聊天': ['liêu thiên', 'trò chuyện, tán gẫu'],
+  '森林': ['sâm lâm', 'rừng rậm'], '亚洲': ['Á châu', 'châu Á'], '长江': ['Trường Giang', 'sông Trường Giang'],
 };
 
 /* Mẹo ngữ pháp & cảnh báo "bẫy nghĩa Hán Việt" gắn trực tiếp lên thẻ từ */
@@ -360,15 +362,56 @@ function buildLevel(tag, known) {
 }
 
 const TRACKS = {};
-for (const [key, name, tags] of [['hsk3', 'HSK 3.0', ['n1', 'n2', 'n3']], ['hsk2', 'HSK 2.0', ['o1', 'o2', 'o3']]]) {
+for (const [key, name, tags] of [['hsk3', 'HSK 3.0', ['n1', 'n2', 'n3', 'n4']], ['hsk2', 'HSK 2.0', ['o1', 'o2', 'o3', 'o4']]]) {
   const known = new Set();
   TRACKS[key] = { name, levels: tags.map(tag => buildLevel(tag, known)) };
+}
+
+/* Nhánh Công việc / BCT(A) sau Cổng phân nhánh (nối tiếp Cấp III của cả hai chuẩn HSK 3.0 & HSK 2.0):
+   Đọc từ tools/saga_bct.txt — mỗi dòng "## tháng | chủ đề" mở một màn chủ đề thương mại thực tế. */
+const SECTS = { bct: { name: 'Thương Minh · BCT', levels: [] } };
+{
+  const WORK = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'work.json'), 'utf8')).words.map(w => [w[0], w]));
+  const CHARS = JSON.parse(fs.readFileSync(path.join(ROOT, 'chars.json'), 'utf8')).chars;
+  const known = new Set();
+  // Đưa vốn từ thân chung HSK 1–3 vào tập từ đã biết trước khi vào BCT(A)
+  for (let lv = 0; lv < 3; lv++) {
+    for (const m of TRACKS.hsk3.levels[lv].man) for (const wid of m) {
+      const w = WORDS[wid]; known.add(w.hz); [...w.hz].forEach(ch => known.add(ch));
+    }
+  }
+  const rawMans = [], topics = [];
+  for (const line of fs.readFileSync(path.join(__dirname, 'saga_bct.txt'), 'utf8').split(/\r?\n/)) {
+    if (line.startsWith('##')) {
+      const parts = line.replace(/^##\s*/, '').split('|').map(s => s.trim());
+      topics.push(parts[1] || parts[0] || '');
+      rawMans.push([]);
+      continue;
+    }
+    const [hz, py, hv] = line.trim().split('|').map(s => s.trim());
+    if (!hz || hz.startsWith('#')) continue;
+    const k = WORK.get(hz);
+    const autoHv = [...hz].map(c => (CHARS[c] && CHARS[c][1]) || '').filter(Boolean).join(' ');
+    if (!H.has(hz)) EXTRA[hz] = [hv || (k ? k[2] : autoHv), (NGHIA.get(hz) && NGHIA.get(hz).vi) || (k ? k[3] : '')];
+    DICT.add(hz);
+    const w = metaOf({ s: hz, q: 0, f: [{ i: { y: py || (k ? k[1] : '') }, m: [(NGHIA.get(hz) && NGHIA.get(hz).vi) || ''] }] });
+    if (py && !H.has(hz)) w.py = py;
+    if (hv && !w.hv) w.hv = hv;
+    rawMans[rawMans.length - 1].push(w);
+  }
+  const mans = rawMans.map(manWords => {
+    manWords.forEach(w => { known.add(w.hz); [...w.hz].forEach(ch => known.add(ch)); });
+    const usedInMan = new Set();
+    return manWords.map(w => internWord(w, pickSentence(w, known, usedInMan)));
+  });
+  SECTS.bct.levels.push({ realm: 'BCT (A)', tag: 'BCT(A)', n: mans.reduce((s, m) => s + m.length, 0), topics, man: mans });
 }
 
 const out = {
   v: 1,
   fields: ['hz', 'py', 'hv', 'vs', 'vi', 'sent', 'tip'],
   tracks: TRACKS,
+  sects: SECTS,
   words: WORDS.map(w => {
     const row = [w.hz, w.py, w.hv, w.vs, w.vi === w.vs ? '' : w.vi, w.sent];
     if (w.tip) row.push(w.tip);
@@ -379,6 +422,9 @@ const out = {
 fs.writeFileSync(path.join(ROOT, 'saga.json'), JSON.stringify(out));
 for (const [k, t] of Object.entries(TRACKS)) {
   console.log(k, t.levels.map((l, i) => `HSK${i + 1}: ${l.n} từ / ${l.man.length} màn`).join(' | '));
+}
+for (const [k, t] of Object.entries(SECTS)) {
+  console.log(k, t.levels.map(l => `${l.tag}: ${l.n} từ / ${l.man.length} màn`).join(' | '));
 }
 console.log('mục từ', WORDS.length, 'câu', SENTS.length, 'không có câu', WORDS.filter(w => w.sent < 0).length,
   'câu thiếu tiếng Việt', SENTS.filter(s => !s[2]).length, 'KB', Math.round(fs.statSync(path.join(ROOT, 'saga.json')).size / 1024));

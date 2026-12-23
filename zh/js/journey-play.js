@@ -81,7 +81,7 @@
   const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
   const uniq = a => { const s = new Set(); return a.filter(w => !s.has(w.hz) && s.add(w.hz)); };
   const voice = () => canSpeak();
-  const region = m => m ? (['truong', 'daihoc', 'vanphong'][m.lv.code - 1] || 'truong') : 'truong';
+  const region = m => m ? (m.lv.isBct ? 'vanphong' : (['truong', 'daihoc', 'vanphong', 'tre'][m.lv.code - 1] || 'truong')) : 'truong';
   const HAN_CH = /[\u3400-\u9fff]/;
 
   /* Hiển thị câu ví dụ có thể chạm vào BẤT KỲ từ nào để mở popup tra nghĩa, bộ thủ & xem nét chữ */
@@ -505,7 +505,7 @@
     const showAuto = !(P.mode === 'learn' && (P.sub === 2 || P.sub === 4 || (P.sub === 1 && P.phase === 'browse')));
     const autoBtn = showAuto ? `<button type="button" class="jp-auto ${autoOn() ? 'on' : ''}" data-jp="toggle-auto" title="Tự qua câu khi chọn đúng trắc nghiệm">${autoOn() ? '⚡ Tự qua' : '⏸ Thủ công'}</button>` : '';
     return `<header class="jp-top"><a class="jp-x" href="#/" aria-label="Thoát về Hành trình">✕</a>
-      <div class="jp-tt"><small>${J.label(m)} · HSK ${m.lv.code} · ${m.words.length} từ${P.mode === 'learn' ? ` · bước ${P.sub}/${nSub}` : ''}</small>
+      <div class="jp-tt"><small>${J.label(m)}${m.topic ? ' · ' + esc(m.topic) : ''} · ${m.lv.tag || ('HSK ' + m.lv.code)} · ${m.words.length} từ${P.mode === 'learn' ? ` · bước ${P.sub}/${nSub}` : ''}</small>
       <div class="jt-bar jt-long" role="progressbar" aria-label="Tiến độ màn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(all)}"><i style="width:${all}%"></i></div></div>${autoBtn}</header>
       ${noVoiceBar()}
       <div class="jp-step"><span class="jp-n">${sub}</span><h1>${title}</h1></div>`;
@@ -626,7 +626,7 @@
         <h1>Xong ${J.label(m)}!</h1>
         <p>${m.words.length} từ · ${mistakes} lần nhầm. Đã cộng thưởng XP vào mục tiêu ngày của bạn!
           Các từ mới đang ở cấp nhớ "${J.MEM_NAMES[1]}" (ôn lần đầu sau 20 phút để lên sao).</p>
-        ${newLv ? `<p><b>🎉 Bạn đã mở cấp ${nx.lv.roman} · HSK ${nx.lv.code}!</b></p>` : ''}
+        ${newLv ? `<p><b>🎉 Bạn đã mở cấp ${nx.lv.roman} · ${nx.lv.tag || ('HSK ' + nx.lv.code)}!</b></p>` : ''}
         <div class="jp-row">${nx ? `<a class="jp-btn" href="#/hoc/${J.href(nx)}">Màn tiếp theo →</a>` : ''}<a class="jp-btn ghost" href="#/">Về bản đồ</a></div></div></div>`);
     P = null;
   }

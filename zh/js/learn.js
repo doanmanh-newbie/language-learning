@@ -95,6 +95,11 @@ function lcs(a, b) {
 }
 function speakThen(text, cb, rate = 0.8) {
   if (!canSpeak()) { cb && cb(); return; }
+  if (!zhVoice() && typeof speakCloud === 'function' && cloudTtsReady()) {
+    stopAudio();
+    speakCloud(text, rate, cb);
+    return;
+  }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'zh-CN'; u.voice = zhVoice(); u.rate = rate;

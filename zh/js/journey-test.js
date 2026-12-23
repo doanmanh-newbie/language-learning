@@ -12,7 +12,7 @@
 
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const btn = (label, act, cls = 'jp-btn') => `<button class="${cls}" data-jt="${act}">${label}</button>`;
-  const region = lv => ['truong', 'daihoc', 'vanphong'][lv.code - 1] || 'truong';
+  const region = lv => lv.isBct ? 'vanphong' : (['truong', 'daihoc', 'vanphong', 'tre'][lv.code - 1] || 'truong');
 
   function build(pool) {
     const kinds = canSpeak() ? ['vi', 'hz', 'listen'] : ['vi', 'hz'];
@@ -35,7 +35,7 @@
   function frame(body, pct, label) {
     render(`<div class="jp" data-region="${region(T.from)}">
       <header class="jp-top"><a class="jp-x" href="#/" aria-label="Thoát về Hành trình">✕</a>
-        <div class="jp-tt"><small>Kiểm tra vào cấp ${T.target.roman} · HSK ${T.target.code}</small>
+        <div class="jp-tt"><small>Kiểm tra vào cấp ${T.target.roman} · ${T.target.tag || ('HSK ' + T.target.code)}</small>
         <div class="jt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div></header>
       <div class="jp-step"><span class="jp-n">${label}</span><h1>Nhảy cóc</h1></div>
       <div class="jp-body">${body}</div></div>`);
@@ -70,7 +70,7 @@
     if (window.HF_SYNC && HF_SYNC.afterLesson) HF_SYNC.afterLesson();
     render(`<div class="jp jp-done" data-region="${region(target)}"><div class="jp-cele">
       <h1>Chào mừng tới cấp ${target.roman}!</h1>
-      <p>${right}/${n} câu đúng — bạn đã nhảy cóc sang HSK ${target.code}. Từ của cấp trước không được tính là đã học.</p>
+      <p>${right}/${n} câu đúng — bạn đã nhảy cóc sang ${target.tag || ('HSK ' + target.code)}. Từ của cấp trước không được tính là đã học.</p>
       <div class="jp-row"><a class="jp-btn" href="#/hoc/${J.href(target.mans[0])}">Vào màn 1 →</a><a class="jp-btn ghost" href="#/">Về bản đồ</a></div></div></div>`);
     T = null;
   }

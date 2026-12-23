@@ -1,0 +1,388 @@
+# Từ vựng Luyện Khí · tông môn Thương Minh = BCT(A), tiếng Trung thương mại (tháng 15–17 theo docs/bao-cao-lo-trinh-chi-tiet.md, mục 4.1).
+# ĐÂY KHÔNG PHẢI danh sách từ chính thức của kỳ thi BCT (Hanban không công bố). Bộ từ tự soạn như sau:
+#   - lấy các từ trong zh/data/work.json (từ công việc, nguồn tools/zh_work_words.txt) chưa có trong HSK 1–3 (cả 2.0 lẫn 3.0);
+#   - bổ sung từ thương mại cơ bản theo đúng chủ đề từng tháng của lộ trình: tháng 15 công ty, chức danh, tiếp khách;
+#     tháng 16 điện thoại, lịch hẹn, họp, email, công tác, khách sạn; tháng 17 báo giá, đặt hàng, thanh toán, giao hàng;
+#   - bỏ mọi từ đã học ở HSK 1–3 (người học đã gặp ở thân chung).
+# Dòng "## tháng | chủ đề" mở một màn mới (10–15 từ). Mỗi dòng sau là một từ; nếu zh/data/hsk.json không có từ đó thì ghi
+# "từ|pinyin|Hán Việt" (từ chỉ có trong work.json thì lấy pinyin, Hán Việt ở đó). Nghĩa soát tay: tools/saga_nghia.tsv,
+# câu ví dụ: tools/saga_cau.tsv. Dựng bằng tools/build_saga.cjs.
+
+## 15 | Chào hỏi công sở, danh thiếp
+名片
+贵姓|guì xìng|quý tính
+幸会|xìng huì|hạnh hội
+久仰
+关照
+打扰
+拜访
+前台
+来访
+访客|fǎng kè|phỏng khách
+招待
+客气
+称呼
+问候
+荣幸
+
+## 15 | Chức danh
+总经理
+副总经理|fù zǒng jīng lǐ|phó tổng kinh lý
+董事长
+主管
+秘书
+助理
+职位
+职务
+总监
+负责人
+会计
+职员
+业务员|yè wù yuán|nghiệp vụ viên
+上司
+下属
+
+## 15 | Phòng ban
+人事部
+财务部|cái wù bù|tài vụ bộ
+销售部|xiāo shòu bù|tiêu thụ bộ
+采购部
+市场部
+技术部
+行政部
+总部
+分公司
+总公司
+子公司|zǐ gōng sī|tử công ty
+办事处
+客服|kè fú|khách phục
+研发
+
+## 15 | Giới thiệu công ty
+企业
+集团
+规模
+业务
+主营|zhǔ yíng|chủ doanh
+行业
+品牌
+位于
+创立
+合资
+产品
+
+## 15 | Đối tác, thương mại
+客户
+供应商
+合作伙伴
+厂家
+代理
+代理商|dài lǐ shāng|đại lý thương
+贸易
+外贸
+进口
+进出口
+销量
+营业额|yíng yè é|doanh nghiệp ngạch
+有限公司|yǒu xiàn gōng sī|hữu hạn công ty
+商务
+
+## 15 | Việc văn phòng
+加班
+出差
+汇报
+进度
+效率
+确认
+资料
+截止
+提醒
+跟进
+打卡|dǎ kǎ|đả tạp
+值班
+办公
+日程
+事务
+
+## 15 | Tiếp khách, ăn uống
+宴请|yàn qǐng|yến thỉnh
+敬酒
+合影
+包间|bāo jiān|bao gian
+点菜|diǎn cài|điểm thái
+买单|mǎi dān|mãi đơn
+礼品
+纪念品|jì niàn pǐn|kỷ niệm phẩm
+款待|kuǎn dài|khoản đãi
+餐厅
+
+## 15 | Tuyển dụng, phỏng vấn
+招聘
+面试
+简历
+应聘
+录用|lù yòng|lục dụng
+学历
+岗位
+求职
+职责
+试用期
+转正
+辞职
+培训
+考勤
+薪水
+
+## 15 | Phúc lợi, thăng tiến
+升职
+加薪
+年假
+待遇
+奖金
+福利
+宿舍
+食堂
+社保|shè bǎo|xã bảo
+补贴
+报酬
+病假|bìng jià|bệnh giá
+
+## 16 | Gọi điện thoại
+接电话|jiē diàn huà|tiếp điện thoại
+打错|dǎ cuò|đả thác
+占线|zhàn xiàn|chiếm tuyến
+转告
+留言
+回电|huí diàn|hồi điện
+分机|fēn jī|phân cơ
+号码
+稍等|shāo děng|sảo đẳng
+挂电话|guà diàn huà|quải điện thoại
+联络
+拨打
+通话
+来电
+转接|zhuǎn jiē|chuyển tiếp
+
+## 16 | Đặt lịch hẹn
+预约
+约定
+行程
+推迟
+改期|gǎi qī|cải kỳ
+有空|yǒu kòng|hữu không
+时间表
+临时
+会面
+延期
+空闲|kòng xián|không nhàn
+赴约|fù yuē|phó ước
+
+## 16 | Họp
+会议室|huì yì shì|hội nghị thất
+议程
+出席
+纪要|jì yào|kỷ yếu
+投票
+视频会议|shì pín huì yì|thị tần hội nghị
+散会|sàn huì|tán hội
+材料
+准时
+主题
+
+## 16 | Email
+附件
+抄送|chāo sòng|sao tống
+转发|zhuǎn fā|chuyển phát
+回复
+查收|chá shōu|tra thu
+此致
+敬礼
+收件人|shōu jiàn rén|thu kiện nhân
+格式
+正文|zhèng wén|chính văn
+地址
+草稿|cǎo gǎo|thảo cảo
+
+## 16 | Đi máy bay
+航班
+登机牌|dēng jī pái|đăng cơ bài
+登机
+候机|hòu jī|hậu cơ
+降落
+延误
+转机
+往返
+单程|dān chéng|đơn trình
+经济舱|jīng jì cāng|kinh tế thương
+商务舱|shāng wù cāng|thương vụ thương
+签证
+航空公司|háng kōng gōng sī|hàng không công ty
+靠窗|kào chuāng|kháo song
+
+## 16 | Khách sạn
+入住|rù zhù|nhập trú
+退房|tuì fáng|thoái phòng
+预订
+标准间|biāo zhǔn jiān|tiêu chuẩn gian
+单人间|dān rén jiān|đơn nhân gian
+双人间|shuāng rén jiān|song nhân gian
+押金
+房卡|fáng kǎ|phòng tạp
+叫醒|jiào xǐng|khiếu tỉnh
+客房
+住宿
+续住|xù zhù|tục trú
+
+## 16 | Đi lại khi công tác
+高铁
+站台
+接机|jiē jī|tiếp cơ
+送机|sòng jī|tống cơ
+托运|tuō yùn|thác vận
+报销
+差旅费|chāi lǚ fèi|sai lữ phí
+导航
+堵车
+订票|dìng piào|đính phiếu
+晚点
+
+## 16 | Hội chợ, giới thiệu hàng
+展会|zhǎn huì|triển hội
+展位|zhǎn wèi|triển vị
+参展
+博览会
+目录
+公告
+展品|zhǎn pǐn|triển phẩm
+促销
+新品|xīn pǐn|tân phẩm
+发布会
+交易会|jiāo yì huì|giao dịch hội
+
+## 17 | Báo giá
+报价
+价目表|jià mù biǎo|giá mục biểu
+单价|dān jià|đơn giá
+总价|zǒng jià|tổng giá
+优惠
+折扣
+打折
+成本
+利润
+降价
+涨价
+含税|hán shuì|hàm thuế
+批发
+零售
+报价单|bào jià dān|báo giá đơn
+
+## 17 | Sản phẩm, quy cách
+样品
+规格
+型号
+质量
+款式
+尺寸
+重量
+包装
+说明书
+保修
+现货|xiàn huò|hiện hóa
+新款
+性能
+原料
+产量
+
+## 17 | Đặt hàng
+订单
+下单
+订货
+订购
+采购
+起订量|qǐ dìng liàng|khởi đính lượng
+库存
+缺货|quē huò|khuyết hóa
+补货|bǔ huò|bổ hóa
+批量|pī liàng|phê lượng
+追加|zhuī jiā|truy gia
+数目
+交货期|jiāo huò qī|giao hóa kỳ
+
+## 17 | Hợp đồng, thanh toán
+合同
+签字
+盖章
+签订
+条款
+付款
+定金
+预付款|yù fù kuǎn|dự phó khoản
+尾款|wěi kuǎn|vĩ khoản
+汇款
+账户
+转账|zhuǎn zhàng|chuyển trướng
+结算
+账号
+分期|fēn qī|phân kỳ
+
+## 17 | Hóa đơn, chi phí
+发票
+收据
+开发票|kāi fā piào|khai phát phiếu
+增值税|zēng zhí shuì|tăng trị thuế
+税
+金额
+总额
+余额
+预算
+账单
+对账|duì zhàng|đối trướng
+财务
+支出
+收款|shōu kuǎn|thu khoản
+
+## 17 | Giao hàng
+交货
+发货
+物流
+快递
+运费|yùn fèi|vận phí
+货物
+到货|dào huò|đáo hóa
+送货|sòng huò|tống hóa
+收货|shōu huò|thu hóa
+签收|qiān shōu|thiêm thu
+仓库
+集装箱
+港口
+海运
+空运|kōng yùn|không vận
+
+## 17 | Sau bán hàng
+退货
+换货|huàn huò|hoán hóa
+质检
+不合格
+投诉
+售后|shòu hòu|thụ hậu
+维修
+故障
+返工
+赔偿
+损坏
+退款|tuì kuǎn|thoái khoản
+道歉
+
+## 17 | Đàm phán, chốt đơn
+让步
+还价|huán jià|hoàn giá
+讨价还价
+成交
+协议
+诚意
+答复
+尽快
+拒绝
+底价|dǐ jià|để giá
+利益

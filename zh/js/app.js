@@ -26,7 +26,7 @@ const DEFAULT = () => ({
   v: 1, xp: 0, streak: 0, lastPlayed: '', studyDays: [], grammarStars: {}, vocabStars: {}, placementPasses: {},
   wordMemory: {}, starred: {}, totalCorrect: 0, totalAttempts: 0, dailyXp: 0, dailyDate: '',
   charMemory: {}, folders: {}, wordBank: {}, units: {}, days: {}, mySentences: {}, track: '', startDate: '', newPerDay: 8,
-  settings: { theme: 'system', lead: 'auto', size: 'md', pinyin: true, hanviet: true, toneColor: true, goal: 60, rate: 0.82, voiceURI: '', autoNext: true },
+  settings: { theme: 'system', lead: 'auto', size: 'md', pinyin: true, hanviet: true, toneColor: true, goal: 60, rate: 0.82, voiceURI: '', autoNext: true, cloudTts: true },
 });
 function load() {
   try {
@@ -232,7 +232,7 @@ VOCAB.forEach(w => {
 });
 
 /* ---------- Phát âm (Web Speech API — ưu tiên giọng Phổ thông tự nhiên, loại trừ tiếng Quảng Đông zh-HK) ---------- */
-let VOICES = [], hadZhVoice = false;
+let VOICES = [], hadZhVoice = false, cloudAudio = null;
 const zhVoices = () => VOICES
   .filter(v => (/^zh/i.test(v.lang) || /chinese|mandarin|普通话|国语/i.test(v.name)) && !/zh[-_](HK|MO)|cantonese|粤|粵/i.test(v.lang + ' ' + v.name))
   .sort((a, b) => {
@@ -248,26 +248,59 @@ const zhVoice = () => {
   }
   return list[0] || null;
 };
-const canSpeak = () => 'speechSynthesis' in window && !!zhVoice();
+const cloudTtsReady = () => !(S && S.settings && S.settings.cloudTts === false) && navigator.onLine !== false;
+const canSpeak = () => ('speechSynthesis' in window && !!zhVoice()) || cloudTtsReady();
+const stopAudio = () => {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (cloudAudio) { try { cloudAudio.pause(); cloudAudio.currentTime = 0; } catch (e) {} cloudAudio = null; }
+};
 const loadVoices = () => {
-  VOICES = speechSynthesis.getVoices() || [];
-  const nowOk = canSpeak();
+  VOICES = ('speechSynthesis' in window && speechSynthesis.getVoices()) || [];
+  const nowOk = !!zhVoice();
   if (nowOk && !hadZhVoice) {
     hadZhVoice = true;
     if (location.hash === '#/settings' && typeof viewSettings === 'function') viewSettings();
   }
 };
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function speakCloud(text, rate, onEnd) {
+  const clean = String(text || '').trim().slice(0, 120);
+  if (!clean) { onEnd && onEnd(); return; }
+  const url = 'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(clean);
+  const a = new Audio(url);
+  a.playbackRate = Math.max(0.5, Math.min(1.25, (rate || (+S.settings.rate || 0.82)) / 0.84));
+  cloudAudio = a;
+  a.onended = () => { if (cloudAudio === a) cloudAudio = null; onEnd && onEnd(); };
+  a.onerror = () => {
+    if (cloudAudio === a) cloudAudio = null;
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'zh-CN'; u.rate = rate || 0.82;
+      u.onend = () => onEnd && onEnd();
+      speechSynthesis.speak(u);
+    } else if (onEnd) onEnd();
+  };
+  a.play().catch(() => a.onerror && a.onerror());
+}
 function speak(text, rate) {
-  if (!('speechSynthesis' in window)) return toast('Trình duyệt không hỗ trợ phát âm');
-  if (!VOICES.length) loadVoices();
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'zh-CN';
-  u.rate = rate || (+S.settings.rate || 0.82);
+  if ('speechSynthesis' in window && !VOICES.length) loadVoices();
+  stopAudio();
+  const r = rate || (+S.settings.rate || 0.82);
   const v = zhVoice();
-  if (v) u.voice = v;
-  else if (!speak.warned) { speak.warned = true; toast('Máy chưa có giọng zh-CN — bấm “Giọng đọc” trong Cài đặt để xem cách bật nhanh'); }
+  if (v && 'speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN'; u.rate = r; u.voice = v;
+    speechSynthesis.speak(u);
+    return;
+  }
+  if (cloudTtsReady()) {
+    speakCloud(text, r);
+    return;
+  }
+  if (!('speechSynthesis' in window)) return toast('Trình duyệt không hỗ trợ phát âm');
+  if (!speak.warned) { speak.warned = true; toast('Máy chưa có giọng zh-CN — hãy bật “Giọng đọc trực tuyến dự phòng” trong Cài đặt'); }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN'; u.rate = r;
   speechSynthesis.speak(u);
 }
 const speakBtn = (text, label = 'Nghe phát âm') => `<button class="icon-btn" type="button" data-speak="${esc(text)}" aria-label="${label}" title="${label}">🔊</button>`;
@@ -399,7 +432,7 @@ function navKey(h) {
 function router() {
   const h = decodeURI(location.hash.replace(/^#\/?/, ''));
   QZ = null; VIEW = ''; FL = null;
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  stopAudio();
   closeModal();
   const k = navKey(h);
   $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.nav === k));
@@ -1295,12 +1328,13 @@ function viewSettings() {
         <div class="swatches"><button class="swatch auto ${st.lead === 'auto' ? 'on' : ''}" data-action="set" data-k="lead" data-v="auto" title="Tự luân phiên theo ngày" aria-label="Tự luân phiên theo ngày"></button>
         ${LEADS.map(l => `<button class="swatch ${st.lead === l ? 'on' : ''}" style="background:var(--${l})" data-action="set" data-k="lead" data-v="${l}" title="${LEAD_NAMES[l]}" aria-label="${LEAD_NAMES[l]}"></button>`).join('')}</div></div>
       <div class="setting"><div><b>Giao diện</b><p>Sáng như giấy dó, tối như mực tàu.</p></div>${seg('theme', [['light', 'Sáng'], ['dark', 'Tối'], ['system', 'Theo máy']])}</div>
-      <div class="setting"><div><b>Giọng đọc tiếng Trung</b><p>${canSpeak() ? `Đang dùng: <b>${esc(zhVoice().name)}</b>` : '<span style="color:var(--bad)">Chưa tìm thấy giọng zh-CN trên trình duyệt này.</span>'}</p></div>
+      <div class="setting"><div><b>Giọng đọc tiếng Trung</b><p>${zhVoice() ? `Giọng thiết bị: <b>${esc(zhVoice().name)}</b>` : cloudTtsReady() ? 'Đang dùng: <b>Giọng Phổ thông trực tuyến dự phòng</b> (vì thiết bị chưa cài gói zh-CN)' : '<span style="color:var(--bad)">Chưa có giọng zh-CN trên thiết bị và đã tắt giọng dự phòng.</span>'}</p></div>
         <div class="row" style="flex-wrap:wrap;gap:8px">
           ${zhVoices().length > 1 ? `<select class="tool-input" id="voiceSelect" aria-label="Chọn giọng đọc" style="width:auto;max-width:240px;padding:6px 10px">${zhVoices().map(v => `<option value="${esc(v.voiceURI)}" ${zhVoice() && zhVoice().voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>` : ''}
           <button class="btn ghost small" type="button" data-speak="你好！我们开始学习吧。">🔊 Nghe thử</button>
-          <button class="btn ghost small" type="button" data-action="voice-help">${canSpeak() ? 'Mẹo giọng AI' : 'Cách bật giọng đọc'}</button>
+          <button class="btn ghost small" type="button" data-action="voice-help">Mẹo giọng AI trên máy</button>
         </div></div>
+      <div class="setting"><div><b>Giọng trực tuyến dự phòng</b><p>Tự động phát giọng chuẩn qua mạng khi máy tính hoặc trình duyệt Zalo/Messenger thiếu gói tiếng Trung.</p></div>${seg('cloudTts', [[true, 'Bật'], [false, 'Tắt']])}</div>
       <div class="setting"><div><b>Tốc độ phát âm mặc định</b><p>Trong bài học luôn có thêm nút 🐢 để nghe chậm từng chữ (0.52×).</p></div>${seg('rate', [[0.68, 'Chậm'], [0.82, 'Vừa'], [1, 'Tự nhiên']])}</div>
       <div class="setting"><div><b>Tự qua câu khi trả lời đúng</b><p>Trắc nghiệm chọn đúng sẽ tự chuyển sau 0.7 giây; chọn sai luôn dừng lại để bạn xem giải thích.</p></div>${seg('autoNext', [[true, 'Bật'], [false, 'Tắt']])}</div>
       <div class="setting"><div><b>Cỡ chữ</b></div>${seg('size', [['sm', 'Nhỏ'], ['md', 'Vừa'], ['lg', 'Lớn']])}</div>
@@ -1332,6 +1366,7 @@ function viewSettings() {
 const ACTIONS = {
   'close-modal': closeModal,
   'voice-help': openVoiceHelp,
+  'soon-lang': el => toast(`${el.dataset.lang || 'Ngôn ngữ này'} hiện chưa sẵn sàng — đang hoàn thiện lộ trình mới`),
   welcome: openWelcome,
   'pick-goal': el => {
     S.settings.goal = +el.dataset.g; save(); renderRailFoot();

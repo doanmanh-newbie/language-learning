@@ -324,7 +324,6 @@
 往往	周末公园里往往人很多。	Zhōumò gōngyuán lǐ wǎngwǎng rén hěn duō.	Cuối tuần công viên thường rất đông người.
 亲切	老师对我们很亲切。	Lǎoshī duì wǒmen hěn qīnqiè.	Cô giáo rất thân thiện với chúng tôi.
 团结	大家要团结起来。	Dàjiā yào tuánjié qǐlái.	Mọi người phải đoàn kết lại.
-
 请假	明天我想请假一天。	Míngtiān wǒ xiǎng qǐngjià yì tiān.	Ngày mai tôi muốn xin nghỉ phép một ngày.
 公斤	我买了两公斤苹果。	Wǒ mǎi le liǎng gōngjīn píngguǒ.	Tôi đã mua hai cân táo.
 走过	我们刚刚走过那家商店。	Wǒmen gānggāng zǒuguò nà jiā shāngdiàn.	Chúng tôi vừa mới đi qua cửa hàng đó.
@@ -351,3 +350,645 @@
 电子邮件	我给你发了一封电子邮件。	Wǒ gěi nǐ fā le yì fēng diànzǐ yóujiàn.	Tôi đã gửi cho bạn một bức thư điện tử.
 几乎	今天全班同学几乎都来了。	Jīntiān quán bān tóngxué jīhū dōu lái le.	Hôm nay bạn học cả lớp hầu như đều đến cả.
 电子	我买了一本电子词典。	Wǒ mǎi le yì běn diànzǐ cídiǎn.	Tôi đã mua một cuốn từ điển điện tử.
+名片	这是我的名片。	Zhè shì wǒ de míngpiàn.	Đây là danh thiếp của tôi.
+贵姓	请问您贵姓？	Qǐngwèn nín guìxìng?	Xin hỏi quý danh của ngài?
+幸会	王经理，幸会幸会！	Wáng jīnglǐ, xìnghuì xìnghuì!	Giám đốc Vương, rất hân hạnh được gặp!
+久仰	李总，久仰大名。	Lǐ zǒng, jiǔyǎng dàmíng.	Tổng giám đốc Lý, nghe danh ngài đã lâu.
+关照	以后请多关照。	Yǐhòu qǐng duō guānzhào.	Sau này mong được anh chị giúp đỡ nhiều.
+打扰	不好意思，打扰一下。	Bù hǎoyìsi, dǎrǎo yíxià.	Xin lỗi, làm phiền một chút.
+拜访	明天我去拜访客户。	Míngtiān wǒ qù bàifǎng kèhù.	Ngày mai tôi đi thăm khách hàng.
+前台	请先到前台登记。	Qǐng xiān dào qiántái dēngjì.	Mời anh chị đến quầy lễ tân đăng ký trước.
+来访	欢迎各位来访。	Huānyíng gèwèi láifǎng.	Hoan nghênh quý vị đến thăm.
+访客	访客请在这里等。	Fǎngkè qǐng zài zhèlǐ děng.	Khách đến thăm vui lòng đợi ở đây.
+招待	我们好好招待客人。	Wǒmen hǎohǎo zhāodài kèrén.	Chúng ta tiếp đãi khách thật chu đáo.
+客气	您太客气了。	Nín tài kèqi le.	Anh khách sáo quá.
+称呼	我应该怎么称呼您？	Wǒ yīnggāi zěnme chēnghu nín?	Tôi nên xưng hô với anh thế nào?
+问候	请代我问候王总。	Qǐng dài wǒ wènhòu Wáng zǒng.	Cho tôi gửi lời hỏi thăm Tổng giám đốc Vương.
+荣幸	认识您很荣幸。	Rènshi nín hěn róngxìng.	Được quen biết ngài là vinh hạnh của tôi.
+总经理	这位是我们的总经理。	Zhè wèi shì wǒmen de zǒngjīnglǐ.	Vị này là tổng giám đốc của chúng tôi.
+副总经理	副总经理今天出差了。	Fùzǒngjīnglǐ jīntiān chūchāi le.	Hôm nay phó tổng giám đốc đi công tác rồi.
+董事长	董事长下午来开会。	Dǒngshìzhǎng xiàwǔ lái kāihuì.	Chiều nay chủ tịch đến họp.
+主管	有问题可以找主管。	Yǒu wèntí kěyǐ zhǎo zhǔguǎn.	Có vấn đề thì tìm trưởng nhóm.
+秘书	我是王总的秘书。	Wǒ shì Wáng zǒng de mìshū.	Tôi là thư ký của Tổng giám đốc Vương.
+助理	我的助理会联系您。	Wǒ de zhùlǐ huì liánxì nín.	Trợ lý của tôi sẽ liên hệ với anh.
+职位	您现在是什么职位？	Nín xiànzài shì shénme zhíwèi?	Hiện giờ anh giữ chức vụ gì?
+职务	他的职务是销售经理。	Tā de zhíwù shì xiāoshòu jīnglǐ.	Chức vụ của anh ấy là trưởng phòng kinh doanh.
+总监	她是市场总监。	Tā shì shìchǎng zǒngjiān.	Chị ấy là giám đốc marketing.
+负责人	这个项目的负责人是谁？	Zhège xiàngmù de fùzérén shì shéi?	Ai là người phụ trách dự án này?
+会计	这件事请问会计。	Zhè jiàn shì qǐng wèn kuàijì.	Việc này hãy hỏi kế toán.
+职员	公司有两百名职员。	Gōngsī yǒu liǎngbǎi míng zhíyuán.	Công ty có hai trăm nhân viên.
+业务员	业务员每天见客户。	Yèwùyuán měitiān jiàn kèhù.	Nhân viên kinh doanh ngày nào cũng gặp khách.
+上司	我先问一下上司。	Wǒ xiān wèn yíxià shàngsi.	Để tôi hỏi cấp trên trước đã.
+下属	他对下属很好。	Tā duì xiàshǔ hěn hǎo.	Anh ấy đối xử với cấp dưới rất tốt.
+人事部	简历请发给人事部。	Jiǎnlì qǐng fā gěi rénshìbù.	Hãy gửi CV cho phòng nhân sự.
+财务部	发票交给财务部。	Fāpiào jiāo gěi cáiwùbù.	Hóa đơn nộp cho phòng kế toán.
+销售部	我在销售部工作。	Wǒ zài xiāoshòubù gōngzuò.	Tôi làm ở phòng kinh doanh.
+采购部	采购部在三楼。	Cǎigòubù zài sān lóu.	Phòng thu mua ở tầng ba.
+市场部	市场部正在做广告。	Shìchǎngbù zhèngzài zuò guǎnggào.	Phòng marketing đang làm quảng cáo.
+技术部	机器坏了，找技术部。	Jīqì huài le, zhǎo jìshùbù.	Máy hỏng rồi, gọi phòng kỹ thuật.
+行政部	会议室由行政部安排。	Huìyìshì yóu xíngzhèngbù ānpái.	Phòng họp do phòng hành chính sắp xếp.
+总部	我们的总部在上海。	Wǒmen de zǒngbù zài Shànghǎi.	Trụ sở chính của chúng tôi ở Thượng Hải.
+分公司	我们在河内有分公司。	Wǒmen zài Hénèi yǒu fēngōngsī.	Chúng tôi có chi nhánh ở Hà Nội.
+总公司	总公司下周派人来。	Zǒnggōngsī xià zhōu pài rén lái.	Tuần sau công ty mẹ cử người sang.
+子公司	这是我们的子公司。	Zhè shì wǒmen de zǐgōngsī.	Đây là công ty con của chúng tôi.
+办事处	我们在广州有办事处。	Wǒmen zài Guǎngzhōu yǒu bànshìchù.	Chúng tôi có văn phòng đại diện ở Quảng Châu.
+客服	有问题请找客服。	Yǒu wèntí qǐng zhǎo kèfú.	Có vấn đề xin liên hệ chăm sóc khách hàng.
+研发	我们很重视研发。	Wǒmen hěn zhòngshì yánfā.	Chúng tôi rất coi trọng nghiên cứu phát triển.
+企业	这是一家越南企业。	Zhè shì yì jiā Yuènán qǐyè.	Đây là một doanh nghiệp Việt Nam.
+集团	我们集团有五家工厂。	Wǒmen jítuán yǒu wǔ jiā gōngchǎng.	Tập đoàn chúng tôi có năm nhà máy.
+规模	公司规模不大。	Gōngsī guīmó bú dà.	Quy mô công ty không lớn.
+业务	我们的业务越来越多。	Wǒmen de yèwù yuèláiyuè duō.	Mảng kinh doanh của chúng tôi ngày càng nhiều.
+主营	公司主营电子产品。	Gōngsī zhǔyíng diànzǐ chǎnpǐn.	Công ty kinh doanh chính đồ điện tử.
+行业	您在哪个行业工作？	Nín zài nǎge hángyè gōngzuò?	Anh làm trong ngành nào?
+品牌	这个品牌很有名。	Zhège pǐnpái hěn yǒumíng.	Thương hiệu này rất nổi tiếng.
+位于	工厂位于海防。	Gōngchǎng wèiyú Hǎifáng.	Nhà máy nằm ở Hải Phòng.
+创立	公司创立十年了。	Gōngsī chuànglì shí nián le.	Công ty thành lập được mười năm rồi.
+合资	这是一家中越合资公司。	Zhè shì yì jiā Zhōng Yuè hézī gōngsī.	Đây là một công ty liên doanh Trung–Việt.
+产品	这是我们的新产品。	Zhè shì wǒmen de xīn chǎnpǐn.	Đây là sản phẩm mới của chúng tôi.
+客户	他是我们的老客户。	Tā shì wǒmen de lǎo kèhù.	Anh ấy là khách hàng lâu năm của chúng tôi.
+供应商	我们在找新的供应商。	Wǒmen zài zhǎo xīn de gōngyìngshāng.	Chúng tôi đang tìm nhà cung cấp mới.
+合作伙伴	你们是我们的合作伙伴。	Nǐmen shì wǒmen de hézuò huǒbàn.	Các anh là đối tác của chúng tôi.
+厂家	我们直接从厂家买。	Wǒmen zhíjiē cóng chǎngjiā mǎi.	Chúng tôi mua thẳng từ nhà sản xuất.
+代理	我们代理这个品牌。	Wǒmen dàilǐ zhège pǐnpái.	Chúng tôi làm đại lý cho thương hiệu này.
+代理商	我们想在越南找代理商。	Wǒmen xiǎng zài Yuènán zhǎo dàilǐshāng.	Chúng tôi muốn tìm nhà đại lý ở Việt Nam.
+贸易	我们做中越贸易。	Wǒmen zuò Zhōng Yuè màoyì.	Chúng tôi làm thương mại Trung–Việt.
+外贸	她在外贸公司上班。	Tā zài wàimào gōngsī shàngbān.	Chị ấy làm ở công ty ngoại thương.
+进口	这些机器是进口的。	Zhèxiē jīqì shì jìnkǒu de.	Những máy này là hàng nhập khẩu.
+进出口	我们是一家进出口公司。	Wǒmen shì yì jiā jìnchūkǒu gōngsī.	Chúng tôi là một công ty xuất nhập khẩu.
+销量	今年的销量很好。	Jīnnián de xiāoliàng hěn hǎo.	Doanh số năm nay rất tốt.
+营业额	营业额比去年高。	Yíngyè'é bǐ qùnián gāo.	Doanh thu cao hơn năm ngoái.
+有限公司	我们是一家有限公司。	Wǒmen shì yì jiā yǒuxiàn gōngsī.	Chúng tôi là một công ty TNHH.
+商务	他来中国谈商务。	Tā lái Zhōngguó tán shāngwù.	Anh ấy sang Trung Quốc bàn công việc kinh doanh.
+加班	今天晚上要加班。	Jīntiān wǎnshang yào jiābān.	Tối nay phải tăng ca.
+出差	经理下周去北京出差。	Jīnglǐ xià zhōu qù Běijīng chūchāi.	Tuần sau giám đốc đi công tác Bắc Kinh.
+汇报	我下午向经理汇报。	Wǒ xiàwǔ xiàng jīnglǐ huìbào.	Chiều nay tôi báo cáo với giám đốc.
+进度	现在的进度怎么样？	Xiànzài de jìndù zěnmeyàng?	Tiến độ hiện giờ thế nào?
+效率	这样做效率更高。	Zhèyàng zuò xiàolǜ gèng gāo.	Làm thế này hiệu suất cao hơn.
+确认	请确认一下时间。	Qǐng quèrèn yíxià shíjiān.	Xin xác nhận lại thời gian.
+资料	资料我已经发给你了。	Zīliào wǒ yǐjīng fā gěi nǐ le.	Tài liệu tôi đã gửi cho anh rồi.
+截止	报名周五截止。	Bàomíng zhōuwǔ jiézhǐ.	Thứ sáu hết hạn đăng ký.
+提醒	谢谢你提醒我。	Xièxie nǐ tíxǐng wǒ.	Cảm ơn anh đã nhắc tôi.
+跟进	这个客户你来跟进。	Zhège kèhù nǐ lái gēnjìn.	Khách hàng này anh theo sát nhé.
+打卡	上班别忘了打卡。	Shàngbān bié wàng le dǎkǎ.	Đi làm đừng quên chấm công.
+值班	周末谁值班？	Zhōumò shéi zhíbān?	Cuối tuần ai trực?
+办公	他在三楼办公。	Tā zài sān lóu bàngōng.	Anh ấy làm việc ở tầng ba.
+日程	明天的日程很满。	Míngtiān de rìchéng hěn mǎn.	Lịch làm việc ngày mai rất kín.
+事务	她负责公司的日常事务。	Tā fùzé gōngsī de rìcháng shìwù.	Chị ấy phụ trách công việc hằng ngày của công ty.
+宴请	今晚我们宴请客户。	Jīnwǎn wǒmen yànqǐng kèhù.	Tối nay chúng tôi mời khách hàng dự tiệc.
+敬酒	我给王总敬酒。	Wǒ gěi Wáng zǒng jìngjiǔ.	Tôi mời Tổng giám đốc Vương một ly.
+合影	我们一起合影吧。	Wǒmen yìqǐ héyǐng ba.	Chúng ta cùng chụp ảnh chung nhé.
+包间	我订了一个包间。	Wǒ dìng le yí gè bāojiān.	Tôi đã đặt một phòng riêng.
+点菜	您来点菜吧。	Nín lái diǎncài ba.	Mời anh gọi món.
+买单	服务员，买单！	Fúwùyuán, mǎidān!	Phục vụ ơi, thanh toán!
+礼品	这是一份小礼品。	Zhè shì yí fèn xiǎo lǐpǐn.	Đây là một món quà nhỏ.
+纪念品	送您一个纪念品。	Sòng nín yí gè jìniànpǐn.	Tặng anh một món quà lưu niệm.
+款待	谢谢你们的款待。	Xièxie nǐmen de kuǎndài.	Cảm ơn các anh đã tiếp đãi chu đáo.
+餐厅	公司附近有一家餐厅。	Gōngsī fùjìn yǒu yì jiā cāntīng.	Gần công ty có một nhà hàng.
+招聘	我们在招聘翻译。	Wǒmen zài zhāopìn fānyì.	Chúng tôi đang tuyển phiên dịch.
+面试	明天上午九点面试。	Míngtiān shàngwǔ jiǔ diǎn miànshì.	Chín giờ sáng mai phỏng vấn.
+简历	请把简历发给我。	Qǐng bǎ jiǎnlì fā gěi wǒ.	Hãy gửi CV cho tôi.
+应聘	我想应聘这个工作。	Wǒ xiǎng yìngpìn zhège gōngzuò.	Tôi muốn ứng tuyển công việc này.
+录用	恭喜你被录用了。	Gōngxǐ nǐ bèi lùyòng le.	Chúc mừng anh đã được nhận vào làm.
+学历	这个工作要什么学历？	Zhège gōngzuò yào shénme xuélì?	Công việc này yêu cầu trình độ gì?
+岗位	你适合这个岗位。	Nǐ shìhé zhège gǎngwèi.	Anh phù hợp với vị trí này.
+求职	他在网上求职。	Tā zài wǎngshàng qiúzhí.	Anh ấy tìm việc trên mạng.
+职责	这是你的职责。	Zhè shì nǐ de zhízé.	Đây là trách nhiệm của anh.
+试用期	试用期是三个月。	Shìyòngqī shì sān gè yuè.	Thời gian thử việc là ba tháng.
+转正	下个月我就转正了。	Xià gè yuè wǒ jiù zhuǎnzhèng le.	Tháng sau tôi được lên chính thức.
+辞职	她上个月辞职了。	Tā shàng gè yuè cízhí le.	Tháng trước chị ấy nghỉ việc rồi.
+培训	新员工要参加培训。	Xīn yuángōng yào cānjiā péixùn.	Nhân viên mới phải tham gia đào tạo.
+考勤	考勤每个月统计一次。	Kǎoqín měi gè yuè tǒngjì yí cì.	Chấm công mỗi tháng tổng hợp một lần.
+薪水	这份工作薪水不错。	Zhè fèn gōngzuò xīnshui búcuò.	Công việc này lương khá.
+升职	恭喜你升职了！	Gōngxǐ nǐ shēngzhí le!	Chúc mừng anh được thăng chức!
+加薪	明年公司给大家加薪。	Míngnián gōngsī gěi dàjiā jiāxīn.	Sang năm công ty tăng lương cho mọi người.
+年假	我想请年假。	Wǒ xiǎng qǐng niánjià.	Tôi muốn xin nghỉ phép năm.
+待遇	这家公司待遇很好。	Zhè jiā gōngsī dàiyù hěn hǎo.	Công ty này đãi ngộ rất tốt.
+奖金	年底有奖金。	Niándǐ yǒu jiǎngjīn.	Cuối năm có thưởng.
+福利	公司的福利不错。	Gōngsī de fúlì búcuò.	Phúc lợi của công ty khá tốt.
+宿舍	工厂有员工宿舍。	Gōngchǎng yǒu yuángōng sùshè.	Nhà máy có ký túc xá cho nhân viên.
+食堂	我们中午在食堂吃饭。	Wǒmen zhōngwǔ zài shítáng chīfàn.	Buổi trưa chúng tôi ăn ở căng tin.
+社保	公司给员工交社保。	Gōngsī gěi yuángōng jiāo shèbǎo.	Công ty đóng bảo hiểm xã hội cho nhân viên.
+补贴	出差有补贴。	Chūchāi yǒu bǔtiē.	Đi công tác có phụ cấp.
+报酬	报酬按月支付。	Bàochou àn yuè zhīfù.	Thù lao trả theo tháng.
+病假	他今天请了病假。	Tā jīntiān qǐng le bìngjià.	Hôm nay anh ấy xin nghỉ ốm.
+接电话	对不起，我在接电话。	Duìbuqǐ, wǒ zài jiē diànhuà.	Xin lỗi, tôi đang nghe điện thoại.
+打错	对不起，我打错了。	Duìbuqǐ, wǒ dǎcuò le.	Xin lỗi, tôi gọi nhầm số.
+占线	他的电话一直占线。	Tā de diànhuà yìzhí zhànxiàn.	Điện thoại của anh ấy cứ báo bận.
+转告	我会转告王经理。	Wǒ huì zhuǎngào Wáng jīnglǐ.	Tôi sẽ chuyển lời cho giám đốc Vương.
+留言	您要留言吗？	Nín yào liúyán ma?	Anh có muốn để lại lời nhắn không?
+回电	他一会儿给您回电。	Tā yíhuìr gěi nín huídiàn.	Lát nữa anh ấy sẽ gọi lại cho ngài.
+分机	请转财务部的分机。	Qǐng zhuǎn cáiwùbù de fēnjī.	Làm ơn chuyển máy lẻ phòng kế toán.
+号码	请留下您的号码。	Qǐng liúxià nín de hàomǎ.	Xin để lại số điện thoại của anh.
+稍等	请稍等，我去找他。	Qǐng shāoděng, wǒ qù zhǎo tā.	Xin chờ một chút, tôi đi gọi anh ấy.
+挂电话	先别挂电话。	Xiān bié guà diànhuà.	Đừng cúp máy vội.
+联络	我们保持联络。	Wǒmen bǎochí liánluò.	Chúng ta giữ liên lạc nhé.
+拨打	有问题请拨打这个电话。	Yǒu wèntí qǐng bōdǎ zhège diànhuà.	Có vấn đề xin gọi số này.
+通话	我们通话十分钟吧。	Wǒmen tōnghuà shí fēnzhōng ba.	Chúng ta nói chuyện điện thoại mười phút nhé.
+来电	刚才有您的来电。	Gāngcái yǒu nín de láidiàn.	Vừa rồi có cuộc gọi đến cho anh.
+转接	我帮您转接一下。	Wǒ bāng nín zhuǎnjiē yíxià.	Để tôi chuyển máy cho anh.
+预约	我想预约见王总。	Wǒ xiǎng yùyuē jiàn Wáng zǒng.	Tôi muốn đặt hẹn gặp Tổng giám đốc Vương.
+约定	我们约定周三见面。	Wǒmen yuēdìng zhōusān jiànmiàn.	Chúng tôi hẹn gặp vào thứ tư.
+行程	这是您的行程。	Zhè shì nín de xíngchéng.	Đây là lịch trình của anh.
+推迟	会议推迟到下午。	Huìyì tuīchí dào xiàwǔ.	Cuộc họp hoãn đến buổi chiều.
+改期	见面能改期吗？	Jiànmiàn néng gǎiqī ma?	Buổi gặp có thể đổi ngày không?
+有空	您明天有空吗？	Nín míngtiān yǒu kòng ma?	Ngày mai anh có rảnh không?
+时间表	请看一下时间表。	Qǐng kàn yíxià shíjiānbiǎo.	Mời xem qua thời gian biểu.
+临时	我临时有事，来不了。	Wǒ línshí yǒu shì, lái bu liǎo.	Tôi có việc đột xuất, không đến được.
+会面	我们下周会面吧。	Wǒmen xià zhōu huìmiàn ba.	Tuần sau chúng ta gặp mặt nhé.
+延期	交货要延期一周。	Jiāohuò yào yánqī yì zhōu.	Giao hàng phải dời một tuần.
+空闲	您什么时候空闲？	Nín shénme shíhou kòngxián?	Khi nào anh rảnh?
+赴约	我准时去赴约。	Wǒ zhǔnshí qù fùyuē.	Tôi sẽ đến cuộc hẹn đúng giờ.
+会议室	客人在会议室等您。	Kèrén zài huìyìshì děng nín.	Khách đang đợi anh ở phòng họp.
+议程	这是今天的议程。	Zhè shì jīntiān de yìchéng.	Đây là chương trình họp hôm nay.
+出席	总经理也会出席。	Zǒngjīnglǐ yě huì chūxí.	Tổng giám đốc cũng sẽ tham dự.
+纪要	会议纪要发给大家了。	Huìyì jìyào fā gěi dàjiā le.	Biên bản họp đã gửi cho mọi người.
+投票	我们投票决定吧。	Wǒmen tóupiào juédìng ba.	Chúng ta bỏ phiếu quyết định nhé.
+视频会议	下午开视频会议。	Xiàwǔ kāi shìpín huìyì.	Chiều nay họp trực tuyến.
+散会	好，今天就散会。	Hǎo, jīntiān jiù sànhuì.	Được, hôm nay họp đến đây thôi.
+材料	开会前请看材料。	Kāihuì qián qǐng kàn cáiliào.	Trước khi họp hãy xem tài liệu.
+准时	请大家准时到。	Qǐng dàjiā zhǔnshí dào.	Mời mọi người đến đúng giờ.
+主题	今天会议的主题是价格。	Jīntiān huìyì de zhǔtí shì jiàgé.	Chủ đề cuộc họp hôm nay là giá cả.
+附件	报价在附件里。	Bàojià zài fùjiàn lǐ.	Báo giá nằm trong tệp đính kèm.
+抄送	邮件请抄送给我。	Yóujiàn qǐng chāosòng gěi wǒ.	Email nhớ CC cho tôi.
+转发	我把邮件转发给你。	Wǒ bǎ yóujiàn zhuǎnfā gěi nǐ.	Tôi chuyển tiếp email cho anh.
+回复	请尽快回复。	Qǐng jǐnkuài huífù.	Xin hãy trả lời sớm.
+查收	合同已发出，请查收。	Hétong yǐ fāchū, qǐng cháshōu.	Hợp đồng đã gửi, xin vui lòng kiểm tra.
+此致	邮件最后写此致敬礼。	Yóujiàn zuìhòu xiě cǐzhì jìnglǐ.	Cuối email viết "Trân trọng kính chào".
+敬礼	此致敬礼！	Cǐzhì jìnglǐ!	Trân trọng kính chào!
+收件人	收件人写错了。	Shōujiànrén xiě cuò le.	Ghi sai người nhận rồi.
+格式	请按这个格式写。	Qǐng àn zhège géshi xiě.	Hãy viết theo mẫu này.
+正文	正文不要太长。	Zhèngwén bú yào tài cháng.	Nội dung chính đừng quá dài.
+地址	请告诉我送货地址。	Qǐng gàosu wǒ sònghuò dìzhǐ.	Xin cho tôi biết địa chỉ giao hàng.
+草稿	邮件还在草稿里。	Yóujiàn hái zài cǎogǎo lǐ.	Email vẫn còn trong bản nháp.
+航班	我的航班八点起飞。	Wǒ de hángbān bā diǎn qǐfēi.	Chuyến bay của tôi cất cánh lúc tám giờ.
+登机牌	请出示登机牌。	Qǐng chūshì dēngjīpái.	Vui lòng xuất trình thẻ lên máy bay.
+登机	现在开始登机。	Xiànzài kāishǐ dēngjī.	Bây giờ bắt đầu lên máy bay.
+候机	我在机场候机。	Wǒ zài jīchǎng hòujī.	Tôi đang chờ bay ở sân bay.
+降落	飞机十点降落。	Fēijī shí diǎn jiàngluò.	Máy bay hạ cánh lúc mười giờ.
+延误	航班延误了两个小时。	Hángbān yánwù le liǎng gè xiǎoshí.	Chuyến bay bị trễ hai tiếng.
+转机	我要在广州转机。	Wǒ yào zài Guǎngzhōu zhuǎnjī.	Tôi phải quá cảnh ở Quảng Châu.
+往返	我买了往返机票。	Wǒ mǎi le wǎngfǎn jīpiào.	Tôi mua vé máy bay khứ hồi.
+单程	单程票多少钱？	Dānchéng piào duōshao qián?	Vé một chiều bao nhiêu tiền?
+经济舱	我坐经济舱。	Wǒ zuò jīngjìcāng.	Tôi ngồi hạng phổ thông.
+商务舱	老板坐商务舱。	Lǎobǎn zuò shāngwùcāng.	Sếp ngồi hạng thương gia.
+签证	去中国要办签证。	Qù Zhōngguó yào bàn qiānzhèng.	Đi Trung Quốc phải làm visa.
+航空公司	您坐哪家航空公司？	Nín zuò nǎ jiā hángkōng gōngsī?	Anh bay hãng hàng không nào?
+靠窗	我要靠窗的座位。	Wǒ yào kàochuāng de zuòwèi.	Tôi muốn ghế cạnh cửa sổ.
+入住	我想办理入住。	Wǒ xiǎng bànlǐ rùzhù.	Tôi muốn làm thủ tục nhận phòng.
+退房	明天中午退房。	Míngtiān zhōngwǔ tuìfáng.	Trưa mai trả phòng.
+预订	我预订了两个房间。	Wǒ yùdìng le liǎng gè fángjiān.	Tôi đã đặt trước hai phòng.
+标准间	我要一个标准间。	Wǒ yào yí gè biāozhǔnjiān.	Tôi muốn một phòng tiêu chuẩn.
+单人间	单人间一晚多少钱？	Dānrénjiān yì wǎn duōshao qián?	Phòng đơn một đêm bao nhiêu tiền?
+双人间	还有双人间吗？	Hái yǒu shuāngrénjiān ma?	Còn phòng đôi không?
+押金	入住要交押金。	Rùzhù yào jiāo yājīn.	Nhận phòng phải nộp tiền cọc.
+房卡	这是您的房卡。	Zhè shì nín de fángkǎ.	Đây là thẻ phòng của anh.
+叫醒	请明天六点叫醒我。	Qǐng míngtiān liù diǎn jiàoxǐng wǒ.	Sáu giờ sáng mai xin gọi tôi dậy.
+客房	酒店有三百间客房。	Jiǔdiàn yǒu sānbǎi jiān kèfáng.	Khách sạn có ba trăm phòng.
+住宿	住宿公司报销。	Zhùsù gōngsī bàoxiāo.	Tiền ở công ty thanh toán lại.
+续住	我想续住一晚。	Wǒ xiǎng xùzhù yì wǎn.	Tôi muốn ở thêm một đêm.
+高铁	我们坐高铁去上海。	Wǒmen zuò gāotiě qù Shànghǎi.	Chúng tôi đi tàu cao tốc tới Thượng Hải.
+站台	我在站台等你。	Wǒ zài zhàntái děng nǐ.	Tôi đợi anh ở sân ga.
+接机	明天我去机场接机。	Míngtiān wǒ qù jīchǎng jiējī.	Ngày mai tôi ra sân bay đón khách.
+送机	司机下午送机。	Sījī xiàwǔ sòngjī.	Chiều nay tài xế đưa ra sân bay.
+托运	这个箱子要托运。	Zhège xiāngzi yào tuōyùn.	Cái vali này phải ký gửi.
+报销	车票可以报销。	Chēpiào kěyǐ bàoxiāo.	Vé xe được thanh toán lại.
+差旅费	差旅费找财务报销。	Chāilǚfèi zhǎo cáiwù bàoxiāo.	Công tác phí thì tìm kế toán để thanh toán.
+导航	用手机导航吧。	Yòng shǒujī dǎoháng ba.	Dùng điện thoại chỉ đường đi.
+堵车	路上堵车，我晚点到。	Lùshang dǔchē, wǒ wǎn diǎn dào.	Đường tắc, tôi đến muộn một chút.
+订票	我帮您订票。	Wǒ bāng nín dìngpiào.	Để tôi đặt vé cho anh.
+晚点	火车晚点了。	Huǒchē wǎndiǎn le.	Tàu hỏa bị trễ giờ rồi.
+展会	我们下个月参加展会。	Wǒmen xià gè yuè cānjiā zhǎnhuì.	Tháng sau chúng tôi dự hội chợ.
+展位	我们的展位在一号馆。	Wǒmen de zhǎnwèi zài yī hào guǎn.	Gian hàng của chúng tôi ở nhà triển lãm số một.
+参展	今年有很多企业参展。	Jīnnián yǒu hěn duō qǐyè cānzhǎn.	Năm nay có rất nhiều doanh nghiệp tham gia triển lãm.
+博览会	广州有很大的博览会。	Guǎngzhōu yǒu hěn dà de bólǎnhuì.	Quảng Châu có hội chợ triển lãm rất lớn.
+目录	这是产品目录。	Zhè shì chǎnpǐn mùlù.	Đây là catalogue sản phẩm.
+公告	请看公司公告。	Qǐng kàn gōngsī gōnggào.	Mời xem thông báo của công ty.
+展品	展品不能拿走。	Zhǎnpǐn bù néng ná zǒu.	Hàng trưng bày không được mang đi.
+促销	这周有促销活动。	Zhè zhōu yǒu cùxiāo huódòng.	Tuần này có chương trình khuyến mãi.
+新品	我们推出了三款新品。	Wǒmen tuīchū le sān kuǎn xīnpǐn.	Chúng tôi đã tung ra ba sản phẩm mới.
+发布会	明天有新品发布会。	Míngtiān yǒu xīnpǐn fābùhuì.	Ngày mai có buổi ra mắt sản phẩm mới.
+交易会	我在交易会上认识了他。	Wǒ zài jiāoyìhuì shàng rènshi le tā.	Tôi quen anh ấy ở hội chợ giao dịch.
+报价	请给我们报价。	Qǐng gěi wǒmen bàojià.	Xin báo giá cho chúng tôi.
+价目表	这是最新的价目表。	Zhè shì zuì xīn de jiàmùbiǎo.	Đây là bảng giá mới nhất.
+单价	单价是五块钱。	Dānjià shì wǔ kuài qián.	Đơn giá là năm tệ.
+总价	总价一共两万元。	Zǒngjià yígòng liǎng wàn yuán.	Tổng giá là hai vạn tệ.
+优惠	多买有优惠。	Duō mǎi yǒu yōuhuì.	Mua nhiều có ưu đãi.
+折扣	能给我们折扣吗？	Néng gěi wǒmen zhékòu ma?	Có thể chiết khấu cho chúng tôi không?
+打折	这批货能打折吗？	Zhè pī huò néng dǎzhé ma?	Lô hàng này có giảm giá được không?
+成本	今年成本高了。	Jīnnián chéngběn gāo le.	Năm nay giá thành tăng rồi.
+利润	这个产品利润很高。	Zhège chǎnpǐn lìrùn hěn gāo.	Sản phẩm này lợi nhuận rất cao.
+降价	价格能再降价吗？	Jiàgé néng zài jiàngjià ma?	Giá có thể giảm thêm không?
+涨价	下个月原料涨价。	Xià gè yuè yuánliào zhǎngjià.	Tháng sau nguyên liệu tăng giá.
+含税	这个价格含税吗？	Zhège jiàgé hánshuì ma?	Giá này đã gồm thuế chưa?
+批发	我们只做批发。	Wǒmen zhǐ zuò pīfā.	Chúng tôi chỉ bán buôn.
+零售	零售价是多少？	Língshòu jià shì duōshao?	Giá bán lẻ là bao nhiêu?
+报价单	报价单发到您邮箱了。	Bàojiàdān fā dào nín yóuxiāng le.	Bảng báo giá đã gửi vào hộp thư của anh.
+样品	能先寄样品吗？	Néng xiān jì yàngpǐn ma?	Có thể gửi hàng mẫu trước không?
+规格	这个产品有三种规格。	Zhège chǎnpǐn yǒu sān zhǒng guīgé.	Sản phẩm này có ba quy cách.
+型号	您要哪个型号？	Nín yào nǎge xínghào?	Anh muốn model nào?
+质量	我们很重视质量。	Wǒmen hěn zhòngshì zhìliàng.	Chúng tôi rất coi trọng chất lượng.
+款式	这个款式卖得很好。	Zhège kuǎnshì mài de hěn hǎo.	Kiểu này bán rất chạy.
+尺寸	请告诉我尺寸。	Qǐng gàosu wǒ chǐcùn.	Xin cho tôi biết kích thước.
+重量	每箱重量是十公斤。	Měi xiāng zhòngliàng shì shí gōngjīn.	Mỗi thùng nặng mười cân.
+包装	包装要结实一点。	Bāozhuāng yào jiēshi yìdiǎn.	Bao bì phải chắc chắn hơn một chút.
+说明书	说明书有越南语的吗？	Shuōmíngshū yǒu Yuènányǔ de ma?	Có sách hướng dẫn bằng tiếng Việt không?
+保修	这台机器保修一年。	Zhè tái jīqì bǎoxiū yì nián.	Máy này bảo hành một năm.
+现货	这个型号有现货。	Zhège xínghào yǒu xiànhuò.	Model này có hàng sẵn.
+新款	这是今年的新款。	Zhè shì jīnnián de xīnkuǎn.	Đây là mẫu mới năm nay.
+性能	这台机器性能很好。	Zhè tái jīqì xìngnéng hěn hǎo.	Máy này tính năng rất tốt.
+原料	原料从中国进口。	Yuánliào cóng Zhōngguó jìnkǒu.	Nguyên liệu nhập từ Trung Quốc.
+产量	工厂每月产量是一万件。	Gōngchǎng měi yuè chǎnliàng shì yí wàn jiàn.	Sản lượng nhà máy mỗi tháng là một vạn chiếc.
+订单	我们收到了新订单。	Wǒmen shōudào le xīn dìngdān.	Chúng tôi đã nhận được đơn hàng mới.
+下单	客户今天下单了。	Kèhù jīntiān xiàdān le.	Hôm nay khách hàng đã đặt đơn.
+订货	我想订货。	Wǒ xiǎng dìnghuò.	Tôi muốn đặt hàng.
+订购	我们想订购五百件。	Wǒmen xiǎng dìnggòu wǔbǎi jiàn.	Chúng tôi muốn đặt mua năm trăm chiếc.
+采购	她负责采购原料。	Tā fùzé cǎigòu yuánliào.	Chị ấy phụ trách thu mua nguyên liệu.
+起订量	起订量是一千件。	Qǐdìngliàng shì yìqiān jiàn.	Số lượng đặt tối thiểu là một nghìn chiếc.
+库存	库存还有多少？	Kùcún hái yǒu duōshao?	Trong kho còn bao nhiêu?
+缺货	这个颜色缺货了。	Zhège yánsè quēhuò le.	Màu này hết hàng rồi.
+补货	我们下周补货。	Wǒmen xià zhōu bǔhuò.	Tuần sau chúng tôi nhập thêm hàng.
+批量	批量订购有优惠。	Pīliàng dìnggòu yǒu yōuhuì.	Đặt số lượng lớn có ưu đãi.
+追加	客户要追加两百件。	Kèhù yào zhuījiā liǎngbǎi jiàn.	Khách muốn đặt thêm hai trăm chiếc.
+数目	请再核对一下数目。	Qǐng zài héduì yíxià shùmù.	Xin kiểm lại số lượng một lần nữa.
+交货期	交货期是三十天。	Jiāohuòqī shì sānshí tiān.	Thời hạn giao hàng là ba mươi ngày.
+合同	我们明天签合同。	Wǒmen míngtiān qiān hétong.	Ngày mai chúng ta ký hợp đồng.
+签字	请在这里签字。	Qǐng zài zhèlǐ qiānzì.	Xin ký tên vào đây.
+盖章	合同要盖章。	Hétong yào gàizhāng.	Hợp đồng phải đóng dấu.
+签订	双方签订了合同。	Shuāngfāng qiāndìng le hétong.	Hai bên đã ký kết hợp đồng.
+条款	这个条款我们不同意。	Zhège tiáokuǎn wǒmen bù tóngyì.	Chúng tôi không đồng ý điều khoản này.
+付款	您打算怎么付款？	Nín dǎsuàn zěnme fùkuǎn?	Anh định thanh toán thế nào?
+定金	请先付三成定金。	Qǐng xiān fù sān chéng dìngjīn.	Xin đặt cọc trước 30%.
+预付款	预付款已经到了。	Yùfùkuǎn yǐjīng dào le.	Tiền trả trước đã về rồi.
+尾款	收货后付尾款。	Shōuhuò hòu fù wěikuǎn.	Nhận hàng xong thì trả nốt tiền còn lại.
+汇款	我今天汇款给您。	Wǒ jīntiān huìkuǎn gěi nín.	Hôm nay tôi chuyển tiền cho anh.
+账户	请把钱打到这个账户。	Qǐng bǎ qián dǎ dào zhège zhànghù.	Xin chuyển tiền vào tài khoản này.
+转账	我已经转账了。	Wǒ yǐjīng zhuǎnzhàng le.	Tôi đã chuyển khoản rồi.
+结算	我们每月结算一次。	Wǒmen měi yuè jiésuàn yí cì.	Mỗi tháng chúng ta thanh toán một lần.
+账号	请发给我你们的账号。	Qǐng fā gěi wǒ nǐmen de zhànghào.	Xin gửi cho tôi số tài khoản của bên anh.
+分期	可以分期付款吗？	Kěyǐ fēnqī fùkuǎn ma?	Có thể trả góp không?
+发票	请给我开一张发票。	Qǐng gěi wǒ kāi yì zhāng fāpiào.	Xin xuất cho tôi một hóa đơn.
+收据	这是您的收据。	Zhè shì nín de shōujù.	Đây là biên lai của anh.
+开发票	我们可以开发票。	Wǒmen kěyǐ kāi fāpiào.	Chúng tôi có thể xuất hóa đơn.
+增值税	价格不含增值税。	Jiàgé bù hán zēngzhíshuì.	Giá chưa gồm thuế VAT.
+税	这个价格要加税。	Zhège jiàgé yào jiā shuì.	Giá này phải cộng thuế.
+金额	请核对金额。	Qǐng héduì jīn'é.	Xin kiểm tra số tiền.
+总额	订单总额是五万元。	Dìngdān zǒng'é shì wǔ wàn yuán.	Tổng giá trị đơn hàng là năm vạn tệ.
+余额	账户余额不够。	Zhànghù yú'é bú gòu.	Số dư tài khoản không đủ.
+预算	我们的预算不多。	Wǒmen de yùsuàn bù duō.	Ngân sách của chúng tôi không nhiều.
+账单	这个月的账单来了。	Zhège yuè de zhàngdān lái le.	Hóa đơn tháng này đến rồi.
+对账	月底我们对账吧。	Yuèdǐ wǒmen duìzhàng ba.	Cuối tháng chúng ta đối chiếu sổ sách nhé.
+财务	这件事问财务。	Zhè jiàn shì wèn cáiwù.	Việc này hỏi bên kế toán.
+支出	这个月支出太多了。	Zhège yuè zhīchū tài duō le.	Tháng này chi quá nhiều.
+收款	我们已经收款了。	Wǒmen yǐjīng shōukuǎn le.	Chúng tôi đã nhận được tiền rồi.
+交货	我们月底交货。	Wǒmen yuèdǐ jiāohuò.	Cuối tháng chúng tôi giao hàng.
+发货	货物明天发货。	Huòwù míngtiān fāhuò.	Ngày mai gửi hàng.
+物流	物流信息可以在网上查。	Wùliú xìnxī kěyǐ zài wǎngshàng chá.	Thông tin vận chuyển có thể tra trên mạng.
+快递	样品用快递寄给您。	Yàngpǐn yòng kuàidì jì gěi nín.	Hàng mẫu gửi chuyển phát nhanh cho anh.
+运费	运费谁来付？	Yùnfèi shéi lái fù?	Ai trả phí vận chuyển?
+货物	货物已经到港口了。	Huòwù yǐjīng dào gǎngkǒu le.	Hàng đã đến cảng rồi.
+到货	什么时候能到货？	Shénme shíhou néng dàohuò?	Khi nào hàng đến được?
+送货	我们免费送货。	Wǒmen miǎnfèi sònghuò.	Chúng tôi giao hàng miễn phí.
+收货	收货后请检查一下。	Shōuhuò hòu qǐng jiǎnchá yíxià.	Nhận hàng xong xin kiểm tra lại.
+签收	客户已经签收了。	Kèhù yǐjīng qiānshōu le.	Khách hàng đã ký nhận rồi.
+仓库	货在仓库里。	Huò zài cāngkù lǐ.	Hàng ở trong kho.
+集装箱	一共装了两个集装箱。	Yígòng zhuāng le liǎng gè jízhuāngxiāng.	Tổng cộng đóng được hai container.
+港口	船已经到港口了。	Chuán yǐjīng dào gǎngkǒu le.	Tàu đã cập cảng rồi.
+海运	海运便宜，但是慢。	Hǎiyùn piányi, dànshì màn.	Vận tải biển rẻ nhưng chậm.
+空运	样品用空运吧。	Yàngpǐn yòng kōngyùn ba.	Hàng mẫu gửi đường hàng không nhé.
+退货	质量有问题可以退货。	Zhìliàng yǒu wèntí kěyǐ tuìhuò.	Chất lượng có vấn đề thì được trả hàng.
+换货	七天内可以换货。	Qī tiān nèi kěyǐ huànhuò.	Trong bảy ngày được đổi hàng.
+质检	货物要先质检。	Huòwù yào xiān zhìjiǎn.	Hàng phải kiểm tra chất lượng trước.
+不合格	这批货不合格。	Zhè pī huò bù hégé.	Lô hàng này không đạt chuẩn.
+投诉	客户投诉了。	Kèhù tóusù le.	Khách hàng khiếu nại rồi.
+售后	我们的售后服务很好。	Wǒmen de shòuhòu fúwù hěn hǎo.	Dịch vụ hậu mãi của chúng tôi rất tốt.
+维修	机器在维修。	Jīqì zài wéixiū.	Máy đang được sửa.
+故障	机器出了故障。	Jīqì chū le gùzhàng.	Máy bị sự cố.
+返工	这批货要返工。	Zhè pī huò yào fǎngōng.	Lô hàng này phải làm lại.
+赔偿	我们会赔偿您的损失。	Wǒmen huì péicháng nín de sǔnshī.	Chúng tôi sẽ bồi thường thiệt hại cho anh.
+损坏	有几箱货损坏了。	Yǒu jǐ xiāng huò sǔnhuài le.	Có mấy thùng hàng bị hư hỏng.
+退款	我们马上给您退款。	Wǒmen mǎshàng gěi nín tuìkuǎn.	Chúng tôi hoàn tiền cho anh ngay.
+道歉	我们向您道歉。	Wǒmen xiàng nín dàoqiàn.	Chúng tôi xin lỗi anh.
+让步	我们可以让步一点。	Wǒmen kěyǐ ràngbù yìdiǎn.	Chúng tôi có thể nhượng bộ một chút.
+还价	客户还价太低了。	Kèhù huánjià tài dī le.	Khách trả giá thấp quá.
+讨价还价	买东西可以讨价还价。	Mǎi dōngxi kěyǐ tǎojià-huánjià.	Mua đồ có thể mặc cả.
+成交	好，就这个价格成交。	Hǎo, jiù zhège jiàgé chéngjiāo.	Được, chốt ở giá này.
+协议	我们达成了协议。	Wǒmen dáchéng le xiéyì.	Chúng ta đã đạt được thỏa thuận.
+诚意	我们很有诚意。	Wǒmen hěn yǒu chéngyì.	Chúng tôi rất có thành ý.
+答复	我明天给您答复。	Wǒ míngtiān gěi nín dáfù.	Ngày mai tôi trả lời anh.
+尽快	我们会尽快发货。	Wǒmen huì jǐnkuài fāhuò.	Chúng tôi sẽ gửi hàng sớm nhất có thể.
+拒绝	他拒绝了我们的报价。	Tā jùjué le wǒmen de bàojià.	Anh ấy đã từ chối báo giá của chúng tôi.
+底价	这是我们的底价。	Zhè shì wǒmen de dǐjià.	Đây là giá sàn của chúng tôi.
+利益	这对双方都有利益。	Zhè duì shuāngfāng dōu yǒu lìyì.	Việc này có lợi cho cả hai bên.
+而	这个房间小而干净。	Zhège fángjiān xiǎo ér gānjìng.	Căn phòng này nhỏ mà sạch sẽ.
+无	这里无人知道他的名字。	Zhèlǐ wú rén zhīdào tā de míngzi.	Ở đây không ai biết tên anh ấy.
+作为	作为学生，你应该好好学习。	Zuòwéi xuésheng, nǐ yīnggāi hǎohǎo xuéxí.	Là học sinh, em nên học hành chăm chỉ.
+对于	对于这个问题，我有不同的看法。	Duìyú zhège wèntí, wǒ yǒu bùtóng de kànfǎ.	Về vấn đề này, tôi có cách nhìn khác.
+处	公园里到处都是花。	Gōngyuán lǐ dàochù dōu shì huā.	Trong công viên đâu đâu cũng là hoa.
+政府	政府决定修一条新路。	Zhèngfǔ juédìng xiū yì tiáo xīn lù.	Chính phủ quyết định làm một con đường mới.
+以及	我喜欢苹果、香蕉以及西瓜。	Wǒ xǐhuan píngguǒ, xiāngjiāo yǐjí xīguā.	Tôi thích táo, chuối và dưa hấu.
+自	他自北京来。	Tā zì Běijīng lái.	Anh ấy đến từ Bắc Kinh.
+提供	学校为学生提供午饭。	Xuéxiào wèi xuésheng tígōng wǔfàn.	Trường cung cấp bữa trưa cho học sinh.
+法	这个字的写法很难。	Zhège zì de xiěfǎ hěn nán.	Cách viết chữ này rất khó.
+局	我们再下一局棋吧。	Wǒmen zài xià yì jú qí ba.	Chúng ta chơi thêm một ván cờ nhé.
+底	杯子底下有一张纸。	Bēizi dǐxia yǒu yì zhāng zhǐ.	Dưới đáy cốc có một tờ giấy.
+非	他非要今天去。	Tā fēi yào jīntiān qù.	Anh ấy nhất định đòi đi hôm nay.
+王	王老师是我们的班主任。	Wáng lǎoshī shì wǒmen de bānzhǔrèn.	Thầy Vương là giáo viên chủ nhiệm của chúng tôi.
+轮	现在轮到你了。	Xiànzài lún dào nǐ le.	Bây giờ đến lượt bạn rồi.
+无论	无论多忙，他每天都运动。	Wúlùn duō máng, tā měitiān dōu yùndòng.	Dù bận đến đâu, ngày nào anh ấy cũng tập thể dục.
+于是	天下雨了，于是我们回家了。	Tiān xià yǔ le, yúshì wǒmen huí jiā le.	Trời mưa, thế là chúng tôi về nhà.
+心理	他的心理压力很大。	Tā de xīnlǐ yālì hěn dà.	Anh ấy chịu áp lực tâm lý rất lớn.
+根	我买了两根黄瓜。	Wǒ mǎile liǎng gēn huánggua.	Tôi đã mua hai quả dưa chuột.
+引起	这件事引起了大家的注意。	Zhè jiàn shì yǐnqǐle dàjiā de zhùyì.	Việc này đã gây sự chú ý của mọi người.
+共	我们班共有三十个学生。	Wǒmen bān gòng yǒu sānshí ge xuésheng.	Lớp chúng tôi có tổng cộng ba mươi học sinh.
+机构	这是一家教育机构。	Zhè shì yì jiā jiàoyù jīgòu.	Đây là một cơ sở giáo dục.
+盘	他点了一盘饺子。	Tā diǎnle yì pán jiǎozi.	Anh ấy gọi một đĩa sủi cảo.
+身份	请出示你的身份证。	Qǐng chūshì nǐ de shēnfènzhèng.	Xin xuất trình giấy tờ tùy thân của bạn.
+牌	我们一起打牌吧。	Wǒmen yìqǐ dǎ pái ba.	Chúng ta cùng chơi bài nhé.
+安	你到家后给我打电话，我才安心。	Nǐ dào jiā hòu gěi wǒ dǎ diànhuà, wǒ cái ānxīn.	Về đến nhà thì gọi cho mình, mình mới yên tâm.
+圈	他每天跑五圈。	Tā měitiān pǎo wǔ quān.	Mỗi ngày anh ấy chạy năm vòng.
+稳定	他的工作很稳定。	Tā de gōngzuò hěn wěndìng.	Công việc của anh ấy rất ổn định.
+老婆	他很爱他老婆。	Tā hěn ài tā lǎopo.	Anh ấy rất yêu vợ.
+既然	既然你来了，就一起吃饭吧。	Jìrán nǐ lái le, jiù yìqǐ chī fàn ba.	Bạn đã đến rồi thì cùng ăn cơm nhé.
+货	这家商店的货很便宜。	Zhè jiā shāngdiàn de huò hěn piányi.	Hàng ở cửa hàng này rất rẻ.
+彻底	我把房间彻底打扫了一遍。	Wǒ bǎ fángjiān chèdǐ dǎsǎole yí biàn.	Tôi đã dọn sạch căn phòng một lượt thật kỹ.
+投入	他全身心投入到工作中。	Tā quán shēnxīn tóurù dào gōngzuò zhōng.	Anh ấy dồn hết tâm sức vào công việc.
+程序	办护照的程序很简单。	Bàn hùzhào de chéngxù hěn jiǎndān.	Thủ tục làm hộ chiếu rất đơn giản.
+医疗	这里的医疗条件很好。	Zhèlǐ de yīliáo tiáojiàn hěn hǎo.	Điều kiện y tế ở đây rất tốt.
+切	请把西瓜切开。	Qǐng bǎ xīguā qiēkāi.	Hãy bổ quả dưa hấu ra.
+然而	他很努力，然而还是失败了。	Tā hěn nǔlì, rán'ér háishi shībài le.	Anh ấy rất cố gắng, tuy nhiên vẫn thất bại.
+官	他爸爸是个大官。	Tā bàba shì ge dà guān.	Bố anh ấy là một quan chức lớn.
+替	我替你去吧。	Wǒ tì nǐ qù ba.	Để tôi đi thay bạn.
+摆	桌子上摆着很多水果。	Zhuōzi shang bǎizhe hěn duō shuǐguǒ.	Trên bàn bày rất nhiều hoa quả.
+色	这件衣服是什么色的？	Zhè jiàn yīfu shì shénme sè de?	Chiếc áo này màu gì?
+内部	这是公司内部的会议。	Zhè shì gōngsī nèibù de huìyì.	Đây là cuộc họp nội bộ của công ty.
+在于	问题在于我们没有时间。	Wèntí zàiyú wǒmen méiyǒu shíjiān.	Vấn đề nằm ở chỗ chúng ta không có thời gian.
+躺	他躺在床上看书。	Tā tǎng zài chuáng shang kàn shū.	Anh ấy nằm trên giường đọc sách.
+宝	这本书是我的宝。	Zhè běn shū shì wǒ de bǎo.	Cuốn sách này là báu vật của tôi.
+阶段	这个项目已经进入最后阶段。	Zhège xiàngmù yǐjīng jìnrù zuìhòu jiēduàn.	Dự án này đã bước vào giai đoạn cuối.
+刺激	这个游戏很刺激。	Zhège yóuxì hěn cìjī.	Trò chơi này rất gay cấn.
+透	我的衣服湿透了。	Wǒ de yīfu shītòu le.	Quần áo tôi ướt sũng rồi.
+女士	女士们，先生们，晚上好！	Nǚshìmen, xiānshengmen, wǎnshang hǎo!	Thưa quý bà, quý ông, chào buổi tối!
+检测	我们要检测一下水质。	Wǒmen yào jiǎncè yíxià shuǐzhì.	Chúng ta cần kiểm tra chất lượng nước.
+户	这栋楼住了二十户人家。	Zhè dòng lóu zhùle èrshí hù rénjiā.	Tòa nhà này có hai mươi hộ gia đình sinh sống.
+追求	她一直在追求自己的梦想。	Tā yìzhí zài zhuīqiú zìjǐ de mèngxiǎng.	Cô ấy luôn theo đuổi ước mơ của mình.
+老公	我老公在银行工作。	Wǒ lǎogōng zài yínháng gōngzuò.	Chồng tôi làm việc ở ngân hàng.
+资源	中国的水资源很丰富。	Zhōngguó de shuǐ zīyuán hěn fēngfù.	Tài nguyên nước của Trung Quốc rất phong phú.
+苦	这个药很苦。	Zhège yào hěn kǔ.	Thuốc này rất đắng.
+批	这批货明天到。	Zhè pī huò míngtiān dào.	Lô hàng này ngày mai đến.
+经典	这是一部经典电影。	Zhè shì yí bù jīngdiǎn diànyǐng.	Đây là một bộ phim kinh điển.
+似的	他高兴得像个孩子似的。	Tā gāoxìng de xiàng ge háizi shìde.	Anh ấy vui như một đứa trẻ.
+工程	这个工程明年完成。	Zhège gōngchéng míngnián wánchéng.	Công trình này sẽ hoàn thành vào năm sau.
+镜头	请看镜头，笑一笑！	Qǐng kàn jìngtóu, xiào yi xiào!	Hãy nhìn vào ống kính và cười lên nào!
+湿	下雨了，我的鞋湿了。	Xià yǔ le, wǒ de xié shī le.	Trời mưa, giày tôi ướt rồi.
+标志	这个标志是什么意思？	Zhège biāozhì shì shénme yìsi?	Biển hiệu này có nghĩa là gì?
+获	他获过很多奖。	Tā huòguo hěn duō jiǎng.	Anh ấy từng đoạt nhiều giải thưởng.
+脑袋	我的脑袋有点儿疼。	Wǒ de nǎodai yǒudiǎnr téng.	Đầu tôi hơi đau.
+承受	他承受了很大的压力。	Tā chéngshòule hěn dà de yālì.	Anh ấy đã chịu áp lực rất lớn.
+造型	这辆车的造型很漂亮。	Zhè liàng chē de zàoxíng hěn piàoliang.	Kiểu dáng của chiếc xe này rất đẹp.
+圆	今天的月亮又大又圆。	Jīntiān de yuèliang yòu dà yòu yuán.	Trăng hôm nay vừa to vừa tròn.
+划	我们去湖上划船吧。	Wǒmen qù hú shang huá chuán ba.	Chúng ta đi chèo thuyền trên hồ nhé.
+大型	这是一家大型超市。	Zhè shì yì jiā dàxíng chāoshì.	Đây là một siêu thị cỡ lớn.
+作出	他作出了一个重要的决定。	Tā zuòchūle yí ge zhòngyào de juédìng.	Anh ấy đã đưa ra một quyết định quan trọng.
+激烈	比赛非常激烈。	Bǐsài fēicháng jīliè.	Trận đấu vô cùng kịch liệt.
+培养	父母要培养孩子的好习惯。	Fùmǔ yào péiyǎng háizi de hǎo xíguàn.	Cha mẹ cần bồi dưỡng thói quen tốt cho con.
+维护	我们要维护自己的权利。	Wǒmen yào wéihù zìjǐ de quánlì.	Chúng ta phải bảo vệ quyền lợi của mình.
+对付	这次考试我能对付。	Zhè cì kǎoshì wǒ néng duìfu.	Kỳ thi lần này tôi đối phó được.
+交换	我明年要去中国当交换生。	Wǒ míngnián yào qù Zhōngguó dāng jiāohuànshēng.	Năm sau tôi sẽ sang Trung Quốc làm sinh viên trao đổi.
+设置	你可以在这里设置密码。	Nǐ kěyǐ zài zhèlǐ shèzhì mìmǎ.	Bạn có thể đặt mật khẩu ở đây.
+总之	总之，我们明天再说吧。	Zǒngzhī, wǒmen míngtiān zài shuō ba.	Tóm lại, mai chúng ta bàn tiếp nhé.
+纯	这是纯牛奶。	Zhè shì chún niúnǎi.	Đây là sữa nguyên chất.
+稳	你拿稳了，别掉了。	Nǐ ná wěn le, bié diào le.	Cầm cho chắc, đừng để rơi.
+统一	学生们穿统一的校服。	Xuéshengmen chuān tǒngyī de xiàofú.	Học sinh mặc đồng phục thống nhất.
+身材	她身材很好。	Tā shēncái hěn hǎo.	Cô ấy có vóc dáng rất đẹp.
+运用	学了生词要多运用。	Xuéle shēngcí yào duō yùnyòng.	Học từ mới rồi phải năng vận dụng.
+独特	这家餐厅的菜味道很独特。	Zhè jiā cāntīng de cài wèidao hěn dútè.	Món ăn ở nhà hàng này có hương vị rất độc đáo.
+夫妻	这对夫妻每天一起去上班。	Zhè duì fūqī měitiān yìqǐ qù shàngbān.	Cặp vợ chồng này ngày nào cũng cùng đi làm.
+宽	这条路很宽。	Zhè tiáo lù hěn kuān.	Con đường này rất rộng.
+统计	老师统计了一下考试成绩。	Lǎoshī tǒngjìle yíxià kǎoshì chéngjì.	Giáo viên đã thống kê điểm thi.
+特征	这种动物有什么特征？	Zhè zhǒng dòngwù yǒu shénme tèzhēng?	Loài động vật này có đặc điểm gì?
+县	我老家在一个小县城。	Wǒ lǎojiā zài yí ge xiǎo xiànchéng.	Quê tôi ở một thị trấn huyện nhỏ.
+供应	这家食堂供应早饭和午饭。	Zhè jiā shítáng gōngyìng zǎofàn hé wǔfàn.	Nhà ăn này phục vụ bữa sáng và bữa trưa.
+过分	你这样说太过分了。	Nǐ zhèyàng shuō tài guòfèn le.	Bạn nói vậy thật quá đáng.
+密	这里的树很密。	Zhèlǐ de shù hěn mì.	Cây ở đây rất rậm.
+大哥	我大哥在上海读大学。	Wǒ dàgē zài Shànghǎi dú dàxué.	Anh cả tôi học đại học ở Thượng Hải.
+此外	我会说汉语，此外还会说英语。	Wǒ huì shuō Hànyǔ, cǐwài hái huì shuō Yīngyǔ.	Tôi biết nói tiếng Trung, ngoài ra còn biết nói tiếng Anh.
+大众	这是一款大众喜欢的手机。	Zhè shì yì kuǎn dàzhòng xǐhuan de shǒujī.	Đây là mẫu điện thoại được đại chúng ưa thích.
+假如	假如明天下雨，我们就不去了。	Jiǎrú míngtiān xià yǔ, wǒmen jiù bú qù le.	Nếu mai trời mưa thì chúng ta không đi nữa.
+引导	老师引导学生自己思考。	Lǎoshī yǐndǎo xuésheng zìjǐ sīkǎo.	Giáo viên hướng dẫn học sinh tự suy nghĩ.
+细	她的手指又细又长。	Tā de shǒuzhǐ yòu xì yòu cháng.	Ngón tay cô ấy vừa thon vừa dài.
+轻易	他从不轻易放弃。	Tā cóng bù qīngyì fàngqì.	Anh ấy không bao giờ dễ dàng bỏ cuộc.
+技巧	考试也需要一些技巧。	Kǎoshì yě xūyào yìxiē jìqiǎo.	Đi thi cũng cần một số kỹ năng.
+各个	各个班的学生都来了。	Gè ge bān de xuésheng dōu lái le.	Học sinh các lớp đều đến cả.
+反映	这个问题我已经向老师反映了。	Zhège wèntí wǒ yǐjīng xiàng lǎoshī fǎnyìng le.	Vấn đề này tôi đã phản ánh với giáo viên rồi.
+转身	他转身就走了。	Tā zhuǎnshēn jiù zǒu le.	Anh ấy quay người bỏ đi.
+哪怕	哪怕再难，我也要学好汉语。	Nǎpà zài nán, wǒ yě yào xuéhǎo Hànyǔ.	Dù khó đến mấy, tôi cũng phải học giỏi tiếng Trung.
+伙	我们一伙人去爬山了。	Wǒmen yì huǒ rén qù pá shān le.	Cả nhóm chúng tôi đã đi leo núi.
+有限	时间有限，我们快点儿吧。	Shíjiān yǒuxiàn, wǒmen kuài diǎnr ba.	Thời gian có hạn, chúng ta nhanh lên nhé.
+粗	这棵树很粗。	Zhè kē shù hěn cū.	Cái cây này rất to.
+综合	这次考试考的是综合能力。	Zhè cì kǎoshì kǎo de shì zōnghé nénglì.	Kỳ thi lần này kiểm tra năng lực tổng hợp.
+败	我们队败给了他们。	Wǒmen duì bài gěi le tāmen.	Đội chúng tôi đã thua họ.
+尺	这张桌子长三尺。	Zhè zhāng zhuōzi cháng sān chǐ.	Cái bàn này dài ba thước.
+胖子	他小时候是个小胖子。	Tā xiǎoshíhou shì ge xiǎo pàngzi.	Hồi nhỏ cậu ấy là một cậu bé mũm mĩm.
+男女	我们班男女学生一样多。	Wǒmen bān nán nǚ xuésheng yíyàng duō.	Lớp chúng tôi số học sinh nam và nữ bằng nhau.
+扫	我每天早上扫地。	Wǒ měitiān zǎoshang sǎo dì.	Sáng nào tôi cũng quét nhà.
+含量	这种水果的糖含量很高。	Zhè zhǒng shuǐguǒ de táng hánliàng hěn gāo.	Loại quả này có hàm lượng đường rất cao.
+高潮	电影的高潮部分最精彩。	Diànyǐng de gāocháo bùfen zuì jīngcǎi.	Phần cao trào của bộ phim hay nhất.
+单纯	她是一个很单纯的女孩。	Tā shì yí ge hěn dānchún de nǚhái.	Cô ấy là một cô gái rất ngây thơ.
+健身	我每周去三次健身房。	Wǒ měi zhōu qù sān cì jiànshēnfáng.	Mỗi tuần tôi đến phòng gym ba lần.
+事先	你来之前要事先告诉我。	Nǐ lái zhīqián yào shìxiān gàosu wǒ.	Trước khi đến bạn phải báo trước cho tôi.
+规律	他的生活很有规律。	Tā de shēnghuó hěn yǒu guīlǜ.	Cuộc sống của anh ấy rất điều độ.
+江	长江是中国最长的江。	Chángjiāng shì Zhōngguó zuì cháng de jiāng.	Trường Giang là con sông dài nhất Trung Quốc.
+做梦	我昨天晚上做梦了。	Wǒ zuótiān wǎnshang zuò mèng le.	Tối qua tôi đã nằm mơ.
+分散	上课时注意力不要分散。	Shàngkè shí zhùyìlì búyào fēnsàn.	Trong giờ học đừng để mất tập trung.
+台上	老师站在台上讲课。	Lǎoshī zhàn zài tái shang jiǎngkè.	Giáo viên đứng trên bục giảng bài.
+小型	我们开了一个小型会议。	Wǒmen kāile yí ge xiǎoxíng huìyì.	Chúng tôi đã họp một cuộc họp nhỏ.
+胸部	我胸部有点儿疼。	Wǒ xiōngbù yǒudiǎnr téng.	Ngực tôi hơi đau.
+录取	他被北京大学录取了。	Tā bèi Běijīng Dàxué lùqǔ le.	Anh ấy đã trúng tuyển Đại học Bắc Kinh.
+对比	你把这两张照片对比一下。	Nǐ bǎ zhè liǎng zhāng zhàopiàn duìbǐ yíxià.	Bạn so sánh hai bức ảnh này xem.
+赞助	这次比赛由一家公司赞助。	Zhè cì bǐsài yóu yì jiā gōngsī zànzhù.	Cuộc thi lần này do một công ty tài trợ.
+玉	这块玉很漂亮。	Zhè kuài yù hěn piàoliang.	Miếng ngọc này rất đẹp.
+缩小	这张照片要缩小一点儿。	Zhè zhāng zhàopiàn yào suōxiǎo yìdiǎnr.	Bức ảnh này cần thu nhỏ một chút.
+潮	这几天天气很潮。	Zhè jǐ tiān tiānqì hěn cháo.	Mấy hôm nay trời rất ẩm.
+拉开	请把窗帘拉开。	Qǐng bǎ chuānglián lākāi.	Hãy kéo rèm cửa ra.
+消化	吃得太快不容易消化。	Chī de tài kuài bù róngyì xiāohuà.	Ăn quá nhanh thì khó tiêu.
+疑问	如果有疑问，可以问老师。	Rúguǒ yǒu yíwèn, kěyǐ wèn lǎoshī.	Nếu có thắc mắc thì có thể hỏi giáo viên.
+著作	这是鲁迅的著作。	Zhè shì Lǔ Xùn de zhùzuò.	Đây là tác phẩm của Lỗ Tấn.
+男士	这家商店卖男士衣服。	Zhè jiā shāngdiàn mài nánshì yīfu.	Cửa hàng này bán quần áo nam.
+骨头	狗喜欢啃骨头。	Gǒu xǐhuan kěn gǔtou.	Chó thích gặm xương.
+沉重	他的心情很沉重。	Tā de xīnqíng hěn chénzhòng.	Tâm trạng anh ấy rất nặng nề.
+封闭	这条路已经封闭了。	Zhè tiáo lù yǐjīng fēngbì le.	Con đường này đã bị phong tỏa.
+遗传	他的高个子是遗传他爸爸的。	Tā de gāo gèzi shì yíchuán tā bàba de.	Dáng cao của cậu ấy là di truyền từ bố.
+参考	这本书可以作为参考。	Zhè běn shū kěyǐ zuòwéi cānkǎo.	Cuốn sách này có thể dùng để tham khảo.
+测量	护士给我测量了体温。	Hùshi gěi wǒ cèliángle tǐwēn.	Y tá đã đo thân nhiệt cho tôi.
+替代	没有人能替代你。	Méiyǒu rén néng tìdài nǐ.	Không ai có thể thay thế bạn.
+安置	学校把新同学安置在三楼宿舍。	Xuéxiào bǎ xīn tóngxué ānzhì zài sān lóu sùshè.	Trường sắp xếp cho bạn mới ở ký túc xá tầng ba.
+美金	这件衣服一百美金。	Zhè jiàn yīfu yìbǎi měijīn.	Chiếc áo này giá một trăm đô la Mỹ.
+数码	我买了一台数码相机。	Wǒ mǎile yì tái shùmǎ xiàngjī.	Tôi đã mua một chiếc máy ảnh kỹ thuật số.
+性质	这两件事的性质不一样。	Zhè liǎng jiàn shì de xìngzhì bù yíyàng.	Tính chất của hai việc này không giống nhau.
+电源	出门前请关掉电源。	Chūmén qián qǐng guāndiào diànyuán.	Trước khi ra ngoài hãy tắt nguồn điện.
+考察	专家们去农村考察了。	Zhuānjiāmen qù nóngcūn kǎochá le.	Các chuyên gia đã đi khảo sát nông thôn.
+神话	我喜欢听中国古代神话。	Wǒ xǐhuan tīng Zhōngguó gǔdài shénhuà.	Tôi thích nghe thần thoại Trung Quốc cổ đại.
+机遇	这是一个难得的机遇。	Zhè shì yí ge nándé de jīyù.	Đây là một cơ hội hiếm có.
+紧密	学校和家庭要紧密合作。	Xuéxiào hé jiātíng yào jǐnmì hézuò.	Nhà trường và gia đình cần hợp tác chặt chẽ.
+顺序	请按顺序排队。	Qǐng àn shùnxù páiduì.	Hãy xếp hàng theo thứ tự.
+瓜	这个瓜很甜。	Zhège guā hěn tián.	Quả dưa này rất ngọt.
+语音	他给我发了一条语音。	Tā gěi wǒ fāle yì tiáo yǔyīn.	Anh ấy gửi cho tôi một tin nhắn thoại.
+图案	这件衣服的图案很好看。	Zhè jiàn yīfu de tú'àn hěn hǎokàn.	Hoa văn trên chiếc áo này rất đẹp.
+纪律	上课要遵守纪律。	Shàngkè yào zūnshǒu jìlǜ.	Trong giờ học phải giữ kỷ luật.
+得意	他考了第一名，很得意。	Tā kǎole dì yī míng, hěn déyì.	Cậu ấy thi được hạng nhất nên rất đắc ý.
+记载	这本书记载了很多历史故事。	Zhè běn shū jìzǎile hěn duō lìshǐ gùshi.	Cuốn sách này ghi chép nhiều câu chuyện lịch sử.
+粮食	我们不应该浪费粮食。	Wǒmen bù yīnggāi làngfèi liángshi.	Chúng ta không nên lãng phí lương thực.
+利息	把钱存在银行可以得到利息。	Bǎ qián cún zài yínháng kěyǐ dédào lìxī.	Gửi tiền vào ngân hàng có thể được hưởng lãi.
+推销	他在商场推销新产品。	Tā zài shāngchǎng tuīxiāo xīn chǎnpǐn.	Anh ấy chào bán sản phẩm mới ở trung tâm thương mại.
+趋势	学中文的人越来越多，这是一个趋势。	Xué Zhōngwén de rén yuè lái yuè duō, zhè shì yí ge qūshì.	Người học tiếng Trung ngày càng nhiều, đây là một xu thế.
+透明	这个杯子是透明的。	Zhège bēizi shì tòumíng de.	Cái cốc này trong suốt.
+阳台	我们家的阳台上有很多花。	Wǒmen jiā de yángtái shang yǒu hěn duō huā.	Ban công nhà chúng tôi có rất nhiều hoa.
+智力	这个游戏可以锻炼孩子的智力。	Zhège yóuxì kěyǐ duànliàn háizi de zhìlì.	Trò chơi này có thể rèn luyện trí tuệ của trẻ.
+智能	现在大家都用智能手机。	Xiànzài dàjiā dōu yòng zhìnéng shǒujī.	Bây giờ mọi người đều dùng điện thoại thông minh.
+登录	请先登录你的账号。	Qǐng xiān dēnglù nǐ de zhànghào.	Hãy đăng nhập tài khoản của bạn trước.
+符号	这个符号是什么意思？	Zhège fúhào shì shénme yìsi?	Ký hiệu này nghĩa là gì?
+节省	为了节省时间，我们打车去吧。	Wèile jiéshěng shíjiān, wǒmen dǎchē qù ba.	Để tiết kiệm thời gian, chúng ta đi taxi nhé.
+研究生	我姐姐在北京读研究生。	Wǒ jiějie zài Běijīng dú yánjiūshēng.	Chị tôi đang học cao học ở Bắc Kinh.
+宁静	这个小村子非常宁静。	Zhège xiǎo cūnzi fēicháng níngjìng.	Ngôi làng nhỏ này vô cùng yên tĩnh.
+以内	作文要写在八百字以内。	Zuòwén yào xiě zài bābǎi zì yǐnèi.	Bài văn phải viết trong vòng tám trăm chữ.
+多种	他会说多种语言。	Tā huì shuō duō zhǒng yǔyán.	Anh ấy biết nói nhiều thứ tiếng.
+新型	这是一种新型手机。	Zhè shì yì zhǒng xīnxíng shǒujī.	Đây là một loại điện thoại kiểu mới.
+分布	中国的人口分布很不平均。	Zhōngguó de rénkǒu fēnbù hěn bù píngjūn.	Dân số Trung Quốc phân bố rất không đồng đều.
+高尚	他是一个品德高尚的人。	Tā shì yí ge pǐndé gāoshàng de rén.	Ông ấy là người có phẩm chất cao thượng.
+获奖	她的作品在比赛中获奖了。	Tā de zuòpǐn zài bǐsài zhōng huòjiǎng le.	Tác phẩm của cô ấy đã đoạt giải trong cuộc thi.
+种植	这里的农民种植水稻。	Zhèlǐ de nóngmín zhòngzhí shuǐdào.	Nông dân ở đây trồng lúa nước.
+台阶	下台阶的时候要小心。	Xià táijiē de shíhou yào xiǎoxīn.	Khi xuống bậc thềm phải cẩn thận.
+种类	这家店的水果种类很多。	Zhè jiā diàn de shuǐguǒ zhǒnglèi hěn duō.	Cửa hàng này có rất nhiều loại hoa quả.
+个体	每个个体都是不同的。	Měi ge gètǐ dōu shì bùtóng de.	Mỗi cá thể đều khác nhau.
+圆满	这次活动圆满结束了。	Zhè cì huódòng yuánmǎn jiéshù le.	Hoạt động lần này đã kết thúc tốt đẹp.
+热心	我的邻居很热心。	Wǒ de línjū hěn rèxīn.	Hàng xóm của tôi rất nhiệt tình.
+纷纷	下课了，同学们纷纷走出教室。	Xiàkè le, tóngxuémen fēnfēn zǒuchū jiàoshì.	Tan học, các bạn lần lượt ra khỏi lớp.
+流传	这个故事流传了很多年。	Zhège gùshi liúchuánle hěn duō nián.	Câu chuyện này đã lưu truyền nhiều năm.
+赏	老板赏了他一百块钱。	Lǎobǎn shǎngle tā yìbǎi kuài qián.	Ông chủ thưởng cho anh ấy một trăm tệ.
+引进	公司引进了新技术。	Gōngsī yǐnjìnle xīn jìshù.	Công ty đã du nhập công nghệ mới.
+列入	这个地方被列入了世界遗产名录。	Zhège dìfang bèi lièrùle shìjiè yíchǎn mínglù.	Nơi này đã được đưa vào danh mục di sản thế giới.
+排列	请按大小排列这些数字。	Qǐng àn dàxiǎo páiliè zhèxiē shùzì.	Hãy sắp xếp những con số này theo thứ tự lớn nhỏ.
+用途	这种植物有很多用途。	Zhè zhǒng zhíwù yǒu hěn duō yòngtú.	Loại cây này có rất nhiều công dụng.
+体检	新生入学前要体检。	Xīnshēng rùxué qián yào tǐjiǎn.	Sinh viên mới phải khám sức khỏe trước khi nhập học.
+新郎	新郎和新娘在拍照。	Xīnláng hé xīnniáng zài pāizhào.	Chú rể và cô dâu đang chụp ảnh.
+积累	学外语要每天积累生词。	Xué wàiyǔ yào měitiān jīlěi shēngcí.	Học ngoại ngữ phải tích lũy từ mới mỗi ngày.
+研制	科学家研制出了新药。	Kēxuéjiā yánzhì chūle xīn yào.	Các nhà khoa học đã nghiên cứu chế tạo ra thuốc mới.
+格外	今天的月亮格外圆。	Jīntiān de yuèliang géwài yuán.	Trăng hôm nay đặc biệt tròn.
+列为	这本书被列为必读书。	Zhè běn shū bèi lièwéi bìdú shū.	Cuốn sách này được xếp vào danh sách sách phải đọc.
+讲座	明天下午有一个关于留学的讲座。	Míngtiān xiàwǔ yǒu yí ge guānyú liúxué de jiǎngzuò.	Chiều mai có một buổi tọa đàm về du học.
+海水	海水是咸的。	Hǎishuǐ shì xián de.	Nước biển có vị mặn.
+动摇	不管别人说什么，他都没有动摇。	Bùguǎn biérén shuō shénme, tā dōu méiyǒu dòngyáo.	Dù người khác nói gì, anh ấy vẫn không lung lay.
+大爷	大爷，请问去火车站怎么走？	Dàye, qǐngwèn qù huǒchēzhàn zěnme zǒu?	Bác ơi, cho cháu hỏi đến ga tàu đi thế nào ạ?
+表扬	老师表扬了他。	Lǎoshī biǎoyángle tā.	Thầy giáo đã khen cậu ấy.
+扩展	我想扩展自己的知识面。	Wǒ xiǎng kuòzhǎn zìjǐ de zhīshimiàn.	Tôi muốn mở rộng tầm hiểu biết của mình.
+痛快	今天玩得真痛快！	Jīntiān wán de zhēn tòngkuai!	Hôm nay chơi thật đã!
+平稳	飞机飞得很平稳。	Fēijī fēi de hěn píngwěn.	Máy bay bay rất êm.
+描写	这篇文章描写了作者的家乡。	Zhè piān wénzhāng miáoxiěle zuòzhě de jiāxiāng.	Bài văn này miêu tả quê hương của tác giả.
+相片	这是我小时候的相片。	Zhè shì wǒ xiǎoshíhou de xiàngpiàn.	Đây là ảnh hồi nhỏ của tôi.
+闹钟	我的闹钟每天六点响。	Wǒ de nàozhōng měitiān liù diǎn xiǎng.	Đồng hồ báo thức của tôi reo lúc sáu giờ mỗi ngày.
+大姐	大姐，这个多少钱？	Dàjiě, zhège duōshao qián?	Chị ơi, cái này bao nhiêu tiền?
+缩短	坐高铁可以缩短很多时间。	Zuò gāotiě kěyǐ suōduǎn hěn duō shíjiān.	Đi tàu cao tốc có thể rút ngắn rất nhiều thời gian.
+气球	孩子们在玩气球。	Háizimen zài wán qìqiú.	Bọn trẻ đang chơi bóng bay.
+春季	春季是去旅游的好时候。	Chūnjì shì qù lǚyóu de hǎo shíhou.	Mùa xuân là thời điểm tốt để đi du lịch.
+赞赏	老师很赞赏他的努力。	Lǎoshī hěn zànshǎng tā de nǔlì.	Giáo viên rất đánh giá cao sự cố gắng của cậu ấy.
+熟练	她能熟练地使用电脑。	Tā néng shúliàn de shǐyòng diànnǎo.	Cô ấy sử dụng máy tính rất thành thạo.
+构造	这台机器的构造很复杂。	Zhè tái jīqì de gòuzào hěn fùzá.	Cấu tạo của cỗ máy này rất phức tạp.
+词汇	学好词汇是学好汉语的基础。	Xuéhǎo cíhuì shì xuéhǎo Hànyǔ de jīchǔ.	Học tốt từ vựng là nền tảng để học tốt tiếng Trung.
+培育	这位老师培育了很多优秀的学生。	Zhè wèi lǎoshī péiyùle hěn duō yōuxiù de xuésheng.	Thầy giáo này đã đào tạo rất nhiều học sinh xuất sắc.
+轮椅	他的腿受伤了，只能坐轮椅。	Tā de tuǐ shòushāng le, zhǐ néng zuò lúnyǐ.	Chân anh ấy bị thương, chỉ có thể ngồi xe lăn.
+小吃	这条街上有很多好吃的小吃。	Zhè tiáo jiē shang yǒu hěn duō hǎochī de xiǎochī.	Con phố này có rất nhiều món ăn vặt ngon.
+特价	这些书今天特价。	Zhèxiē shū jīntiān tèjià.	Hôm nay những cuốn sách này bán giá đặc biệt.
+优良	这个学校有优良的传统。	Zhège xuéxiào yǒu yōuliáng de chuántǒng.	Ngôi trường này có truyền thống tốt đẹp.
+转弯	前面路口向左转弯。	Qiánmiàn lùkǒu xiàng zuǒ zhuǎnwān.	Đến ngã tư phía trước thì rẽ trái.
+方针	学校制定了新的教学方针。	Xuéxiào zhìdìngle xīn de jiàoxué fāngzhēn.	Nhà trường đã đề ra phương châm giảng dạy mới.
+动画片	孩子们都爱看动画片。	Háizimen dōu ài kàn dònghuàpiàn.	Trẻ con đều thích xem phim hoạt hình.
+操场	下课后我们在操场打篮球。	Xiàkè hòu wǒmen zài cāochǎng dǎ lánqiú.	Tan học chúng tôi chơi bóng rổ ở sân trường.
+上楼	他上楼去拿书了。	Tā shàng lóu qù ná shū le.	Anh ấy lên lầu lấy sách rồi.
+百货	我们去百货商店买衣服吧。	Wǒmen qù bǎihuò shāngdiàn mǎi yīfu ba.	Chúng ta đến cửa hàng bách hóa mua quần áo nhé.
+陆地	地球上的陆地比海洋少。	Dìqiú shang de lùdì bǐ hǎiyáng shǎo.	Đất liền trên Trái Đất ít hơn đại dương.
+登山	周末我们去登山吧。	Zhōumò wǒmen qù dēngshān ba.	Cuối tuần chúng ta đi leo núi nhé.
+降温	明天要降温了，多穿点儿衣服。	Míngtiān yào jiàngwēn le, duō chuān diǎnr yīfu.	Mai trời trở lạnh, mặc thêm áo vào nhé.
+抽奖	晚会上有抽奖活动。	Wǎnhuì shang yǒu chōujiǎng huódòng.	Trong buổi tiệc tối có hoạt động bốc thăm trúng thưởng.
+概括	请用一句话概括这篇文章。	Qǐng yòng yí jù huà gàikuò zhè piān wénzhāng.	Hãy tóm tắt bài văn này bằng một câu.
+孙女	奶奶很疼她的孙女。	Nǎinai hěn téng tā de sūnnǚ.	Bà rất thương cháu gái.
+坚固	这座桥非常坚固。	Zhè zuò qiáo fēicháng jiāngù.	Cây cầu này vô cùng vững chắc.
+高价	他高价买了一张演唱会的票。	Tā gāojià mǎile yì zhāng yǎnchànghuì de piào.	Anh ấy mua giá cao một vé buổi hòa nhạc.
+随手	出门时请随手关灯。	Chūmén shí qǐng suíshǒu guān dēng.	Khi ra ngoài nhớ tiện tay tắt đèn.
+公元	唐朝建立于公元六一八年。	Tángcháo jiànlì yú gōngyuán liù yī bā nián.	Nhà Đường được thành lập năm 618 Công nguyên.
+制订	我们制订了一个学习计划。	Wǒmen zhìdìngle yí ge xuéxí jìhuà.	Chúng tôi đã lập một kế hoạch học tập.
+陆续	客人们陆续到了。	Kèrénmen lùxù dào le.	Khách khứa lần lượt đến.
+率先	他率先完成了任务。	Tā shuàixiān wánchéngle rènwu.	Anh ấy là người hoàn thành nhiệm vụ đầu tiên.
+试卷	考试结束了，请交试卷。	Kǎoshì jiéshù le, qǐng jiāo shìjuàn.	Hết giờ thi, xin nộp bài.
+冰雪	哈尔滨的冰雪节很有名。	Hā'ěrbīn de bīngxuě jié hěn yǒumíng.	Lễ hội băng tuyết Cáp Nhĩ Tân rất nổi tiếng.
+牙刷	我买了一把新牙刷。	Wǒ mǎile yì bǎ xīn yáshuā.	Tôi đã mua một bàn chải đánh răng mới.
+矿泉水	请给我一瓶矿泉水。	Qǐng gěi wǒ yì píng kuàngquánshuǐ.	Cho tôi một chai nước khoáng.
+打针	我怕打针。	Wǒ pà dǎzhēn.	Tôi sợ tiêm.
+再三	妈妈再三提醒我带伞。	Māma zàisān tíxǐng wǒ dài sǎn.	Mẹ nhắc đi nhắc lại tôi mang ô.
+果实	秋天树上结满了果实。	Qiūtiān shù shang jiémǎnle guǒshí.	Mùa thu cây trĩu quả.
+日历	墙上挂着一本日历。	Qiáng shang guàzhe yì běn rìlì.	Trên tường treo một cuốn lịch.
+内科	我想挂内科。	Wǒ xiǎng guà nèikē.	Tôi muốn đăng ký khám nội khoa.
+深厚	他们之间有深厚的友谊。	Tāmen zhījiān yǒu shēnhòu de yǒuyì.	Giữa họ có tình bạn sâu đậm.
+一律	校内一律不准抽烟。	Xiào nèi yílǜ bù zhǔn chōuyān.	Trong trường tuyệt đối cấm hút thuốc.
+通知书	我收到了大学的录取通知书。	Wǒ shōudàole dàxué de lùqǔ tōngzhīshū.	Tôi đã nhận được giấy báo trúng tuyển đại học.
+培训班	我报了一个汉语培训班。	Wǒ bàole yí ge Hànyǔ péixùnbān.	Tôi đã đăng ký một lớp đào tạo tiếng Trung.
+外汇	出国前要先换外汇。	Chūguó qián yào xiān huàn wàihuì.	Trước khi ra nước ngoài phải đổi ngoại tệ.
+学分	这门课有三个学分。	Zhè mén kè yǒu sān ge xuéfēn.	Môn học này có ba tín chỉ.
+摆动	树枝在风中摆动。	Shùzhī zài fēng zhōng bǎidòng.	Cành cây đung đưa trong gió.
+红包	过年的时候孩子们会收到红包。	Guònián de shíhou háizimen huì shōudào hóngbāo.	Dịp Tết bọn trẻ sẽ nhận được lì xì.
+倒车	倒车的时候要看后面。	Dàochē de shíhou yào kàn hòumian.	Khi lùi xe phải nhìn phía sau.
+后头	他坐在我后头。	Tā zuò zài wǒ hòutou.	Anh ấy ngồi phía sau tôi.
+片面	你的看法有点儿片面。	Nǐ de kànfǎ yǒudiǎnr piànmiàn.	Cách nhìn của bạn hơi phiến diện.
+本科	我本科学的是中文。	Wǒ běnkē xué de shì Zhōngwén.	Hồi đại học tôi học ngành tiếng Trung.
+轮船	我们坐轮船去上海。	Wǒmen zuò lúnchuán qù Shànghǎi.	Chúng tôi đi tàu thủy đến Thượng Hải.
+宽广	草原非常宽广。	Cǎoyuán fēicháng kuānguǎng.	Thảo nguyên vô cùng rộng lớn.
+前头	学校就在前头。	Xuéxiào jiù zài qiántou.	Trường học ở ngay phía trước.
+期中	下周有期中考试。	Xià zhōu yǒu qīzhōng kǎoshì.	Tuần sau có thi giữa kỳ.
+网址	请把学校的网址发给我。	Qǐng bǎ xuéxiào de wǎngzhǐ fā gěi wǒ.	Hãy gửi cho tôi địa chỉ trang web của trường.
+吸管	服务员，请给我一根吸管。	Fúwùyuán, qǐng gěi wǒ yì gēn xīguǎn.	Anh ơi, cho tôi một cái ống hút.
+窗台	窗台上放着一盆花。	Chuāngtái shang fàngzhe yì pén huā.	Trên bệ cửa sổ đặt một chậu hoa.
+多样	中国的饮食文化非常多样。	Zhōngguó de yǐnshí wénhuà fēicháng duōyàng.	Văn hóa ẩm thực Trung Quốc vô cùng đa dạng.
+学年	新学年九月开始。	Xīn xuénián jiǔ yuè kāishǐ.	Năm học mới bắt đầu vào tháng chín.
+售货员	售货员很热情。	Shòuhuòyuán hěn rèqíng.	Nhân viên bán hàng rất nhiệt tình.
+电灯	请把电灯打开。	Qǐng bǎ diàndēng dǎkāi.	Hãy bật đèn lên.
+近代	我对中国近代史很感兴趣。	Wǒ duì Zhōngguó jìndài shǐ hěn gǎn xìngqù.	Tôi rất hứng thú với lịch sử cận đại Trung Quốc.
+疗养	爷爷去海边疗养了。	Yéye qù hǎibiān liáoyǎng le.	Ông đi an dưỡng ở bờ biển rồi.
+矮小	他个子矮小，但是跑得很快。	Tā gèzi ǎixiǎo, dànshì pǎo de hěn kuài.	Cậu ấy thấp bé nhưng chạy rất nhanh.
+刷子	用刷子把鞋刷干净。	Yòng shuāzi bǎ xié shuā gānjìng.	Dùng bàn chải chải sạch giày.
+毫米	这张纸只有一毫米厚。	Zhè zhāng zhǐ zhǐ yǒu yì háomǐ hòu.	Tờ giấy này chỉ dày một mi-li-mét.
+厘米	我身高一百七十厘米。	Wǒ shēngāo yìbǎi qīshí límǐ.	Tôi cao một trăm bảy mươi xăng-ti-mét.
+亚运会	亚运会每四年举办一次。	Yàyùnhuì měi sì nián jǔbàn yí cì.	Á vận hội bốn năm tổ chức một lần.
+电动车	很多学生骑电动车上学。	Hěn duō xuésheng qí diàndòngchē shàngxué.	Nhiều học sinh đi xe điện đến trường.
+毫升	这瓶水有五百毫升。	Zhè píng shuǐ yǒu wǔbǎi háoshēng.	Chai nước này có năm trăm mi-li-lít.
+五颜六色	花园里开满了五颜六色的花。	Huāyuán lǐ kāimǎnle wǔ yán liù sè de huā.	Trong vườn nở đầy hoa đủ màu sắc.
+隔开	一条河把两个村子隔开了。	Yì tiáo hé bǎ liǎng ge cūnzi gékāi le.	Một con sông chia cách hai ngôi làng.
+模特儿	她是一名时装模特儿。	Tā shì yì míng shízhuāng mótèr.	Cô ấy là một người mẫu thời trang.
+抄写	老师让我们把生词抄写三遍。	Lǎoshī ràng wǒmen bǎ shēngcí chāoxiě sān biàn.	Cô giáo bảo chúng tôi chép từ mới ba lần.
+没法儿	雨太大了，我们没法儿出去。	Yǔ tài dà le, wǒmen méi fǎr chūqu.	Mưa to quá, chúng tôi không ra ngoài được.
+纯净水	我每天喝两瓶纯净水。	Wǒ měitiān hē liǎng píng chúnjìngshuǐ.	Mỗi ngày tôi uống hai chai nước tinh khiết.
+填空	考试的第一部分是填空题。	Kǎoshì de dì yī bùfen shì tiánkòng tí.	Phần đầu của bài thi là câu điền vào chỗ trống.
+学时	这门课一共四十个学时。	Zhè mén kè yígòng sìshí ge xuéshí.	Môn học này tổng cộng bốn mươi tiết.
+名牌儿	他只穿名牌儿衣服。	Tā zhǐ chuān míngpáir yīfu.	Anh ấy chỉ mặc quần áo hàng hiệu.
+微信	我们加个微信吧。	Wǒmen jiā ge Wēixìn ba.	Chúng ta kết bạn WeChat nhé.
+有劲儿	他很有劲儿，一个人就搬动了桌子。	Tā hěn yǒu jìnr, yí ge rén jiù bāndòngle zhuōzi.	Anh ấy rất khỏe, một mình đã khiêng được cái bàn.
+之	这是成功之路。	Zhè shì chénggōng zhī lù.	Đây là con đường dẫn đến thành công.
+即使	即使下雨，我们也要去上课。	Jíshǐ xià yǔ, wǒmen yě yào qù shàngkè.	Dù trời mưa, chúng tôi cũng phải đi học.
+尽管	尽管很累，他还是坚持学习。	Jǐnguǎn hěn lèi, tā háishi jiānchí xuéxí.	Mặc dù rất mệt, cậu ấy vẫn kiên trì học.
+随着	随着年龄的增长，他越来越懂事了。	Suízhe niánlíng de zēngzhǎng, tā yuè lái yuè dǒngshì le.	Càng lớn cậu ấy càng hiểu chuyện.
+软	这张床很软。	Zhè zhāng chuáng hěn ruǎn.	Cái giường này rất mềm.
+敲	有人在敲门。	Yǒu rén zài qiāo mén.	Có người đang gõ cửa.
+稍微	请稍微等一下。	Qǐng shāowēi děng yíxià.	Xin vui lòng đợi một chút.
+师傅	师傅，去北京大学。	Shīfu, qù Běijīng Dàxué.	Bác tài ơi, cho tôi đến Đại học Bắc Kinh.
+乒乓球	我们去打乒乓球吧。	Wǒmen qù dǎ pīngpāngqiú ba.	Chúng ta đi chơi bóng bàn nhé.
+垃圾桶	请把垃圾扔进垃圾桶。	Qǐng bǎ lājī rēngjìn lājītǒng.	Hãy vứt rác vào thùng rác.
+湿润	南方的空气很湿润。	Nánfāng de kōngqì hěn shīrùn.	Không khí ở miền Nam rất ẩm.
+长江	长江是中国最长的河。	Chángjiāng shì Zhōngguó zuì cháng de hé.	Trường Giang là con sông dài nhất Trung Quốc.
+马虎	做作业不能马虎。	Zuò zuòyè bù néng mǎhu.	Làm bài tập không được qua loa.
+放暑假	我们下个星期就放暑假了。	Wǒmen xià ge xīngqī jiù fàng shǔjià le.	Tuần sau chúng tôi được nghỉ hè rồi.
+毕业	我大学毕业快两年了。	Wǒ dàxué bìyè kuài liǎng nián le.	Tôi tốt nghiệp đại học sắp được hai năm rồi.
+人家	这个座位已经有人家坐了。	Zhège zuòwèi yǐjīng yǒu rénjia zuò le.	Chỗ ngồi này đã có người khác ngồi rồi.
+姐妹	她们姐妹两个感情很好。	Tāmen jiěmèi liǎng ge gǎnqíng hěn hǎo.	Hai chị em cô ấy tình cảm rất tốt.
+天真	这个孩子的想法很天真。	Zhège háizi de xiǎngfǎ hěn tiānzhēn.	Suy nghĩ của đứa trẻ này rất ngây thơ.
+手套	天气冷了，出门要戴手套。	Tiānqì lěng le, chūmén yào dài shǒutào.	Trời lạnh rồi, ra ngoài phải đeo găng tay.
+梦见	昨天晚上我梦见了老朋友。	Zuótiān wǎnshang wǒ mèngjiàn le lǎo péngyou.	Tối qua tôi đã mơ thấy người bạn cũ.
+运动会	下个星期学校举行运动会。	Xià ge xīngqī xuéxiào jǔxíng yùndònghuì.	Tuần sau trường tổ chức đại hội thể thao.
+详细	请把计划写得再详细一点儿。	Qǐng bǎ jìhuà xiě de zài xiángxì yìdiǎnr.	Xin hãy viết kế hoạch chi tiết thêm một chút nữa.

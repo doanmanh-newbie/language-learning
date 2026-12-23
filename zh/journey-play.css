@@ -412,3 +412,24 @@ html.jh-vt::view-transition-group(*) { animation-duration: .45s; animation-timin
   background:radial-gradient(#60a5fa30 1.35px,transparent 1.45px) 0 0/20px 20px,#141d2b;
 }
 [data-theme=dark] .hj .hj-tier.world[data-tier="2"] .hj-path path{stroke:#60a5fa}
+
+
+/* Cấp IV (Chuyên sâu HSK 4 / Thương mại BCT A): nền giấy ngọc trúc thanh lịch + chế độ tối cho vùng tre */
+[data-theme=dark] [data-region=tre]{
+  --ui-bg:#141e1b;--ui-card:#1c2a26;--ui-ink:#eaf3ef;--ui-mute:#98b0a8;--chip:#263b35;--lbl:#1c2a26;--lbl-ink:#eaf3ef;--sign:#1c2a26;--sign-b:#38594f;--acc:#e39b2d;--acc-d:#f0b24c;
+}
+.hj .hj-tier.world[data-tier="3"] .hj-art{
+  background:radial-gradient(#2f7a6d33 1.4px,transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(180deg,#eef7f4,#e3f1ec);
+}
+.hj .hj-tier.world[data-tier="3"] .hj-path path{stroke:#1f6f61}
+.hj .hj-tier.world[data-tier="3"] .hj-words{color:#134e4a;border-color:#86cfc3;background:#f0faf7ee}
+.hj .hj-tier.world[data-tier="3"] .hj-num{color:#134e4a;box-shadow:0 0 0 3px #1f6f61,0 4px 0 3px #115e59}
+.hj .hj-tier.branch.open .hj-sect{bottom:auto;top:66px}
+.hj .hj-tier.branch.open{padding-top:48px}
+[data-theme=dark] .hj .hj-tier.world[data-tier="3"] .hj-art{
+  background:radial-gradient(#5eead428 1.4px,transparent 1.5px) 0 0/22px 22px,#13211f;
+}
+[data-theme=dark] .hj .hj-tier.world[data-tier="3"] .hj-path path{stroke:#5eead4}
+[data-theme=dark] .hj .hj-tier.world[data-tier="3"] .hj-words{color:#ccfbf1;background:#1b2e2bdd;border-color:#2d6a61}
+[data-theme=dark] .hj .hj-tier.world[data-tier="3"] .hj-num{background:#1d3330;color:#ccfbf1;box-shadow:0 0 0 3px #2dd4bf,0 4px 0 3px #0f766e}

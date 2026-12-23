@@ -34,6 +34,11 @@
     .app .prog { display: flex; gap: 18px; padding-top: 14px; border-top: 1px dashed var(--line-2); margin-top: auto; font-size: .85rem; color: var(--muted); }
     .app .prog b { display: block; font-family: var(--font-display); font-size: 1.5rem; color: var(--text); line-height: 1; }
     .app .go { color: var(--accent); font-weight: 600; }
+    .app.not-ready { opacity: .72; cursor: default; filter: saturate(.75); }
+    .app.not-ready:hover { transform: none; border-color: var(--line); }
+    .app .soon-pill { position: absolute; top: 18px; right: 18px; font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--line); color: var(--muted); }
+    .portal-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(16px); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: .9rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; }
+    .portal-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 56px; }
     .why .card h3 { margin-bottom: 8px; }
     .foot { margin-top: 56px; color: var(--muted); font-size: .85rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 22px; }
@@ -60,24 +65,26 @@
         <span class="go">Học tiếng Trung →</span>
         <span class="glyph" style="font-family:'Noto Serif SC',serif">汉</span>
       </a>
-      <a class="app" href="ja/" data-key="nhatflash_progress_v1" style="--accent:#B0486A;--accent2:#6B7F2E">
+      <div class="app not-ready" role="article" aria-disabled="true" data-soon="NhậtFlash (Tiếng Nhật)" style="--accent:#B0486A;--accent2:#6B7F2E">
+        <span class="soon-pill">⏳ Chưa sẵn sàng</span>
         <span class="seal" style="font-family:'Noto Serif JP',serif">日</span>
         <span class="lv">Tiếng Nhật · JLPT N5–N1</span>
         <h2>NhậtFlash</h2>
         <ul><li>Bảng Kana và luyện đọc Hiragana, Katakana</li><li>Chia động từ tự động theo nhóm 1, 2, 3</li><li>Luyện trợ từ, kính ngữ, tập viết Kanji</li></ul>
-        <div class="prog"></div>
-        <span class="go">Học tiếng Nhật →</span>
+        <div class="prog"><span>Đang hoàn thiện lộ trình mới · chưa mở</span></div>
+        <span class="go" style="color:var(--muted)">Chưa sẵn sàng</span>
         <span class="glyph" style="font-family:'Noto Serif JP',serif">あ</span>
-      </a>
-      <a class="app" href="ko/" data-key="hanquocflash_progress_v1" style="--accent:#3F7F78;--accent2:#9E3D5A">
+      </div>
+      <div class="app not-ready" role="article" aria-disabled="true" data-soon="HànFlash (Tiếng Hàn)" style="--accent:#3F7F78;--accent2:#9E3D5A">
+        <span class="soon-pill">⏳ Chưa sẵn sàng</span>
         <span class="seal" style="font-family:'Noto Serif KR',serif">한</span>
         <span class="lv">Tiếng Hàn · TOPIK 1–6</span>
         <h2>HànFlash</h2>
         <ul><li>Bảng Hangul và công cụ ghép khối chữ</li><li>Trợ từ theo patchim, quy tắc phát âm</li><li>Chia đuôi câu, hai hệ số đếm</li></ul>
-        <div class="prog"></div>
-        <span class="go">Học tiếng Hàn →</span>
+        <div class="prog"><span>Đang hoàn thiện lộ trình mới · chưa mở</span></div>
+        <span class="go" style="color:var(--muted)">Chưa sẵn sàng</span>
         <span class="glyph" style="font-family:'Noto Serif KR',serif">한</span>
-      </a>
+      </div>
     </section>
 
     <section class="why">
@@ -86,8 +93,9 @@
       <div class="card"><h3>Riêng tư, không cần tài khoản</h3><p class="muted">Tiến độ lưu ngay trên trình duyệt, dùng được ngoại tuyến và cài được lên màn hình điện thoại như một ứng dụng.</p></div>
     </section>
 
-    <footer class="foot"><span>Bộ ba Flash · HánFlash · NhậtFlash · HànFlash</span><span>Miễn phí · Không quảng cáo, không theo dõi người dùng</span></footer>
+    <footer class="foot"><span>Bộ ba Flash · HánFlash (Đang mở) · NhậtFlash & HànFlash (Chưa sẵn sàng)</span><span>Miễn phí · Không quảng cáo</span></footer>
   </main>
+  <div class="portal-toast" id="pToast" role="status" aria-live="polite"></div>
   <script>
     /* Hiện tiến độ từng ngôn ngữ (đọc localStorage của chính trình duyệt này, tính đúng chuỗi ngày thực tế) */
     const pad = n => String(n).padStart(2, '0');
@@ -97,7 +105,7 @@
     try { const zh = JSON.parse(localStorage.getItem('hanflash_progress_v1')); if (zh && zh.settings && zh.settings.theme) savedTheme = zh.settings.theme; } catch (e) {}
     document.documentElement.dataset.theme = savedTheme === 'dark' || (savedTheme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
     document.documentElement.dataset.lead = 'muc';
-    document.querySelectorAll('.app').forEach(a => {
+    document.querySelectorAll('.app[data-key]').forEach(a => {
       let s = null;
       try { s = JSON.parse(localStorage.getItem(a.dataset.key)); } catch (e) { /* bỏ qua dữ liệu hỏng */ }
       const box = a.querySelector('.prog');
@@ -106,6 +114,14 @@
       const streak = (s.lastPlayed === today || s.lastPlayed === yest) ? (s.streak || 0) : 0;
       box.innerHTML = '<span><b>' + (s.xp || 0) + '</b>XP</span><span><b>' + streak + '</b>ngày liên tiếp</span><span><b>' + words + '</b>từ đã học</span>';
     });
+    let ptTimer;
+    document.querySelectorAll('[data-soon]').forEach(el => el.addEventListener('click', () => {
+      const t = document.getElementById('pToast');
+      t.textContent = el.dataset.soon + ' hiện chưa sẵn sàng — hãy vào HánFlash để học tiếng Trung nhé!';
+      t.classList.add('show');
+      clearTimeout(ptTimer);
+      ptTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }));
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   </script>
 </body>

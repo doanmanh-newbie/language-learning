@@ -1,6 +1,6 @@
 /* Service worker của trang cổng: chỉ lưu đệm trang cổng và dọn bộ đệm của bản cũ.
    Mỗi ứng dụng zh/, ja/, ko/ có service worker riêng với phạm vi hẹp hơn. */
-const VERSION = 'flash-portal-v2';
+const VERSION = 'flash-portal-v3';
 const CORE = ['./', './index.html', './shared/style.css?v=7', './zh/icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
