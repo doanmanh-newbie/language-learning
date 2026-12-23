@@ -15,7 +15,8 @@
   const SUB_NAMES = ['Từ vựng', 'Tập viết nét', 'Nghe chép & dịch', 'Đặt câu'];
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const BLOCK_AT = 4;
-  const PREVIEW = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if (/[?&]dev=1(?:&|$)/.test(location.search)) { try { sessionStorage.setItem('hf_dev_mode', '1'); } catch (e) {} }
+  const isPreview = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]dev=1(?:&|$)/.test(location.search) || (function () { try { return sessionStorage.getItem('hf_dev_mode') === '1'; } catch (e) { return false; } })();
   const STDS = { hsk3: 'HSK 3.0', hsk2: 'HSK 2.0' };
 
   /* Chặng 0 · Nhập môn Pinyin, Thanh điệu & Nét chữ (4 màn thực hành cho người mới bắt đầu) */
@@ -172,7 +173,7 @@
     const g = st().intro, idx = no - 1;
     if (g.done[no] || idx < g.m) return 'done';
     if (idx === g.m) return 'now';
-    return idx === g.m + 1 || !introActive() || PREVIEW ? 'todo' : 'lock';
+    return idx === g.m + 1 || !introActive() || isPreview() ? 'todo' : 'lock';
   };
   function finishIntro(no) {
     const g = st().intro;
@@ -229,18 +230,18 @@
   const isDue = hz => { const m = mem(hz); return !!m && m.d <= now(); };
   const manStarted = m => m.words.some(w => mem(w.hz));
   function manState(m) {
-    if (introActive() && !PREVIEW) return m.g === 0 ? 'todo' : 'lock';
+    if (introActive() && !isPreview()) return m.g === 0 ? 'todo' : 'lock';
     const p = pos();
     if (m.g < p.m) return 'done';
     if (m.g === p.m) return 'now';
-    return m.g === p.m + 1 || PREVIEW ? 'todo' : 'lock';
+    return m.g === p.m + 1 || isPreview() ? 'todo' : 'lock';
   }
   const manStars = m => m.words.reduce((s, w) => Math.min(s, (mem(w.hz) || { l: 0 }).l), 6);
   const dueWordsOf = m => m.words.filter(w => isDue(w.hz));
   const dueMans = () => (track() ? track().flat.filter(m => m.g <= pos().m && dueWordsOf(m).length) : []);
   const nextDueAt = () => { let t = Infinity; for (const m of track().flat) for (const w of m.words) { const x = mem(w.hz); if (x && x.d < t) t = x.d; } return t; };
   function blocked() {
-    if (introActive()) return false;
+    if (introActive() || isPreview()) return false;
     const p = pos(), cur = track().flat[p.m];
     if (!cur || p.sub > 1 || p.b > 0 || manStarted(cur)) return false;
     return dueMans().length >= BLOCK_AT;
@@ -318,7 +319,7 @@
     load, ready: () => !!DATA, track, pos, st, mem, isDue, manState, manStars, manStarted, dueWordsOf, dueMans, blocked, manOf, label, href,
     learned, known, promote, keep, drop, savePos, finishMan, skipTo, placeAt,
     INTRO_MANS, introActive, introState, finishIntro, skipIntro,
-    PREVIEW, IV, MEM_NAMES, SUB_NAMES, ROMAN, BLOCK_AT, nextDueAt,
+    get PREVIEW() { return isPreview(); }, IV, MEM_NAMES, SUB_NAMES, ROMAN, BLOCK_AT, nextDueAt,
   };
 
   /* ---------- Trang chủ: bản đồ dạng các dải thế giới xếp chồng ---------- */
@@ -395,7 +396,7 @@
     const lvStars = L => L.mans.reduce((s, m) => s + (m.g < p.m || manStarted(m) ? manStars(m) : 0), 0);
     const lvState = i => i === -1 ? (inIntro ? 'now' : 'done')
       : i === -2 ? (curI >= 3 ? 'done' : curI === 2 ? 'todo' : 'lock')
-      : (inIntro ? (i === 0 ? 'todo' : PREVIEW ? 'todo' : 'lock') : i < curI ? 'done' : i === curI ? 'now' : PREVIEW ? 'todo' : 'lock');
+      : (inIntro ? (i === 0 ? 'todo' : isPreview() ? 'todo' : 'lock') : i < curI ? 'done' : i === curI ? 'now' : isPreview() ? 'todo' : 'lock');
     const dues = dueMans(), block = blocked();
     const tiers = [
       { kind: 'intro', i: -1 },
@@ -484,7 +485,7 @@
       const title = real ? `${X.l.roman} · ${placeName}` : (inf.title || `${X.name} · ${X.hz}`);
       const seal = real ? (X.l.isBct ? '商' : X.l.roman) : X.seal;
       const nx = real && T.levels[i + 1];
-      const lockedBadge = real && !(i <= Math.max(0, curI) + 1 || PREVIEW);
+      const lockedBadge = real && !(i <= Math.max(0, curI) + 1 || isPreview());
       const metaRight = real ? `★ ${lvStars(X.l)}/${L.length * 6}` : X.kind === 'gate' ? (sectOf() === 'bct' ? 'BCT' : 'HSK 4') : when(inf.m).replace(/^(Tháng|Mốc tháng) /, 'T');
 
       const sect = X.kind === 'gate' || X.isBranch ? `<div class="hj-sect" role="group" aria-label="Chọn nhánh chuyên sâu">
@@ -615,13 +616,13 @@
 
   function sheetAction(m) {
     const T = track(), p = pos(), s = manState(m);
-    if (introActive() && m.g === 0 && !PREVIEW) {
+    if (introActive() && m.g === 0 && !isPreview()) {
       return `<button class="hj-btn ghost" data-sheet-skip-intro="${href(m)}">Đã biết Pinyin → Học ngay màn này</button>`;
     }
     if (s === 'done') return `<a class="hj-btn go" href="#/on/${href(m)}">Ôn lại màn này</a>`;
     if (s === 'now') return blocked() ? `<p class="hj-note">🔒 Có ${dueMans().length} màn đến hạn ôn — ôn trước rồi học màn mới</p>`
       : `<a class="hj-btn go" href="#/hoc/${href(m)}">${p.sub > 1 || p.b > 0 ? 'Học tiếp' : 'Bắt đầu học'}</a>`;
-    if (PREVIEW) return `<a class="hj-btn go" href="#/hoc/${href(m)}">Học thử</a>`;
+    if (isPreview()) return `<a class="hj-btn go" href="#/hoc/${href(m)}">Học thử</a>`;
     return `<p class="hj-note">🔒 ${s === 'todo' ? `Học xong ${label(T.flat[p.m])} để mở màn này` : 'Màn này mở khi bạn học tới đó'}</p>`;
   }
   function closeSheet() { const el = document.querySelector('.hj-sheet'); if (el) el.remove(); }
@@ -637,7 +638,7 @@
         <button class="hj-sheet-x" aria-label="Đóng">✕</button></header>
       <ol class="hj-sheet-steps"><li><b>1</b> Nghe & đối chiếu âm</li><li><b>2</b> Luyện phân biệt</li><li><b>3</b> ${im.writes ? 'Cầm bút viết 5 chữ' : 'Tập gõ Pinyin'}</li></ol>
       <ul class="hj-sheet-words">${im.cards.map(c => `<li style="grid-column:1/-1"><span class="hz">${esc(c.hz)}</span><small>${esc(c.badge)}</small><span class="vs">${esc(c.vi.split('\n')[0])}</span></li>`).join('')}</ul>
-      <div class="hj-sheet-act">${ss === 'lock' && !PREVIEW ? `<p class="hj-note">🔒 Hoàn thành màn N${no - 1} trước để mở màn này</p>` : `<a class="hj-btn go" href="#/nhapmon/${no}">${ss === 'done' ? 'Ôn lại màn này' : 'Bắt đầu học →'}</a>`}</div></div>`;
+      <div class="hj-sheet-act">${ss === 'lock' && !isPreview() ? `<p class="hj-note">🔒 Hoàn thành màn N${no - 1} trước để mở màn này</p>` : `<a class="hj-btn go" href="#/nhapmon/${no}">${ss === 'done' ? 'Ôn lại màn này' : 'Bắt đầu học →'}</a>`}</div></div>`;
     document.body.appendChild(el);
     el.querySelector('.hj-sheet-x').focus();
   }

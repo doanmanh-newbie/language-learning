@@ -801,6 +801,24 @@
   });
   window.addEventListener('hashchange', cancelAuto);
 
+  window.HF_DEV_PLAY = {
+    active: () => !!P,
+    skipStep: () => {
+      if (!P) return false;
+      if (P.mode === 'intro') { nextIntroSub(); return true; }
+      if (P.mode === 'learn') { nextSub(); return true; }
+      if (P.mode === 'review') { location.hash = '#/'; return true; }
+      return false;
+    },
+    completeNow: () => {
+      if (!P) return false;
+      if (P.mode === 'intro') { J.finishIntro(P.im.no); toast('Dev: Đã xong Nhập môn ' + P.im.code); location.hash = '#/'; return true; }
+      if (P.mode === 'learn' && P.m) { P.m.words.forEach(w => J.learned(w.hz)); complete(); return true; }
+      if (P.mode === 'review' && P.m) { P.m.words.forEach(w => J.promote(w.hz)); save(); toast('Dev: Đã hoàn thành ôn màn'); location.hash = '#/'; return true; }
+      return false;
+    },
+  };
+
   routes.unshift(
     [/^nhapmon\/(\d+)$/, m => startIntro(+m[1])],
     [/^hoc\/(\d+)-(\d+)$/, m => startLearn(+m[1], +m[2])],
