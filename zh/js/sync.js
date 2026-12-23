@@ -201,7 +201,7 @@
   const nameOf = u => (u.email && u.email.endsWith('@' + DOMAIN) ? u.email.replace('@' + DOMAIN, '') : '')
     || (u.user_metadata && (u.user_metadata.username || u.user_metadata.full_name))
     || u.displayName || u.email || (u.uid || u.id || '').slice(0, 6);
-  const SOCIAL = { google: true, facebook: false };
+  const SOCIAL = { google: true, facebook: true };
 
   /* ---------- Kết nối SDK Firebase & Supabase ---------- */
   function firebase() {
@@ -447,9 +447,9 @@
     const clouds = [hasFirebase() && 'Firebase', hasSupabase() && 'Supabase'].filter(Boolean).join(' + ') || 'Đám mây';
     openModal(`<span class="eyebrow">Tài khoản HánFlash · Đồng bộ ${esc(clouds)}</span><h2>${signup ? 'Tạo tài khoản' : 'Đăng nhập'}</h2>
       ${intro ? `<p>${intro}</p>` : ''}
-      ${SOCIAL.google ? `<div class="row mt" style="flex-wrap:wrap;gap:10px">
-        ${hasFirebase() ? '<button class="btn ghost" type="button" data-action="sync-google" style="flex:1;min-width:180px"><b style="color:#4285F4">G</b>&nbsp; Google (Firebase)</button>' : ''}
-        ${hasSupabase() ? '<button class="btn ghost" type="button" data-action="sync-sb-google" style="flex:1;min-width:180px"><b style="color:#10B981">⚡</b>&nbsp; Google (Supabase)</button>' : ''}
+      ${hasFirebase() && (SOCIAL.google || SOCIAL.facebook) ? `<div class="row mt" style="flex-wrap:wrap;gap:10px">
+        ${SOCIAL.google ? '<button class="btn ghost" type="button" data-action="sync-google" style="flex:1;min-width:160px"><b style="color:#4285F4">G</b>&nbsp; Tiếp tục với Google</button>' : ''}
+        ${SOCIAL.facebook ? '<button class="btn ghost" type="button" data-action="sync-facebook" style="flex:1;min-width:160px"><b style="color:#1877F2">f</b>&nbsp; Tiếp tục với Facebook</button>' : ''}
       </div>
       <p class="sync-social-err" role="alert" style="color:var(--bad);margin:8px 0 0;min-height:1.2em"></p>
       <p class="muted" style="text-align:center;margin:6px 0 0">— hoặc dùng tên & mật khẩu (đồng bộ cả ${esc(clouds)}) —</p>` : ''}
