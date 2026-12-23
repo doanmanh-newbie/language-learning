@@ -185,6 +185,14 @@
       wordMemory: mergeBoxMem(a.wordMemory, b.wordMemory),
       journey: mergeJourney(a.journey, b.journey),
       saga: mergeSaga(a.saga, b.saga, preferB),
+      mockExams: (() => {
+        const out = { ...(a.mockExams || {}) };
+        for (const [k, v] of Object.entries(b.mockExams || {})) {
+          if (!out[k] || (v && v.score300 > (out[k].score300 || 0))) out[k] = v;
+        }
+        return out;
+      })(),
+      readersDone: mergeMaxMap(a.readersDone, b.readersDone),
       settings: { ...(a.settings || {}), ...(b.settings || {}), ...(preferB ? (b.settings || {}) : (a.settings || {})) },
     };
     syncWordMemFromSaga(out);

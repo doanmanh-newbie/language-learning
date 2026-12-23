@@ -245,8 +245,95 @@ function viewFolder(id) {
 }
 
 /* =========================================================
-   TỪ ĐIỂN
+   TỪ ĐIỂN (hỗ trợ cả API cục bộ lẫn 122.596 mục CVDICT dạng mảnh tĩnh)
    ========================================================= */
+let DICT_META = null, DICT_META_P = null;
+const DICT_CACHE = new Map();
+const normDictStr = s => String(s || '').replace(/đ/gi, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function loadDictMeta() {
+  if (DICT_META) return Promise.resolve(DICT_META);
+  return DICT_META_P || (DICT_META_P = getJSON('data/dict/meta.json').then(m => { DICT_META = m; return m; }).catch(() => { DICT_META_P = null; return null; }));
+}
+function loadDictShard(path) {
+  if (DICT_CACHE.has(path)) return Promise.resolve(DICT_CACHE.get(path));
+  return getJSON('data/dict/' + path).then(arr => { DICT_CACHE.set(path, arr); return arr; }).catch(() => []);
+}
+const unpackShard = a => ({ hz: a[0], py: a[1], hv: a[2], vi: a[3], hsk: a[4] || 0, trad: a[5] || '', cl: a[6] || '', pyp: a[7] || '' });
+
+async function staticDictLookupHz(hz) {
+  const meta = await loadDictMeta();
+  if (!meta) return null;
+  const c0 = [...hz].find(c => HAN_RE.test(c));
+  if (!c0) return null;
+  const b = (c0.codePointAt(0) % (meta.hzBuckets || 64)).toString(16).padStart(2, '0');
+  const arr = await loadDictShard(`hz/${b}.json`);
+  const hit = arr.find(a => a[0] === hz || a[5] === hz);
+  if (!hit) return null;
+  const obj = unpackShard(hit);
+  RESULTS[obj.hz] = RESULTS[obj.hz] || obj;
+  return obj;
+}
+
+async function staticDictSearch(q) {
+  const meta = await loadDictMeta();
+  if (!meta) return [];
+  const scored = new Map();
+  const put = (a, sc) => {
+    const prev = scored.get(a[0]);
+    if (!prev || sc > prev.sc) scored.set(a[0], { a, sc });
+  };
+  if (HAN_RE.test(q)) {
+    const c0 = [...q].find(c => HAN_RE.test(c));
+    const b = (c0.codePointAt(0) % (meta.hzBuckets || 64)).toString(16).padStart(2, '0');
+    const arr = await loadDictShard(`hz/${b}.json`);
+    for (const a of arr) {
+      const s = a[0], tr = a[5];
+      if (s === q || tr === q) put(a, 1200 + (a[4] ? 40 - a[4] * 3 : 0));
+      else if (s.startsWith(q) || (tr && tr.startsWith(q))) put(a, 700 - s.length * 5 + (a[4] ? 30 - a[4] * 2 : 0));
+      else if (s.includes(q) || (tr && tr.includes(q))) put(a, 300 - s.length * 5);
+    }
+  } else {
+    const nq = normDictStr(q);
+    if (!nq) return [];
+    const nosp = nq.replace(/\s+/g, '');
+    const nospU = nosp.replace(/v/g, 'u');
+    const toks = nq.split(' ').filter(Boolean);
+    const loads = [];
+    const pySet = new Set(meta.pyKeys || []);
+    const viSet = new Set(meta.viKeys || []);
+    const p2a = nosp.length >= 2 ? nosp.slice(0, 2) : (nosp + '_');
+    const p2b = nospU.length >= 2 ? nospU.slice(0, 2) : (nospU + '_');
+    if (pySet.has(p2a)) loads.push(loadDictShard(`py/${p2a}.json`));
+    if (p2b !== p2a && pySet.has(p2b)) loads.push(loadDictShard(`py/${p2b}.json`));
+    const vt = toks.find(t => t.length >= 2);
+    if (vt && viSet.has(vt.slice(0, 2))) loads.push(loadDictShard(`vi/${vt.slice(0, 2)}.json`));
+    const shards = await Promise.all(loads);
+    for (const arr of shards) {
+      for (const a of arr) {
+        const pyp = a[7] || '', hv = normDictStr(a[2]), vi = normDictStr(a[3]);
+        const hskBoost = a[4] ? 45 - a[4] * 4 : 0;
+        let sc = 0;
+        if (pyp === nosp || pyp === nospU) sc = 1000 + hskBoost - a[0].length * 3;
+        else if (hv === nq) sc = 980 + hskBoost;
+        else if (vi === nq) sc = 960 + hskBoost;
+        else if (pyp.startsWith(nosp) || pyp.startsWith(nospU)) sc = 650 + hskBoost - pyp.length * 2;
+        else if (hv.startsWith(nq) || vi.startsWith(nq)) sc = 620 + hskBoost;
+        else if (toks.every(t => hv.includes(t) || vi.includes(t))) sc = 360 + hskBoost - vi.length * 0.2;
+        else if (nosp.length >= 3 && (pyp.includes(nosp) || pyp.includes(nospU))) sc = 240 + hskBoost;
+        if (sc > 0) put(a, sc);
+      }
+    }
+  }
+  return [...scored.values()]
+    .sort((x, y) => y.sc - x.sc)
+    .slice(0, 45)
+    .map(({ a }) => {
+      const obj = unpackShard(a);
+      RESULTS[obj.hz] = RESULTS[obj.hz] || obj;
+      return obj;
+    });
+}
+
 async function dictSearch(q) {
   q = q.trim();
   if (!q) return [];
@@ -255,9 +342,18 @@ async function dictSearch(q) {
       const d = await getJSON(API + 'search?limit=30&q=' + encodeURIComponent(q));
       d.results.forEach(r => { RESULTS[r.hz] = RESULTS[r.hz] || r; });
       return d.results;
-    } catch (e) { /* rơi về tra cục bộ */ }
+    } catch (e) { /* rơi về mảnh tĩnh / cục bộ */ }
   }
-  return searchVocab(q).slice(0, 40).map(w => ({ hz: w.hz, py: w.py, hv: w.hv, vi: w.vi, hsk: w.h3 || w.hsk, cl: w.cl }));
+  const local = searchVocab(q).slice(0, 25).map(w => ({ hz: w.hz, py: w.py, hv: w.hv, vi: w.vi, hsk: w.h3 || w.hsk, cl: w.cl, trad: w.trad }));
+  const shardRes = await staticDictSearch(q);
+  if (!shardRes.length) return local;
+  const seen = new Set(), merged = [];
+  const exact = r => r.hz === q || r.trad === q;
+  for (const r of [...local.filter(exact), ...shardRes.filter(exact), ...local, ...shardRes]) {
+    if (!seen.has(r.hz)) { seen.add(r.hz); merged.push(r); }
+    if (merged.length >= 45) break;
+  }
+  return merged;
 }
 function resultRow(r) {
   return `<div class="word-row"><span class="hz" data-action="word" data-hz="${esc(r.hz)}" style="cursor:pointer">${esc(r.hz)}</span>
@@ -271,7 +367,14 @@ viewDict = function () {
     <p class="muted" id="dictSrc" style="font-size:.82rem;margin:8px 0 0"></p>
     <div id="dictRes" class="word-list mt"></div>`);
   const inp = $('#dictQ'), out = $('#dictRes');
-  $('#dictSrc').textContent = API_OK ? 'Đang dùng từ điển đầy đủ CVDICT (≈122.000 mục) qua máy chủ.' : `Chế độ ngoại tuyến: tra trong ${VOCAB.length.toLocaleString('vi')} từ có sẵn. Chạy server/server.py để tra đầy đủ.`;
+  const setSrc = () => {
+    const el = $('#dictSrc'); if (!el) return;
+    el.textContent = API_OK ? 'Đang dùng từ điển đầy đủ CVDICT (≈122.596 mục) qua máy chủ.'
+      : DICT_META ? `Từ điển đầy đủ CVDICT (${DICT_META.total.toLocaleString('vi')} mục Trung–Việt · tra trực tiếp trên web tĩnh, không cần máy chủ).`
+      : `Đang tải chỉ mục CVDICT (122.596 mục)… (tạm tra ${VOCAB.length.toLocaleString('vi')} từ HSK cục bộ).`;
+  };
+  setSrc();
+  if (!API_OK && !DICT_META) loadDictMeta().then(setSrc);
   let tm, seq = 0;
   const run = async () => {
     const my = ++seq, q = inp.value;
@@ -302,8 +405,10 @@ function charInfoHTML(c, { words = true } = {}) {
 wordModal = async function (hz) {
   const local = W(hz), r = local || RESULTS[hz];
   if (!r) {
-    if (!API_OK) return toast('Không có dữ liệu cho từ này');
-    try { const d = await getJSON(API + 'search?limit=5&q=' + encodeURIComponent(hz)); d.results.forEach(x => { RESULTS[x.hz] = RESULTS[x.hz] || x; }); } catch (e) { return; }
+    if (API_OK) {
+      try { const d = await getJSON(API + 'search?limit=5&q=' + encodeURIComponent(hz)); d.results.forEach(x => { RESULTS[x.hz] = RESULTS[x.hz] || x; }); } catch (e) {}
+    }
+    if (!RESULTS[hz]) await staticDictLookupHz(hz);
     if (!RESULTS[hz]) return toast('Không tìm thấy từ này');
     return wordModal(hz);
   }
@@ -443,7 +548,7 @@ viewHome = function () {
   <section class="section"><div class="section-head"><div><span class="num">路 · Lộ trình</span><h2>Bạn đang ở đâu</h2></div><a class="btn ghost small" href="#/path">Xem toàn bộ →</a></div>
     <div class="grid g3 rot">${STAGES_PATH.filter(s => !s.branch || s.id === (S.track === 'hsk' ? 'hsk49' : 'work')).map(s => `<a class="card stage-mini ${s === st ? 'now' : ''}" href="#/path"><span class="hz stage-ic">${s.icon}</span><div style="flex:1"><b>${esc(s.name)}</b><small class="muted" style="display:block">${s.time}</small>${bar(stageProgress(s))}</div></a>`).join('')}</div></section>
   <section class="section"><div class="grid g4 rot">
-    <a class="card feature" href="#/tools/dict"><span class="feature-ic">典</span><h3>Từ điển</h3><p>${API_OK ? '122.000 mục Trung–Việt' : 'Tra trong ' + VOCAB.length.toLocaleString('vi') + ' từ'}</p></a>
+    <a class="card feature" href="#/tools/dict"><span class="feature-ic">典</span><h3>Từ điển</h3><p>122.596 mục Trung–Việt (CVDICT)</p></a>
     <a class="card feature" href="#/folders"><span class="feature-ic">夹</span><h3>Thư mục từ</h3><p>${Object.keys(S.folders).length} thư mục của bạn</p></a>
     <a class="card feature" href="#/alphabet"><span class="feature-ic">拼</span><h3>Bảng chữ cái</h3><p>Pinyin bấm để nghe</p></a>
     <a class="card feature" href="#/guide"><span class="feature-ic">法</span><h3>Cách học & ghi nhớ</h3><p>Phương pháp + kế hoạch</p></a>
@@ -628,8 +733,13 @@ function pyCellModal(s) {
    LUYỆN TẬP
    ========================================================= */
 function viewPractice() {
-  render(`<div class="page-head"><div><span class="eyebrow">Luyện tập</span><h1>Bài tập mẫu</h1><p class="lead">Thực hành nhiều hơn lý thuyết: mỗi bài 5–10 phút. Chọn nguồn từ để bài tập dùng đúng những từ bạn cần.</p></div></div>
-    <div class="card"><b>Nguồn từ cho bài tập</b>${poolBar()}</div>
+  render(`<div class="page-head"><div><span class="eyebrow">Luyện tập</span><h1>Bài tập, Đọc hiểu & Thi thử</h1><p class="lead">Thực hành nhiều hơn lý thuyết: đọc truyện ngắn chạm tra từ, thi thử 3 kỹ năng hoặc luyện từng kỹ năng lẻ.</p></div></div>
+    <section class="section" style="margin-top:0"><div class="grid g3 rot">
+      <a class="card feature" href="#/doc"><span class="feature-ic">藏</span><h3>Tàng Kinh Các · Đọc ngắn</h3><p>10 truyện & đoạn chat WeChat HSK 1–4, BCT. Chạm bất kỳ từ nào để tra nghĩa & nét chữ.</p><span class="go">Đọc ngay →</span></a>
+      <a class="card feature" href="#/thithu"><span class="feature-ic">考</span><h3>Đề thi thử cuối cấp</h3><p>5 bộ đề chuẩn 3 phần Nghe – Đọc – Viết (HSK 1–4 & BCT A), bấm giờ & chấm thang 300.</p><span class="go">Vào phòng thi →</span></a>
+      <a class="card feature" href="#/dauvao"><span class="feature-ic">测</span><h3>Kiểm tra đầu vào (3 phút)</h3><p>16 câu thích ứng tự tăng/giảm độ khó để xếp đúng màn học và rải lịch ôn từ cũ.</p><span class="go">Xếp lớp ngay →</span></a>
+    </div></section>
+    <div class="card"><b>Nguồn từ cho bài tập lẻ bên dưới</b>${poolBar()}</div>
     ${PRACTICES.map(([g, items]) => `<section class="section"><div class="section-head"><h2>${g}</h2></div><div class="grid g4 rot">${items.map(([id, ic, t, d]) => `<a class="card feature" href="#/practice/${id}"><span class="feature-ic">${ic}</span><h3>${t}</h3><p>${d}</p><span class="go">Làm bài →</span></a>`).join('')}</div></section>`).join('')}`);
 }
 const finishCfg = (unit, dayKey) => score => {

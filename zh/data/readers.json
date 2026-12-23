@@ -1,0 +1,216 @@
+[
+  {
+    "id": "hsk1-chat-tra-sua",
+    "lv": "HSK 1",
+    "kind": "chat",
+    "title": "WeChat: Hẹn uống trà sữa chiều nay",
+    "zhTitle": "下午去喝奶茶",
+    "summary": "Đoạn chat ngắn giữa Lan và Minh về lịch tan học và hẹn đi uống trà sữa gần trường.",
+    "mins": 2,
+    "lines": [
+      { "spk": "小兰", "side": "l", "zh": "小明，你今天下午有时间吗？", "py": "Xiǎolán: Xiǎomíng, nǐ jīntiān xiàwǔ yǒu shíjiān ma?", "vi": "Tiểu Minh ơi, chiều nay cậu có thời gian không?", "segs": ["小明", "，", "你", "今天", "下午", "有", "时间", "吗", "？"] },
+      { "spk": "小明", "side": "r", "zh": "我三点下课，三点半有空。怎么了？", "py": "Wǒ sān diǎn xiàkè, sān diǎn bàn yǒukòng. Zěnme le?", "vi": "Mình tan học lúc 3 giờ, 3 giờ rưỡi rảnh. Có chuyện gì thế?", "segs": ["我", "三点", "下课", "，", "三点半", "有空", "。", "怎么", "了", "？"] },
+      { "spk": "小兰", "side": "l", "zh": "学校前面开了一家新店，我想去喝茶。", "py": "Xuéxiào qiánmiàn kāi le yì jiā xīn diàn, wǒ xiǎng qù hē chá.", "vi": "Trước cổng trường mới mở một quán mới, mình muốn đi uống trà.", "segs": ["学校", "前面", "开", "了", "一家", "新", "店", "，", "我", "想", "去", "喝茶", "。"] },
+      { "spk": "小明", "side": "r", "zh": "太好了！那里的茶贵不贵？", "py": "Tài hǎo le! Nàlǐ de chá guì bu guì?", "vi": "Hay quá! Trà ở đó có đắt không?", "segs": ["太好了", "！", "那里", "的", "茶", "贵", "不", "贵", "？"] },
+      { "spk": "小兰", "side": "l", "zh": "不贵，一杯十二块钱，也很好喝。", "py": "Bú guì, yì bēi shí'èr kuài qián, yě hěn hǎohē.", "vi": "Không đắt đâu, một cốc 12 tệ, mà cũng rất ngon.", "segs": ["不贵", "，", "一杯", "十二", "块", "钱", "，", "也", "很", "好喝", "。"] },
+      { "spk": "小明", "side": "r", "zh": "好的，三点半我在学校门口等你。", "py": "Hǎo de, sān diǎn bàn wǒ zài xuéxiào ménkǒu děng nǐ.", "vi": "Được rồi, 3 giờ rưỡi mình đợi cậu ở cổng trường nhé.", "segs": ["好的", "，", "三点半", "我", "在", "学校", "门口", "等", "你", "。"] }
+    ],
+    "qs": [
+      { "q": "Tiểu Minh tan học lúc mấy giờ?", "opts": ["2 giờ chiều", "3 giờ chiều", "3 giờ rưỡi chiều"], "ans": 1, "exp": "Tiểu Minh nói: 我三点下课 (Mình tan học lúc 3 giờ)." },
+      { "q": "Một cốc trà ở quán mới giá bao nhiêu?", "opts": ["10 tệ", "12 tệ", "20 tệ"], "ans": 1, "exp": "Tiểu Lan trả lời: 一杯十二块钱 (Một cốc 12 tệ)." },
+      { "q": "Hai người hẹn gặp nhau ở đâu?", "opts": ["Ở cổng trường", "Trong thư viện", "Ở nhà Tiểu Lan"], "ans": 0, "exp": "Tiểu Minh hẹn: 三点半我在学校门口等你 (Ở cổng trường)." }
+    ]
+  },
+  {
+    "id": "hsk1-story-mot-ngay",
+    "lv": "HSK 1",
+    "kind": "story",
+    "title": "Một ngày của Tiểu Hoa",
+    "zhTitle": "小华的一天",
+    "summary": "Thói quen sinh hoạt hằng ngày từ sáng tới tối của một sinh viên năm nhất.",
+    "mins": 2,
+    "lines": [
+      { "zh": "我叫小华，是越南学生，现在在北京学习汉语。", "py": "Wǒ jiào Xiǎohuá, shì Yuènán xuéshēng, xiànzài zài Běijīng xuéxí Hànyǔ.", "vi": "Mình tên là Tiểu Hoa, là sinh viên Việt Nam, hiện đang học tiếng Hán ở Bắc Kinh.", "segs": ["我", "叫", "小华", "，", "是", "越南", "学生", "，", "现在", "在", "北京", "学习", "汉语", "。"] },
+      { "zh": "每天早上七点起床，喝一杯热茶，吃一点儿面包。", "py": "Měitiān zǎoshang qī diǎn qǐchuáng, hē yì bēi rè chá, chī yìdiǎnr miànbāo.", "vi": "Mỗi sáng 7 giờ mình thức dậy, uống một cốc trà nóng và ăn một chút bánh mì.", "segs": ["每天", "早上", "七点", "起床", "，", "喝", "一杯", "热茶", "，", "吃", "一点儿", "面包", "。"] },
+      { "zh": "上午八点到十一点我有汉语课，老师人很好。", "py": "Shàngwǔ bā diǎn dào shíyī diǎn wǒ yǒu Hànyǔ kè, lǎoshī rén hěn hǎo.", "vi": "Buổi sáng từ 8 giờ đến 11 giờ mình có lớp tiếng Hán, thầy giáo rất tốt bụng.", "segs": ["上午", "八点", "到", "十一点", "我", "有", "汉语", "课", "，", "老师", "人", "很好", "。"] },
+      { "zh": "中午我和朋友一起去饭馆吃中国菜，最喜欢吃面条。", "py": "Zhōngwǔ wǒ hé péngyou yìqǐ qù fànguǎn chī Zhōngguó cài, zuì xǐhuan chī miàntiáo.", "vi": "Buổi trưa mình cùng bạn đi quán ăn món Trung Quốc, thích nhất là ăn mì.", "segs": ["中午", "我", "和", "朋友", "一起", "去", "饭馆", "吃", "中国菜", "，", "最", "喜欢", "吃", "面条", "。"] },
+      { "zh": "晚上我在家看书、写汉字，十点半睡觉。", "py": "Wǎnshang wǒ zài jiā kànshū, xiě Hànzì, shí diǎn bàn shuìjiào.", "vi": "Buổi tối mình ở nhà đọc sách, viết chữ Hán, 10 giờ rưỡi đi ngủ.", "segs": ["晚上", "我", "在家", "看书", "、", "写", "汉字", "，", "十点半", "睡觉", "。"] }
+    ],
+    "qs": [
+      { "q": "Tiểu Hoa đang học tiếng Hán ở đâu?", "opts": ["Thượng Hải", "Bắc Kinh", "Quảng Châu"], "ans": 1, "exp": "Câu đầu ghi rõ: 现在在北京学习汉语." },
+      { "q": "Buổi trưa Tiểu Hoa thích ăn món gì nhất?", "opts": ["Bánh mì", "Mì sợi", "Cơm chiên"], "ans": 1, "exp": "Đoạn 4: 最喜欢吃面条 (thích nhất ăn mì)." },
+      { "q": "Buổi tối Tiểu Hoa làm gì ở nhà?", "opts": ["Xem phim và nghe nhạc", "Đọc sách và viết chữ Hán", "Đi siêu thị"], "ans": 1, "exp": "Đoạn cuối: 晚上我在家看书、写汉字." }
+    ]
+  },
+  {
+    "id": "hsk2-chat-sieu-thi",
+    "lv": "HSK 2",
+    "kind": "chat",
+    "title": "WeChat: Đi siêu thị mua đồ nấu lẩu",
+    "zhTitle": "周末买菜吃火锅",
+    "summary": "Hai bạn cùng phòng nhắn tin chia nhau mua thịt, rau và hoa quả cho bữa lẩu cuối tuần.",
+    "mins": 3,
+    "lines": [
+      { "spk": "阿南", "side": "l", "zh": "明天是星期六，我们自己做火锅吃怎么样？", "py": "Míngtiān shì xīngqīliù, wǒmen zìjǐ zuò huǒguō chī zěnmeyàng?", "vi": "Ngày mai là thứ Bảy, tụi mình tự nấu lẩu ăn nhé?", "segs": ["明天", "是", "星期六", "，", "我们", "自己", "做", "火锅", "吃", "怎么样", "？"] },
+      { "spk": "小美", "side": "r", "zh": "好主意！不过家里没有菜了，谁去超市买？", "py": "Hǎo zhǔyi! Búguò jiālǐ méiyǒu cài le, shéi qù chāoshì mǎi?", "vi": "Ý hay đấy! Nhưng nhà hết đồ ăn rồi, ai đi siêu thị mua?", "segs": ["好", "主意", "！", "不过", "家里", "没有", "菜", "了", "，", "谁", "去", "超市", "买", "？"] },
+      { "spk": "阿南", "side": "l", "zh": "我下班后路过超市，可以顺便买牛肉和蔬菜。", "py": "Wǒ xiàbān hòu lùguò chāoshì, kěyǐ shùnbiàn mǎi niúròu hé shūcài.", "vi": "Tan làm mình đi ngang siêu thị, tiện mua luôn thịt bò và rau xanh.", "segs": ["我", "下班", "后", "路过", "超市", "，", "可以", "顺便", "买", "牛肉", "和", "蔬菜", "。"] },
+      { "spk": "小美", "side": "r", "zh": "别忘了买西瓜和鸡蛋，上次买的鸡蛋已经吃完了。", "py": "Bié wàng le mǎi xīguā hé jīdàn, shàngcì mǎi de jīdàn yǐjīng chī wán le.", "vi": "Đừng quên mua dưa hấu và trứng gà nhé, trứng mua lần trước ăn hết rồi.", "segs": ["别", "忘", "了", "买", "西瓜", "和", "鸡蛋", "，", "上次", "买", "的", "鸡蛋", "已经", "吃", "完", "了", "。"] },
+      { "spk": "阿南", "side": "l", "zh": "没问题，你记得洗一下锅，我六点就到家。", "py": "Méi wèntí, nǐ jìde xǐ yíxià guō, wǒ liù diǎn jiù dào jiā.", "vi": "Không vấn đề gì, cậu nhớ rửa qua cái nồi, 6 giờ mình về tới nhà.", "segs": ["没问题", "，", "你", "记得", "洗", "一下", "锅", "，", "我", "六点", "就", "到家", "。"] }
+    ],
+    "qs": [
+      { "q": "A Nam và Tiểu Mỹ định làm món gì vào thứ Bảy?", "opts": ["Nấu lẩu", "Nướng thịt", "Ăn ở nhà hàng"], "ans": 0, "exp": "A Nam rủ: 我们自己做火锅吃." },
+      { "q": "Thứ gì trong nhà đã ăn hết rồi?", "opts": ["Thịt bò", "Trứng gà", "Rau xanh"], "ans": 1, "exp": "Tiểu Mỹ nhắc: 上次买的鸡蛋已经吃完了." },
+      { "q": "A Nam nhờ Tiểu Mỹ làm việc gì trước khi mình về?", "opts": ["Mua dưa hấu", "Rửa nồi", "Nấu cơm"], "ans": 1, "exp": "Câu cuối: 你记得洗一下锅." }
+    ]
+  },
+  {
+    "id": "hsk2-story-tau-cao-toc",
+    "lv": "HSK 2",
+    "kind": "story",
+    "title": "Lần đầu đi tàu cao tốc",
+    "zhTitle": "第一次坐高铁",
+    "summary": "Trải nghiệm đi tàu cao tốc từ Thượng Hải tới Hàng Châu vào dịp nghỉ lễ.",
+    "mins": 3,
+    "lines": [
+      { "zh": "上个月我放假了，打算从上海去杭州玩两天。", "py": "Shàng gè yuè wǒ fàngjià le, dǎsuàn cóng Shànghǎi qù Hángzhōu wán liǎng tiān.", "vi": "Tháng trước mình được nghỉ lễ, dự định từ Thượng Hải đi Hàng Châu chơi hai ngày.", "segs": ["上个月", "我", "放假", "了", "，", "打算", "从", "上海", "去", "杭州", "玩", "两天", "。"] },
+      { "zh": "朋友告诉我，坐高铁比坐公共汽车快得多，也很舒服。", "py": "Péngyou gàosu wǒ, zuò gāotiě bǐ zuò gōnggòng qìchē kuài de duō, yě hěn shūfu.", "vi": "Bạn nói với mình rằng đi tàu cao tốc nhanh hơn xe buýt nhiều, lại rất thoải mái.", "segs": ["朋友", "告诉", "我", "，", "坐", "高铁", "比", "坐", "公共汽车", "快", "得多", "，", "也", "很", "舒服", "。"] },
+      { "zh": "我在手机上买好了票，早上八点就到了火车站。", "py": "Wǒ zài shǒujī shàng mǎi hǎo le piào, zǎoshang bā diǎn jiù dào le huǒchēzhàn.", "vi": "Mình đặt sẵn vé trên điện thoại, 8 giờ sáng đã tới ga tàu hỏa.", "segs": ["我", "在", "手机", "上", "买", "好", "了", "票", "，", "早上", "八点", "就", "到", "了", "火车站", "。"] },
+      { "zh": "车开得非常快，窗外的风景很漂亮，不到一个小时就到杭州了。", "py": "Chē kāi de fēicháng kuài, chuāngwài de fēngjǐng hěn piàoliang, bú dào yí gè xiǎoshí jiù dào Hángzhōu le.", "vi": "Tàu chạy cực kỳ nhanh, phong cảnh ngoài cửa sổ rất đẹp, chưa đầy một tiếng đã tới Hàng Châu rồi.", "segs": ["车", "开", "得", "非常", "快", "，", "窗外", "的", "风景", "很", "漂亮", "，", "不到", "一个", "小时", "就", "到", "杭州", "了", "。"] },
+      { "zh": "那天西湖边人虽然很多，但是我们拍了不少好看的照片。", "py": "Nà tiān Xīhú biān rén suīrán hěn duō, dànshì wǒmen pāi le bùshǎo hǎokàn de zhàopiàn.", "vi": "Hôm đó bên Tây Hồ tuy rất đông người, nhưng tụi mình chụp được khá nhiều bức ảnh đẹp.", "segs": ["那天", "西湖", "边", "人", "虽然", "很多", "，", "但是", "我们", "拍", "了", "不少", "好看", "的", "照片", "。"] }
+    ],
+    "qs": [
+      { "q": "Nhân vật chính mua vé tàu bằng cách nào?", "opts": ["Mua ở quầy vé", "Đặt trên điện thoại", "Nhờ bạn mua hộ"], "ans": 1, "exp": "Đoạn 3: 我在手机上买好了票." },
+      { "q": "Đi tàu cao tốc từ Thượng Hải tới Hàng Châu mất bao lâu?", "opts": ["Chưa đầy 1 tiếng", "Khoảng 2 tiếng", "Nửa ngày"], "ans": 0, "exp": "Đoạn 4: 不到一个小时就到杭州了." },
+      { "q": "Cặp liên từ nào xuất hiện ở câu cuối?", "opts": ["因为…所以…", "虽然…但是…", "不仅…而且…"], "ans": 1, "exp": "虽然 (tuy)… 但是 (nhưng)… diễn tả quan hệ tương phản." }
+    ]
+  },
+  {
+    "id": "hsk3-story-quen-dien-thoai",
+    "lv": "HSK 3",
+    "kind": "story",
+    "title": "Một ngày quên mang điện thoại",
+    "zhTitle": "忘带手机的一天",
+    "summary": "Ra khỏi nhà mới phát hiện quên điện thoại ở bàn học — rắc rối hay trải nghiệm thú vị?",
+    "mins": 4,
+    "lines": [
+      { "zh": "今天早上我起晚了，急急忙忙穿上衣服就跑出门去坐地铁。", "py": "Jīntiān zǎoshang wǒ qǐ wǎn le, jíjímángmáng chuān shàng yīfu jiù pǎo chūmén qù zuò dìtiě.", "vi": "Sáng nay tôi dậy muộn, vội vàng mặc quần áo rồi chạy ra khỏi nhà đi tàu điện ngầm.", "segs": ["今天", "早上", "我", "起", "晚", "了", "，", "急急忙忙", "穿", "上", "衣服", "就", "跑", "出门", "去", "坐", "地铁", "。"] },
+      { "zh": "到了地铁口，我一摸口袋才发现，手机还放在家里的桌子上！", "py": "Dào le dìtiěkǒu, wǒ yì mō kǒudài cái fāxiàn, shǒujī hái fàng zài jiālǐ de zhuōzi shàng!", "vi": "Tới cửa ga tàu điện, tôi sờ túi mới phát hiện điện thoại vẫn để trên bàn ở nhà!", "segs": ["到", "了", "地铁口", "，", "我", "一", "摸", "口袋", "才", "发现", "，", "手机", "还", "放", "在", "家里", "的", "桌子", "上", "！"] },
+      { "zh": "回去拿肯定会迟到，我只好用钱包里的现金买了一张车票。", "py": "Huíqù ná kěndìng huì chídào, wǒ zhǐhǎo yòng qiánbāo lǐ de xiànjīn mǎi le yì zhāng chēpiào.", "vi": "Quay về lấy chắc chắn sẽ muộn làm, tôi đành dùng tiền mặt trong ví mua một tấm vé tàu.", "segs": ["回去", "拿", "肯定", "会", "迟到", "，", "我", "只好", "用", "钱包", "里", "的", "现金", "买", "了", "一张", "车票", "。"] },
+      { "zh": "平时在地铁上大家都在低头看手机，今天我反而注意到了很多有趣的小事。", "py": "Píngshí zài dìtiě shàng dàjiā dōu zài dītóu kàn shǒujī, jīntiān wǒ fǎn'ér zhùyì dào le hěn duō yǒuqù de xiǎoshì.", "vi": "Ngày thường trên tàu ai cũng cúi đầu xem điện thoại, hôm nay tôi lại chú ý thấy rất nhiều chuyện nhỏ thú vị.", "segs": ["平时", "在", "地铁", "上", "大家", "都", "在", "低头", "看", "手机", "，", "今天", "我", "反而", "注意", "到", "了", "很多", "有趣", "的", "小事", "。"] },
+      { "zh": "中午没有手机刷消息，我安安静静地吃完饭，还和同事聊了很久。", "py": "Zhōngwǔ méiyǒu shǒujī shuā xiāoxi, wǒ ān'ānjìngjìng de chī wán fàn, hái hé tóngshì liáo le hěn jiǔ.", "vi": "Buổi trưa không có điện thoại lướt tin, tôi ăn cơm rất thong thả, lại còn trò chuyện rất lâu với đồng nghiệp.", "segs": ["中午", "没有", "手机", "刷", "消息", "，", "我", "安安静静", "地", "吃", "完", "饭", "，", "还", "和", "同事", "聊", "了", "很久", "。"] },
+      { "zh": "原来，偶尔离开手机一天，生活其实也可以这么轻松。", "py": "Yuánlái, ǒu'ěr líkāi shǒujī yì tiān, shēnghuó qíshí yě kěyǐ zhème qīngsōng.", "vi": "Hóa ra thỉnh thoảng rời xa điện thoại một ngày, cuộc sống thực ra cũng có thể nhẹ nhàng đến thế.", "segs": ["原来", "，", "偶尔", "离开", "手机", "一天", "，", "生活", "其实", "也", "可以", "这么", "轻松", "。"] }
+    ],
+    "qs": [
+      { "q": "Vì sao tác giả không quay về nhà lấy điện thoại?", "opts": ["Vì nhà quá xa", "Vì sợ bị đi làm muộn", "Vì không cần dùng điện thoại"], "ans": 1, "exp": "Đoạn 3: 回去拿肯定会迟到 (Quay về lấy chắc chắn sẽ muộn)." },
+      { "q": "Tác giả đã mua vé tàu điện ngầm bằng cách nào?", "opts": ["Mượn bạn", "Dùng tiền mặt trong ví", "Quét mã QR"], "ans": 1, "exp": "Đoạn 3: 用钱包里的现金买了一张车票." },
+      { "q": "Cảm nhận của tác giả vào cuối ngày là gì?", "opts": ["Rất bực mình vì bất tiện", "Thấy cuộc sống khá nhẹ nhàng khi thỉnh thoảng rời điện thoại", "Thề không bao giờ đi tàu điện nữa"], "ans": 1, "exp": "Câu cuối: 偶尔离开手机一天，生活其实也可以这么轻松." }
+    ]
+  },
+  {
+    "id": "hsk3-chat-du-lich",
+    "lv": "HSK 3",
+    "kind": "chat",
+    "title": "Nhóm WeChat: Lên lịch đi Đà Lạt",
+    "zhTitle": "计划去大叻旅游",
+    "summary": "Ba người bạn bàn nhau xem thời tiết, đặt phòng khách sạn và chia việc chuẩn bị cho chuyến đi.",
+    "mins": 4,
+    "lines": [
+      { "spk": "阿明", "side": "l", "zh": "大家下周的旅行准备得怎么样了？酒店订好了吗？", "py": "Dàjiā xià zhōu de lǚxíng zhǔnbèi de zěnmeyàng le? Jiǔdiàn dìng hǎo le ma?", "vi": "Mọi người chuẩn bị cho chuyến du lịch tuần sau thế nào rồi? Đặt khách sạn xong chưa?", "segs": ["大家", "下周", "的", "旅行", "准备", "得", "怎么样", "了", "？", "酒店", "订", "好", "了", "吗", "？"] },
+      { "spk": "小芳", "side": "r", "zh": "已经订好了，就在市中心附近，走路去夜市只要十分钟。", "py": "Yǐjīng dìng hǎo le, jiù zài shìzhōngxīn fùjìn, zǒulù qù yèshì zhǐ yào shí fēnzhōng.", "vi": "Đặt xong rồi, ngay gần trung tâm thành phố, đi bộ ra chợ đêm chỉ mất 10 phút.", "segs": ["已经", "订", "好", "了", "，", "就", "在", "市中心", "附近", "，", "走路", "去", "夜市", "只要", "十分钟", "。"] },
+      { "spk": "大伟", "side": "l", "zh": "我查了一下天气预报，下周山上晚上只有十五度，大家一定要带厚外套。", "py": "Wǒ chá le yíxià tiānqì yùbào, xià zhōu shānshàng wǎnshang zhǐyǒu shíwǔ dù, dàjiā yídìng yào dài hòu wàitào.", "vi": "Mình vừa xem dự báo thời tiết, tuần sau trên núi buổi tối chỉ có 15 độ, mọi người nhất định phải mang áo khoác dày.", "segs": ["我", "查", "了", "一下", "天气预报", "，", "下周", "山上", "晚上", "只有", "十五", "度", "，", "大家", "一定", "要", "带", "厚", "外套", "。"] },
+      { "spk": "小芳", "side": "r", "zh": "谢谢提醒！另外可能会下小雨，我也多带两把伞吧。", "py": "Xièxie tíxǐng! Lìngwài kěnéng huì xià xiǎoyǔ, wǒ yě duō dài liǎng bǎ sǎn ba.", "vi": "Cảm ơn đã nhắc nhé! Ngoài ra có thể sẽ có mưa nhỏ, mình mang thêm hai cái ô vậy.", "segs": ["谢谢", "提醒", "！", "另外", "可能", "会", "下", "小雨", "，", "我", "也", "多", "带", "两把", "伞", "吧", "。"] },
+      { "spk": "阿明", "side": "l", "zh": "太细心了！那我负责租车和安排路线，周六早上七点准时出发。", "py": "Tài xìxīn le! Nà wǒ fùzé zūchē hé ānpái lùxiàn, zhōuliù zǎoshang qī diǎn zhǔnshí chūfā.", "vi": "Chu đáo quá! Vậy mình phụ trách thuê xe và sắp xếp lịch trình, sáng thứ Bảy 7 giờ xuất phát đúng giờ nhé.", "segs": ["太", "细心", "了", "！", "那", "我", "负责", "租车", "和", "安排", "路线", "，", "周六", "早上", "七点", "准时", "出发", "。"] }
+    ],
+    "qs": [
+      { "q": "Từ khách sạn đi bộ ra chợ đêm mất bao lâu?", "opts": ["5 phút", "10 phút", "30 phút"], "ans": 1, "exp": "Tiểu Phương nói: 走路去夜市只要十分钟." },
+      { "q": "Vì sao Đại Vĩ nhắc mọi người mang áo khoác dày?", "opts": ["Vì buổi tối trên núi chỉ có 15 độ", "Vì khách sạn không có điều hòa", "Vì sẽ có tuyết rơi"], "ans": 0, "exp": "Đại Vĩ xem dự báo thời tiết: 下周山上晚上只有十五度." },
+      { "q": "A Minh phụ trách việc gì trong chuyến đi?", "opts": ["Đặt phòng khách sạn", "Mang ô và đồ ăn", "Thuê xe và sắp xếp lịch trình"], "ans": 2, "exp": "Câu cuối: 那我负责租车和安排路线." }
+    ]
+  },
+  {
+    "id": "hsk4-story-phong-van",
+    "lv": "HSK 4",
+    "kind": "story",
+    "title": "Buổi phỏng vấn xin việc đầu tiên",
+    "zhTitle": "第一次求职面试",
+    "summary": "Kinh nghiệm vượt qua sự hồi hộp trong buổi phỏng vấn ứng tuyển vị trí phiên dịch thương mại.",
+    "mins": 4,
+    "lines": [
+      { "zh": "大学毕业前，我投了十几份简历，终于收到了一家贸易公司的面试通知。", "py": "Dàxué bìyè qián, wǒ tóu le shí jǐ fèn jiǎnlì, zhōngyú shōudào le yì jiā màoyì gōngsī de miànshì tōngzhī.", "vi": "Trước khi tốt nghiệp đại học, tôi nộp hơn chục bộ hồ sơ và cuối cùng nhận được thông báo phỏng vấn của một công ty thương mại.", "segs": ["大学", "毕业", "前", "，", "我", "投", "了", "十几", "份", "简历", "，", "终于", "收到", "了", "一家", "贸易", "公司", "的", "面试", "通知", "。"] },
+      { "zh": "为了这次机会，我提前三天了解公司的产品，并练习了常见的自我介绍。", "py": "Wèile zhè cì jīhuì, wǒ tíqián sān tiān liǎojiě gōngsī de chǎnpǐn, bìng liànxí le chángjiàn de zìwǒ jièshào.", "vi": "Vì cơ hội này, tôi tìm hiểu sản phẩm của công ty trước ba ngày và luyện tập phần tự giới thiệu thường gặp.", "segs": ["为了", "这次", "机会", "，", "我", "提前", "三天", "了解", "公司", "的", "产品", "，", "并", "练习", "了", "常见", "的", "自我介绍", "。"] },
+      { "zh": "面试那天我本来非常紧张，生怕自己一开口就忘了词。", "py": "Miànshì nà tiān wǒ běnlái fēicháng jǐnzhāng, shēngpà zìjǐ yì kāikǒu jiù wàng le cí.", "vi": "Hôm phỏng vấn ban đầu tôi vô cùng căng thẳng, chỉ sợ vừa mở miệng đã quên lời.", "segs": ["面试", "那天", "我", "本来", "非常", "紧张", "，", "生怕", "自己", "一", "开口", "就", "忘", "了", "词", "。"] },
+      { "zh": "没想到面试官非常友好，先微笑着让我深呼吸，再一步步提问。", "py": "Méi xiǎngdào miànshìguān fēicháng yǒuhǎo, xiān wēixiào zhe ràng wǒ shēnhūxī, zài yíbùbù tíwèn.", "vi": "Không ngờ người phỏng vấn rất thân thiện, trước tiên mỉm cười bảo tôi hít thở sâu rồi mới hỏi từng bước.", "segs": ["没想到", "面试官", "非常", "友好", "，", "先", "微笑", "着", "让", "我", "深呼吸", "，", "再", "一步步", "提问", "。"] },
+      { "zh": "当他问到如何处理客户投诉时，我结合实习经历谈了自己的看法。", "py": "Dāng tā wèn dào rúhé chǔlǐ kèhù tóusù shí, wǒ jiéhé shíxí jīnglì tán le zìjǐ de kànfǎ.", "vi": "Khi anh ấy hỏi làm thế nào để xử lý khiếu nại của khách hàng, tôi kết hợp kinh nghiệm thực tập để nêu quan điểm của mình.", "segs": ["当", "他", "问", "到", "如何", "处理", "客户", "投诉", "时", "，", "我", "结合", "实习", "经历", "谈", "了", "自己", "的", "看法", "。"] },
+      { "zh": "两天后，人事部打电话告诉我被录用了。充分的准备果然是最好的底气。", "py": "Liǎng tiān hòu, rénshìbù dǎ diànhuà gàosu wǒ bèi lùyòng le. Chōngfèn de zhǔnbèi guǒrán shì zuì hǎo de dǐqì.", "vi": "Hai ngày sau, phòng nhân sự gọi điện báo tôi đã trúng tuyển. Sự chuẩn bị kỹ càng quả nhiên là chỗ dựa tự tin nhất.", "segs": ["两天", "后", "，", "人事部", "打电话", "告诉", "我", "被", "录用", "了", "。", "充分", "的", "准备", "果然", "是", "最好", "的", "底气", "。"] }
+    ],
+    "qs": [
+      { "q": "Trước buổi phỏng vấn 3 ngày, tác giả đã chuẩn bị những gì?", "opts": ["Mua quần áo mới", "Tìm hiểu sản phẩm công ty và luyện tự giới thiệu", "Học thuộc toàn bộ từ điển"], "ans": 1, "exp": "Đoạn 2: 提前三天了解公司的产品，并练习了常见的自我介绍." },
+      { "q": "Khi trả lời câu hỏi về xử lý khiếu nại khách hàng, tác giả dựa vào đâu?", "opts": ["Sách giáo khoa", "Kinh nghiệm thực tập của bản thân", "Lời khuyên của bạn bè"], "ans": 1, "exp": "Đoạn 5: 结合实习经历谈了自己的看法." },
+      { "q": "Bài học tác giả rút ra ở câu cuối là gì?", "opts": ["Phỏng vấn hoàn toàn do may mắn", "Chuẩn bị kỹ càng mang lại sự tự tin tốt nhất", "Nên nộp càng ít hồ sơ càng tốt"], "ans": 1, "exp": "Câu cuối: 充分的准备果然是最好的底气." }
+    ]
+  },
+  {
+    "id": "hsk4-story-thoi-quen-hoc",
+    "lv": "HSK 4",
+    "kind": "story",
+    "title": "Bí quyết duy trì học ngoại ngữ mỗi tối",
+    "zhTitle": "坚持每天学外语的秘诀",
+    "summary": "Tại sao học 20 phút mỗi ngày lại hiệu quả hơn học dồn 4 tiếng vào cuối tuần?",
+    "mins": 4,
+    "lines": [
+      { "zh": "很多人学外语时总是雄心勃勃，第一周每天学三个小时，结果第二周就放弃了。", "py": "Hěn duō rén xué wàiyǔ shí zǒngshì xióngxīn bóbó, dì-yī zhōu měitiān xué sān gè xiǎoshí, jiéguǒ dì-èr zhōu jiù fàngqì le.", "vi": "Nhiều người khi học ngoại ngữ luôn rất hừng hực khí thế, tuần đầu học 3 tiếng mỗi ngày, kết quả sang tuần thứ hai liền bỏ cuộc.", "segs": ["很多", "人", "学", "外语", "时", "总是", "雄心勃勃", "，", "第一", "周", "每天", "学", "三个", "小时", "，", "结果", "第二", "周", "就", "放弃", "了", "。"] },
+      { "zh": "其实，语言学习最怕的不是慢，而是中断。", "py": "Qíshí, yǔyán xuéxí zuì pà de búshì màn, érshì zhōngduàn.", "vi": "Thực ra, điều đáng sợ nhất khi học ngôn ngữ không phải là chậm, mà là bị gián đoạn.", "segs": ["其实", "，", "语言", "学习", "最", "怕", "的", "不是", "慢", "，", "而是", "中断", "。"] },
+      { "zh": "与其周末一口气背两百个生词，不如每天晚上安静地学二十分钟。", "py": "Yǔqí zhōumò yìkǒuqì bèi liǎngbǎi gè shēngcí, bùrú měitiān wǎnshang ānjìng de xué èrshí fēnzhōng.", "vi": "Thay vì cuối tuần học thuộc một mạch 200 từ mới, chi bằng mỗi tối yên tĩnh học 20 phút.", "segs": ["与其", "周末", "一口气", "背", "两百", "个", "生词", "，", "不如", "每天", "晚上", "安静", "地", "学", "二十分钟", "。"] },
+      { "zh": "先复习昨天学过的内容，再读一篇短文，把有用的表达记在笔记本上。", "py": "Xiān fùxí zuótiān xué guò de nèiróng, zài dú yì piān duǎnwén, bǎ yǒuyòng de biǎodá jì zài bǐjìběn shàng.", "vi": "Trước tiên ôn lại nội dung hôm qua đã học, sau đó đọc một bài văn ngắn và ghi những cách diễn đạt hữu ích vào sổ tay.", "segs": ["先", "复习", "昨天", "学", "过", "的", "内容", "，", "再", "读", "一篇", "短文", "，", "把", "有用", "的", "表达", "记", "在", "笔记本", "上", "。"] },
+      { "zh": "只要把学习变成像刷牙一样的习惯，半年以后你一定会惊讶于自己的进步。", "py": "Zhǐyào bǎ xuéxí biànchéng xiàng shuāyá yíyàng de xíguàn, bànnián yǐhòu nǐ yídìng huì jīngyà yú zìjǐ de jìnbù.", "vi": "Chỉ cần biến việc học thành thói quen giống như đánh răng, sau nửa năm bạn chắc chắn sẽ kinh ngạc trước sự tiến bộ của chính mình.", "segs": ["只要", "把", "学习", "变成", "像", "刷牙", "一样", "的", "习惯", "，", "半年", "以后", "你", "一定", "会", "惊讶", "于", "自己", "的", "进步", "。"] }
+    ],
+    "qs": [
+      { "q": "Theo bài viết, điều đáng sợ nhất trong việc học ngôn ngữ là gì?", "opts": ["Học quá chậm", "Bị gián đoạn, bỏ dở", "Không có nhiều sách"], "ans": 1, "exp": "Đoạn 2: 语言学习最怕的不是慢，而是中断." },
+      { "q": "Cấu trúc 与其 A，不如 B trong đoạn 3 có nghĩa là gì?", "opts": ["Vừa A vừa B", "Thay vì A, chi bằng B", "Vì A nên B"], "ans": 1, "exp": "与其…不如… dùng để so sánh lựa chọn: Thay vì làm A, thà làm B còn hơn." },
+      { "q": "Thứ tự 20 phút học mỗi tối được gợi ý là gì?", "opts": ["Đọc báo rồi đi ngủ", "Ôn bài cũ → đọc bài ngắn → ghi chép cụm hay", "Chép phạt 200 từ mới"], "ans": 1, "exp": "Đoạn 4: 先复习…再读一篇短文…把有用的表达记在笔记本上." }
+    ]
+  },
+  {
+    "id": "bct-chat-bao-gia",
+    "lv": "BCT (A)",
+    "kind": "chat",
+    "title": "WeChat công việc: Hỏi báo giá & lịch giao hàng",
+    "zhTitle": "询问报价和交货期",
+    "summary": "Nhân viên thu mua Việt Nam trao đổi với nhà máy Trung Quốc về đơn hàng 5.000 sản phẩm và chiết khấu.",
+    "mins": 4,
+    "lines": [
+      { "spk": "陈经理 (VN)", "side": "r", "zh": "王总您好，我们打算订购五千件A款包装盒，麻烦发一份最新报价单。", "py": "Wáng zǒng nínhǎo, wǒmen dǎsuàn dìnggòu wǔqiān jiàn A kuǎn bāozhuānghé, máfan fā yí fèn zuìxīn bàojiàdān.", "vi": "Chào sếp Vương, bên tôi dự định đặt mua 5.000 hộp bao bì mẫu A, phiền anh gửi một bảng báo giá mới nhất.", "segs": ["王总", "您好", "，", "我们", "打算", "订购", "五千", "件", "A款", "包装盒", "，", "麻烦", "发", "一份", "最新", "报价单", "。"] },
+      { "spk": "王总 (Xưởng)", "side": "l", "zh": "陈经理好！五千件的话，单价可以给您八块五，含税不含运费。", "py": "Chén jīnglǐ hǎo! Wǔqiān jiàn dehuà, dānjià kěyǐ gěi nín bā kuài wǔ, hánshuì bù hán yùnfèi.", "vi": "Chào quản lý Trần! Nếu đặt 5.000 chiếc thì đơn giá có thể để anh 8,5 tệ, đã gồm thuế chưa gồm phí vận chuyển.", "segs": ["陈经理", "好", "！", "五千", "件", "的话", "，", "单价", "可以", "给", "您", "八块五", "，", "含税", "不含", "运费", "。"] },
+      { "spk": "陈经理 (VN)", "side": "r", "zh": "我们是长期合作客户，如果数量增加到一万件，还能再给点折扣吗？", "py": "Wǒmen shì chángqī hézuò kèhù, rúguǒ shùliàng zēngjiā dào yíwàn jiàn, hái néng zài gěi diǎn zhékòu ma?", "vi": "Chúng tôi là khách hàng hợp tác lâu dài, nếu tăng số lượng lên 10.000 chiếc thì có thể giảm giá thêm chút không?", "segs": ["我们", "是", "长期", "合作", "客户", "，", "如果", "数量", "增加", "到", "一万", "件", "，", "还", "能", "再", "给", "点", "折扣", "吗", "？"] },
+      { "spk": "王总 (Xưởng)", "side": "l", "zh": "一万件可以按八块算，付款方式是预付百分之三十定金，出货前付清尾款。", "py": "Yíwàn jiàn kěyǐ àn bā kuài suàn, fùkuǎn fāngshì shì yùfù bǎifēnzhī sānshí dìngjīn, chūhuò qián fùqīng wěikuǎn.", "vi": "10.000 chiếc có thể tính 8 tệ, phương thức thanh toán là đặt cọc trước 30%, thanh toán hết phần còn lại trước khi xuất hàng.", "segs": ["一万", "件", "可以", "按", "八块", "算", "，", "付款", "方式", "是", "预付", "百分之三十", "定金", "，", "出货", "前", "付清", "尾款", "。"] },
+      { "spk": "陈经理 (VN)", "side": "r", "zh": "价格可以接受。请问收到定金后，交货期大概需要多少天？", "py": "Jiàgé kěyǐ jiēshòu. Qǐngwèn shōudào dìngjīn hòu, jiāohuòqī dàgài xūyào duōshao tiān?", "vi": "Mức giá này chấp nhận được. Xin hỏi sau khi nhận tiền cọc, thời gian giao hàng khoảng bao nhiêu ngày?", "segs": ["价格", "可以", "接受", "。", "请问", "收到", "定金", "后", "，", "交货期", "大概", "需要", "多少", "天", "？"] },
+      { "spk": "王总 (Xưởng)", "side": "l", "zh": "生产需要十五天左右，确认样品没问题后我们马上安排签合同。", "py": "Shēngchǎn xūyào shíwǔ tiān zuǒyòu, quèrèn yàngpǐn méi wèntí hòu wǒmen mǎshàng ānpái qiān hétong.", "vi": "Sản xuất cần khoảng 15 ngày, sau khi xác nhận hàng mẫu không có vấn đề gì bên tôi sẽ lập tức sắp xếp ký hợp đồng.", "segs": ["生产", "需要", "十五天", "左右", "，", "确认", "样品", "没问题", "后", "我们", "马上", "安排", "签", "合同", "。"] }
+    ],
+    "qs": [
+      { "q": "Nếu đặt 10.000 chiếc thì đơn giá giảm xuống còn bao nhiêu?", "opts": ["8,5 tệ", "8 tệ", "7,5 tệ"], "ans": 1, "exp": "Sếp Vương chốt: 一万件可以按八块算 (8 tệ/chiếc)." },
+      { "q": "Phương thức thanh toán của xưởng là gì?", "opts": ["Trả 100% trước", "Đặt cọc 30%, trả phần còn lại trước khi xuất hàng", "Giao hàng xong mới trả"], "ans": 1, "exp": "Đoạn 4: 预付百分之三十定金，出货前付清尾款." },
+      { "q": "Cụm từ 交货期 (jiāohuòqī) nghĩa là gì?", "opts": ["Chi phí vận chuyển", "Thời hạn giao hàng", "Hóa đơn thuế"], "ans": 1, "exp": "交货期 = giao hóa kỳ (thời gian/kỳ hạn giao hàng)." }
+    ]
+  },
+  {
+    "id": "bct-story-don-hang-gap",
+    "lv": "BCT (A)",
+    "kind": "story",
+    "title": "Xử lý đơn hàng gấp trước ngày xuất xưởng",
+    "zhTitle": "紧急订单的处理",
+    "summary": "Kinh nghiệm phối hợp với bộ phận kho và khách hàng khi phát hiện sai lệch bao bì trước ngày giao.",
+    "mins": 4,
+    "lines": [
+      { "zh": "本周三上午，仓库检查货物时突然发现，一批准备出口的零件贴错了标签。", "py": "Běn zhōusān shàngwǔ, cāngkù jiǎnchá huòwù shí tūrán fāxiàn, yì pī zhǔnbèi chūkǒu de língjiàn tiē cuò le biāoqiān.", "vi": "Sáng thứ Tư tuần này, khi kiểm tra hàng hóa, bộ phận kho bất ngờ phát hiện một lô linh kiện chuẩn bị xuất khẩu bị dán nhầm tem nhãn.", "segs": ["本", "周三", "上午", "，", "仓库", "检查", "货物", "时", "突然", "发现", "，", "一批", "准备", "出口", "的", "零件", "贴", "错", "了", "标签", "。"] },
+      { "zh": "按照合同规定，这批货必须在周五下午五点前送到港口。", "py": "Ànzhào hétong guīdìng, zhè pī huò bìxū zài zhōuwǔ xiàwǔ wǔ diǎn qián sòng dào gǎngkǒu.", "vi": "Theo quy định hợp đồng, lô hàng này bắt buộc phải giao tới cảng trước 5 giờ chiều thứ Sáu.", "segs": ["按照", "合同", "规定", "，", "这批", "货", "必须", "在", "周五", "下午", "五点", "前", "送", "到", "港口", "。"] },
+      { "zh": "接到通知后，主管立刻召开紧急会议，安排采购部加急重印新标签。", "py": "Jiēdào tōngzhī hòu, zhǔguǎn lìkè zhàokāi jǐnjí huìyì, ānpái cǎigòubù jiājí chóngyìn xīn biāoqiān.", "vi": "Ngay khi nhận thông báo, quản lý lập tức mở cuộc họp khẩn, phân công phòng thu mua in gấp tem nhãn mới.", "segs": ["接到", "通知", "后", "，", "主管", "立刻", "召开", "紧急", "会议", "，", "安排", "采购部", "加急", "重印", "新", "标签", "。"] },
+      { "zh": "同时，我主动给客户发了邮件说明情况，并承诺绝不推迟交货时间。", "py": "Tóngshí, wǒ zhǔdòng gěi kèhù fā le yóujiàn shuōmíng qíngkuàng, bìng chéngnuò jué bù tuīchí jiāohuò shíjiān.", "vi": "Đồng thời, tôi chủ động gửi email cho khách hàng giải thích tình hình và cam kết tuyệt đối không lùi lịch giao hàng.", "segs": ["同时", "，", "我", "主动", "给", "客户", "发", "了", "邮件", "说明", "情况", "，", "并", "承诺", "绝不", "推迟", "交货", "时间", "。"] },
+      { "zh": "在大家加班配合下，货物终于按时通过验收并顺利装船，客户对我们的效率非常满意。", "py": "Zài dàjiā jiābān pèihé xià, huòwù zhōngyú ànshí tōngguò yànshōu bìng shùnlì zhuāngchuán, kèhù duì wǒmen de xiàolǜ fēicháng mǎnyì.", "vi": "Nhờ mọi người tăng ca phối hợp, lô hàng cuối cùng đã qua nghiệm thu đúng hạn và lên tàu suôn sẻ, khách hàng rất hài lòng với hiệu suất của chúng tôi.", "segs": ["在", "大家", "加班", "配合", "下", "，", "货物", "终于", "按时", "通过", "验收", "并", "顺利", "装船", "，", "客户", "对", "我们", "的", "效率", "非常", "满意", "。"] }
+    ],
+    "qs": [
+      { "q": "Bộ phận kho đã phát hiện sự cố gì vào sáng thứ Tư?", "opts": ["Thiếu số lượng hàng", "Dán nhầm tem nhãn trên lô linh kiện", "Xe vận chuyển bị hỏng"], "ans": 1, "exp": "Đoạn 1: 一批准备出口的零件贴错了标签." },
+      { "q": "Nhân vật “tôi” đã làm gì để giữ uy tín với khách hàng?", "opts": ["Giấu không báo khách", "Chủ động gửi email giải thích và cam kết không giao trễ", "Hủy hợp đồng"], "ans": 1, "exp": "Đoạn 4: 主动给客户发了邮件说明情况，并承诺绝不推迟交货时间." },
+      { "q": "Từ 验收 (yànshōu) trong câu cuối nghĩa là gì?", "opts": ["Nghiệm thu, kiểm tra nhận hàng", "Ký gửi", "Giảm giá"], "ans": 0, "exp": "验收 = nghiệm thu (kiểm tra chất lượng trước khi nhận/xuất hàng)." }
+    ]
+  }
+]

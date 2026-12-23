@@ -279,9 +279,44 @@
     }
   }
 
+  function placeAt(code, manNo = 1, seedPrev = true) {
+    const g = st(), t = track();
+    if (!t) return;
+    if (code <= 0) {
+      g.intro = { m: 0, done: {} };
+      savePos({ m: 0, sub: 1, b: 0 });
+      return;
+    }
+    g.intro.m = INTRO_MANS.length;
+    const L = t.levels[Math.min(code - 1, t.levels.length - 1)];
+    if (!L || !L.mans.length) return;
+    const targetMan = L.mans[Math.max(0, Math.min(manNo - 1, L.mans.length - 1))];
+    if (seedPrev) {
+      // Rải lịch ôn SRS nhẹ nhàng (từ 2 đến 14 ngày tới) cho vốn từ các màn trước đó để tránh dồn ứ ngày đầu
+      const prevWords = t.flat.slice(0, targetMan.g).flatMap(m => m.words);
+      const base = now();
+      prevWords.forEach((w, idx) => {
+        if (!mem(w.hz)) {
+          const offsetDays = 2 + (idx % 13);
+          const dueAt = base + offsetDays * DAY;
+          g.mem[w.hz] = { l: 3, d: dueAt };
+          S.wordMemory[w.hz] = { box: 2, due: fmtDate(new Date(dueAt)), dueAt };
+        }
+      });
+    }
+    if (targetMan.g >= t.core) {
+      g.pos[g.std] = { m: t.core, sub: 1, b: 0 };
+      g.pos[`${g.std}+${sectKey()}`] = { m: targetMan.g, sub: 1, b: 0 };
+      save();
+    } else {
+      savePos({ m: targetMan.g, sub: 1, b: 0 });
+    }
+    if (typeof updateBadge === 'function') updateBadge();
+  }
+
   window.JOURNEY_APP = {
     load, ready: () => !!DATA, track, pos, st, mem, isDue, manState, manStars, manStarted, dueWordsOf, dueMans, blocked, manOf, label, href,
-    learned, known, promote, keep, drop, savePos, finishMan, skipTo,
+    learned, known, promote, keep, drop, savePos, finishMan, skipTo, placeAt,
     INTRO_MANS, introActive, introState, finishIntro, skipIntro,
     PREVIEW, IV, MEM_NAMES, SUB_NAMES, ROMAN, BLOCK_AT, nextDueAt,
   };
@@ -489,7 +524,7 @@
         <div class="hj-stats"><span class="hj-pill" title="Chuỗi ngày học">🔥 ${streakNow}</span><span class="hj-pill" title="Tổng sao (mỗi màn tối đa 6)">⭐ ${got}</span></div></header>
       <h1 class="sr-only">Hành trình ${T.name}: ${inIntro ? 'Nhập môn Pinyin' : `cấp ${lv.roman} (HSK ${lv.code})`}</h1>
       <div class="hj-std" role="group" aria-label="Chọn chuẩn HSK">${Object.entries(STDS).map(([k, n]) => `<button data-std="${k}" aria-pressed="${g.std === k}">${n}</button>`).join('')}</div>
-      ${inIntro ? `<div class="hj-duebar calm">👋 Mới học tiếng Trung? Học 4 màn Pinyin & nét chữ bên dưới trước — hoặc <button class="hj-inline-link" data-jh="skip-intro">bỏ qua vào thẳng HSK 1 →</button></div>`
+      ${inIntro ? `<div class="hj-duebar calm">👋 Mới học tiếng Trung? Học 4 màn Pinyin & nét chữ bên dưới — hoặc <button class="hj-inline-link" data-jh="skip-intro">vào thẳng HSK 1</button> · <a class="hj-inline-link" href="#/dauvao">🎯 Kiểm tra trình độ (3 phút) →</a></div>`
         : dues.length ? `<a class="hj-duebar ${block ? 'block' : ''}" href="#/on/${href(firstDue)}">⏰ ${dues.length} màn đến hạn ôn${block ? ' · phải ôn trước khi học màn mới' : ` · ôn ${label(firstDue)}`} →</a>`
         : nd < Infinity ? `<p class="hj-duebar calm">Lần ôn tới: ${dueIn(nd)}</p>` : ''}
       <nav class="hj-rail" aria-label="Chọn chặng">${tiers.slice().reverse().map(X => `<button data-lv="${X.i}" class="${X.i === open ? 'on' : ''} ${lvState(X.i)} ${X.kind === 'intro' ? 'world' : X.kind}" title="${X.kind === 'intro' ? '0 · Nhập môn Pinyin & Nét chữ' : X.kind === 'world' ? `${X.l.roman} · ${X.l.tag}` : X.name}">${X.kind === 'intro' ? '拼' : X.kind === 'world' ? (X.l.isBct ? '商' : X.l.roman) : X.seal}</button>`).join('')}</nav>
@@ -514,6 +549,8 @@
 
   function viewMore() {
     const items = [
+      ['#/doc', '藏', 'Tàng Kinh Các · Bài đọc ngắn', '10 truyện & đoạn chat WeChat HSK 1–4, BCT (chạm tra từ)'],
+      ['#/thithu', '考', 'Kiểm tra đầu vào & Đề thi thử', 'Xếp lớp thích ứng 3 phút · Thi thử Nghe – Đọc – Viết'],
       ['#/nhapmon/1', '拼', 'Nhập môn Pinyin & Nét chữ', '4 thanh, ü, bật hơi, zh/ch/sh, biến điệu'],
       ['#/alphabet', '表', 'Bảng ghép âm Pinyin', 'Thanh mẫu × vận mẫu bấm để nghe 4 thanh'],
       ['#/roadmap/grammar/1', '法', 'Ngữ pháp HSK 1–6', 'Giải thích cấu trúc, ví dụ và bài tập 3 mức'],
@@ -632,6 +669,6 @@
   navKey = h => !h || /^(hoc|on|nhay|nhapmon)\//.test(h) ? 'home'
     : /^tools\/dict/.test(h) ? 'dict'
     : /^review/.test(h) ? 'review'
-    : /^(practice|tools|quiz\/deck)/.test(h) ? 'practice'
+    : /^(practice|tools|quiz\/deck|dauvao|thithu|doc)/.test(h) ? 'practice'
     : 'them';
 })();
