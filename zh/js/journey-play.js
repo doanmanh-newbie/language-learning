@@ -1,13 +1,12 @@
 /* =========================================================
-   HánFlash — Trình học Saga map (~5–6 phút/màn, 4 bước cân bằng):
+   HánFlash — Trình học Saga map (~4–5 phút/màn, 3 bước cân bằng):
      • Chặng 0 Nhập môn (#/nhapmon/<1..4>): 4 màn Pinyin, thanh điệu, biến điệu & cầm bút viết 5 chữ cơ bản.
-     • Màn từ vựng (#/hoc/<cấp>-<màn>) — 4 bước ("Học theo từng nét"):
+     • Màn từ vựng (#/hoc/<cấp>-<màn>) — 3 bước trọng tâm (Từ vựng · Nghe · Đặt câu & Nói):
          N.1 Từ vựng: nhóm 5 từ — xem thẻ (có biến điệu, mẹo ngữ pháp, bộ thủ, chạm tra từ trong câu, nghe chậm 🐢)
              → 2 vòng luyện súc tích (Vòng 1 Nhận diện: nghĩa + nghe · Vòng 2 Vận dụng: chọn chữ + điền câu).
              Sai từ nào chỉ ôn & kiểm tra lại đúng từ đó; chọn đúng tự qua câu mượt (bật/tắt được).
-         N.2 Tập viết nét: tập viết 3–4 chữ Hán trọng tâm bằng HanziWriter (tô mẫu / tự viết).
-         N.3 Nghe chép & dịch: 5 câu gõ Pinyin + 5 câu nghe chọn bản dịch.
-         N.4 Đặt câu: 5 câu tiêu biểu xếp ô chữ theo lộ trình từ đã học (i + 1).
+         N.2 Nghe hiểu & Pinyin: 3 câu gõ Pinyin + 2 câu nghe câu chọn từ khóa + 5 câu nghe chọn bản dịch.
+         N.3 Đặt câu & Luyện nói: xếp ô chữ (có 1–2 ô gây nhiễu) + dịch ngược Việt→Trung (HSK 3–4/BCT) + nhại câu bằng micro.
      • Ôn màn (#/on/<cấp>-<màn>).
    ========================================================= */
 (function () {
@@ -15,9 +14,12 @@
   if (!J) return;
   let P = null;
   let activeWriter = null;
+  let activeSR = null;
   let autoTimer = null;
-  const DRAFT_KEY = 'hanflash_saga_draft_v1';
+  const JP_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const DRAFT_KEY = 'hanflash_saga_draft_v3';
 
+  const stopSR = () => { if (activeSR) { try { activeSR.abort(); } catch (e) {} activeSR = null; } };
   const cancelAuto = () => { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } };
   const autoOn = () => !(S && S.settings && S.settings.autoNext === false);
   function scheduleAuto(fn) {
@@ -27,7 +29,7 @@
       autoTimer = null;
       if ($('#modal') && !$('#modal').hidden) return; // đang mở popup tra từ thì không tự nhảy câu
       fn();
-    }, 760);
+    }, 1250);
   }
 
   const draftId = () => P && P.mode === 'learn' && !P.preview && P.m
@@ -50,8 +52,6 @@
           retest: P.retest ? P.retest.map(byHz) : [],
           q: P.q ? P.q.map(x => [x.kind, x.w.hz]) : null,
         });
-      } else if (P.sub === 2) {
-        Object.assign(d, { wMode: P.wMode || 'trace', writes: P.writes ? P.writes.map(x => x.c) : [] });
       } else {
         Object.assign(d, { total: P.total || 0, okCount: P.okCount || 0, q: P.q ? P.q.map(x => [x.kind, x.w.hz]) : [] });
       }
@@ -132,10 +132,10 @@
   function wordCard(w) {
     const showHv = !(S && S.settings && S.settings.hanviet === false) || (P && P.showHv);
     const showPyEx = !(S && S.settings && S.settings.pinyin === false);
-    return `<div class="jp-card sg-card"><div class="jp-hz hz">${esc(w.hz)}</div>
-      ${pyLine(w.py, w.hz)}
-      ${w.hv ? (showHv ? `<div class="sg-hv">Hán Việt: ${esc(w.hv)}</div>` : `<button type="button" class="sg-hv-btn" data-jp="reveal-hv">Hiện âm Hán Việt</button>`) : ''}
-      <div class="jp-vi">${esc(w.vi)}</div>
+    const hero = typeof twinWordHTML === 'function'
+      ? twinWordHTML(w, { full: true, showHv, revealHvAct: 'reveal-hv', spkHTML: spkPair(w.hz) })
+      : `<div class="jp-hz hz">${esc(w.hz)}</div>${pyLine(w.py, w.hz)}<div class="jp-vi">${esc(w.vi)}</div>`;
+    return `<div class="jp-card sg-card">${hero}
       ${w.tip ? `<div class="sg-tip">💡 ${esc(w.tip)}</div>` : ''}
       ${charChipsHTML(w.hz)}
       ${w.s ? `<div class="sg-ex"><div class="hz">${clickableSent(w.s)} ${spkPair(w.s.zh)}</div>${showPyEx ? `<small>${esc(w.s.py)}</small>` : ''}<small>${esc(w.s.vi || w.s.en)}</small></div>` : ''}</div>`;
@@ -241,7 +241,7 @@
   }
 
   /* =========================================================
-     MÀN TỪ VỰNG CHÍNH (#/hoc/<cấp>-<màn>) — 4 BƯỚC TINH GỌN
+     MÀN TỪ VỰNG CHÍNH (#/hoc/<cấp>-<màn>) — 3 BƯỚC TINH GỌN
      ========================================================= */
   function startLearn(code, no) {
     cancelAuto();
@@ -259,29 +259,7 @@
     enterSub();
   }
 
-  function pickWriteChars(m, skippedKnown) {
-    const seen = new Set(), cands = [];
-    for (const w of m.words) {
-      if (skippedKnown && skippedKnown.has(w.hz)) continue;
-      for (const c of w.hz) {
-        if (!HAN_CH.test(c) || seen.has(c)) continue;
-        seen.add(c);
-        const o = (typeof CHARS !== 'undefined' && CHARS[c]) || {};
-        cands.push({
-          c,
-          py: o.py || ([...w.hz].length === 1 ? w.py : ''),
-          hv: o.hv || ([...w.hz].length === 1 ? w.hv : ''),
-          vi: (o.vi || w.vs || '').split(/[;；]/)[0],
-          word: w,
-          fresh: !(S.charMemory && S.charMemory[c]) ? 0 : 1,
-        });
-      }
-    }
-    cands.sort((a, b) => a.fresh - b.fresh);
-    return cands.slice(0, 4);
-  }
-
-  /* Ưu tiên chọn những từ người học chưa bấm "Đã biết" cho Bước N.3 và N.4 để bài gọn ~5–6 phút */
+  /* Ưu tiên chọn những từ người học chưa bấm "Đã biết" cho Bước N.2 và N.3 để bài gọn ~4–5 phút */
   function activeFirst(words, skippedKnown, limit) {
     const fresh = words.filter(w => !(skippedKnown && skippedKnown.has(w.hz)));
     const kn = words.filter(w => skippedKnown && skippedKnown.has(w.hz));
@@ -290,6 +268,7 @@
 
   function enterSub() {
     cancelAuto();
+    stopSR();
     window.scrollTo(0, 0);
     activeWriter = null;
     const d = loadDraft();
@@ -318,15 +297,6 @@
       }
       return startBatch();
     }
-    if (P.sub === 2) {
-      const allWrites = pickWriteChars(P.m, P.skippedKnown);
-      P.writes = d && Array.isArray(d.writes) && d.writes.length
-        ? d.writes.map(c => allWrites.find(x => x.c === c)).filter(Boolean) : allWrites;
-      if (!P.writes.length) return nextSub();
-      P.i = d && d.i > 0 && d.i < P.writes.length ? d.i : 0;
-      P.wMode = (d && d.wMode) || 'trace'; P.wDone = false;
-      draw(); mountWriter(); return;
-    }
     if (d && Array.isArray(d.q) && d.i > 0 && d.i < d.q.length) {
       const wmap = wordMapOf(P.m);
       const qs = d.q.map(([kind, hz]) => wmap.has(hz) ? { kind, w: wmap.get(hz) } : null).filter(Boolean);
@@ -335,17 +305,34 @@
         resetQ(); draw(); autoplay(); return;
       }
     }
-    if (P.sub === 3) {
-      // 5 câu gõ Pinyin + 5 câu nghe chọn bản dịch (= 10 câu chọn lọc thay vì 20–30 câu)
-      const dictPool = activeFirst(P.m.words, P.skippedKnown, Math.min(5, P.m.words.length));
+    if (P.sub === 2) {
+      // Bước N.2: 3 câu gõ Pinyin + 2 câu nghe câu chọn từ khóa + 5 câu nghe chọn bản dịch (= 10 câu)
+      const pickUnused = (cands, used, limit) => {
+        const rest = cands.filter(w => !used.includes(w));
+        const dup = cands.filter(w => used.includes(w));
+        return [...shuffle(rest), ...shuffle(dup)].slice(0, Math.min(limit, cands.length));
+      };
+      const dictPool = activeFirst(P.m.words, P.skippedKnown, Math.min(3, P.m.words.length));
+      const lcCands = P.m.words.filter(w => w.s && w.s.zh && w.s.zh.includes(w.hz));
+      const lcPool = pickUnused(lcCands, dictPool, 2);
       const trCands = P.m.words.filter(w => w.s && w.s.vi);
-      const trRest = trCands.filter(w => !dictPool.includes(w));
-      const trPool = [...shuffle(trRest), ...shuffle(trCands.filter(w => dictPool.includes(w)))].slice(0, Math.min(5, trCands.length));
-      P.q = [...dictPool.map(w => ({ kind: 'dict', w })), ...trPool.map(w => ({ kind: 'tr', w }))];
+      const trPool = pickUnused(trCands, [...dictPool, ...lcPool], 5);
+      P.q = [
+        ...dictPool.map(w => ({ kind: 'dict', w })),
+        ...lcPool.map(w => ({ kind: 'listen-cloze', w })),
+        ...trPool.map(w => ({ kind: 'tr', w })),
+      ];
     } else {
-      // 5 câu xếp gạch tiêu biểu nhất
+      // Bước N.3: HSK 1–2 xếp ô chữ có nhiễu; HSK 3–4 & BCT thêm 2 câu dịch ngược Việt → Trung; tất cả kèm luyện nói
       const ordCands = P.m.words.filter(w => w.s && w.s.vi && w.s.tiles.length >= 2);
-      P.q = activeFirst(ordCands, P.skippedKnown, Math.min(5, ordCands.length)).map(w => ({ kind: 'order', w }));
+      const picked = activeFirst(ordCands, P.skippedKnown, Math.min(5, ordCands.length));
+      const isAdv = !!(P.m.lv && (P.m.lv.isBct || P.m.lv.code >= 3));
+      const trZhCount = isAdv && picked.length >= 3 ? 2 : 0;
+      const ordCount = picked.length - trZhCount;
+      P.q = [
+        ...picked.slice(0, ordCount).map(w => ({ kind: 'order', w })),
+        ...picked.slice(ordCount).map(w => ({ kind: 'tr-zh', w })),
+      ];
     }
     P.i = 0; P.total = P.q.length; P.okCount = 0;
     if (!P.q.length) return nextSub();
@@ -480,21 +467,148 @@
     startBatch();
   }
 
-  /* ---------- Câu hỏi chung ---------- */
-  function resetQ() { cancelAuto(); Object.assign(P, { picked: null, opts: null, typed: '', msg: '', done: false, shown: false, built: [], pool: null, showHv: false }); }
+  /* ---------- Câu hỏi chung & Luyện nói nhại câu ---------- */
+  function resetQ() {
+    cancelAuto();
+    stopSR();
+    Object.assign(P, { picked: null, opts: null, typed: '', msg: '', done: false, shown: false, built: [], pool: null, distCount: 0, showHv: false, sr: null, srListening: false, srBonus: false });
+  }
   const levelWords = () => uniq([...P.m.words, ...P.m.lv.mans.flatMap(m => m.words)]);
+  function makeOrderPool(w) {
+    const base = w.s.tiles.map((t, i) => ({ t, i, dist: false }));
+    const existing = new Set(w.s.tiles);
+    const numDist = w.s.tiles.length >= 4 ? 2 : 1;
+    const cands = shuffle([...P.m.words, ...levelWords()]).filter(x => x.hz && x.hz.length <= 2 && !existing.has(x.hz) && !w.s.zh.includes(x.hz));
+    const dists = [];
+    for (const x of cands) {
+      if (dists.length >= numDist) break;
+      if (dists.some(d => d.t === x.hz)) continue;
+      dists.push({ t: x.hz, i: base.length + dists.length, dist: true });
+    }
+    const all = [...base, ...dists];
+    let s = shuffle(all);
+    for (let n = 0; n < 5 && s.slice(0, base.length).every((x, i) => !x.dist && x.i === i); n++) s = shuffle(all);
+    P.distCount = dists.length;
+    return s;
+  }
+  function normPyLetters(str) {
+    const raw = String(str || '').normalize('NFC').toLowerCase().replace(/u:/g, 'v').replace(/ü/g, 'v');
+    const stripped = typeof stripTone === 'function' ? raw.split(/\s+/).map(s => stripTone(s)).join('') : raw;
+    return stripped.replace(/[^a-z]/g, '');
+  }
+  function checkTranslateZh(input, w) {
+    const raw = String(input || '').trim();
+    const s = w && w.s;
+    if (!raw || !s) return false;
+    const han = typeof hanOnly === 'function' ? hanOnly : x => [...String(x)].filter(c => HAN_CH.test(c)).join('');
+    const hIn = han(raw), hT = han(s.zh);
+    const hasKwHan = !!(w.hz && hIn.includes(han(w.hz)));
+    if (hIn.length >= 2 && hT.length && typeof lcs === 'function') {
+      const sc = lcs(hT, hIn) / hT.length;
+      const minSc = hasKwHan ? 0.65 : 0.72;
+      if (sc >= minSc && hIn.length <= Math.ceil(hT.length * 1.6)) return true;
+    }
+    const pIn = normPyLetters(raw), pT = normPyLetters(s.py);
+    const kwPy = normPyLetters(w.py);
+    const hasKwPy = !!(kwPy && pIn.includes(kwPy));
+    if (pIn.length >= 3 && pT.length && typeof lcs === 'function') {
+      const sc = lcs(pT, pIn) / pT.length;
+      const minSc = hasKwPy ? 0.68 : 0.78;
+      if (sc >= minSc && pIn.length <= Math.ceil(pT.length * 1.4)) return true;
+    }
+    return false;
+  }
+  function speakBoxHTML(targetZh) {
+    if (!JP_SR) {
+      return `<div class="sg-speak-box"><div class="sg-speak-head"><span>🗣️ Đọc to câu trên 1 lần theo mẫu để luyện phản xạ miệng</span>${spkPair(targetZh)}</div></div>`;
+    }
+    const han = typeof hanOnly === 'function' ? hanOnly : x => [...String(x)].filter(c => HAN_CH.test(c)).join('');
+    let resHTML = '';
+    if (P.srListening) {
+      resHTML = `<p class="sg-speak-stat listening">🎙 Đang nghe… hãy đọc to câu trên bằng tiếng Trung</p>`;
+    } else if (P.sr) {
+      const t = han(targetZh), h = han(P.sr.heard);
+      const marked = [...t].map(c => `<span class="${h.includes(c) ? 'ok-c' : 'bad-c'}">${esc(c)}</span>`).join('');
+      const pctNum = Math.round(P.sr.score * 100);
+      const tag = P.sr.score >= 0.75 ? '✓ Rất rõ!' : P.sr.score >= 0.5 ? '△ Khá tốt' : 'Thử đọc lại chậm hơn nhé';
+      resHTML = `<div class="sg-speak-res ${P.sr.score >= 0.7 ? 'ok' : 'warn'}">
+        <div class="sg-speak-score"><b>${tag} · ${pctNum}%</b>${P.srBonus ? '<span class="sg-xp">+3 XP</span>' : ''}</div>
+        <div class="sg-speak-chars hz">${marked}</div>
+        <small>Máy nghe: <span class="hz">${esc(P.sr.heard || '(chưa nghe rõ)')}</span></small>
+      </div>`;
+    }
+    return `<div class="sg-speak-box">
+      <div class="sg-speak-head">
+        <span>🎤 Luyện nói nhanh: đọc to câu vừa hoàn thành</span>
+        <button type="button" class="sg-mic-pill ${P.srListening ? 'on' : ''}" data-jp="speak-check">${P.srListening ? '⏹ Dừng' : P.sr ? '🎤 Đọc lại' : '🎤 Đọc to'}</button>
+      </div>
+      ${resHTML}
+    </div>`;
+  }
+  function startSpeakCheck(targetZh, onTranscript) {
+    if (!JP_SR) { toast('Trình duyệt chưa hỗ trợ nhận diện giọng nói'); return; }
+    if (activeSR) { stopSR(); P.srListening = false; draw(); return; }
+    stopAudio();
+    const r = new JP_SR();
+    r.lang = 'zh-CN';
+    r.interimResults = false;
+    r.maxAlternatives = 3;
+    activeSR = r;
+    P.srListening = true;
+    draw();
+    r.onresult = e => {
+      if (activeSR === r) activeSR = null;
+      if (!P) return;
+      P.srListening = false;
+      const alts = [...e.results[0]].map(a => a.transcript);
+      if (onTranscript) { onTranscript(alts); return; }
+      const han = typeof hanOnly === 'function' ? hanOnly : x => [...String(x)].filter(c => HAN_CH.test(c)).join('');
+      const t = han(targetZh);
+      let best = alts[0] || '', sc = 0;
+      if (typeof lcs === 'function' && t.length) {
+        alts.forEach(a => { const s = lcs(t, han(a)) / t.length; if (s > sc) { sc = s; best = a; } });
+      }
+      P.sr = { heard: best, score: sc };
+      if (sc >= 0.7 && !P.srBonus) {
+        P.srBonus = true;
+        S.units = S.units || {};
+        S.units.speakOk = (S.units.speakOk || 0) + 1;
+        study(3); save();
+      }
+      draw();
+    };
+    r.onerror = ev => {
+      if (activeSR === r) activeSR = null;
+      if (!P) return;
+      P.srListening = false;
+      if (ev.error === 'not-allowed') toast('Hãy cấp quyền micro cho trình duyệt để luyện nói');
+      else if (ev.error !== 'aborted') toast('Chưa nghe rõ — bấm 🎤 để thử lại nhé');
+      draw();
+    };
+    r.onend = () => {
+      if (activeSR === r) activeSR = null;
+      if (P && P.srListening) { P.srListening = false; draw(); }
+    };
+    try { r.start(); } catch (e) { activeSR = null; P.srListening = false; toast('Không mở được micro'); draw(); }
+  }
   function makeOpts(q) {
     const w = q.w;
     if (q.kind === 'tr') {
       const seen = new Set([w.s.vi]), out = [];
-      for (const x of shuffle(levelWords())) { if (out.length >= 2) break; if (x.s && x.s.vi && !seen.has(x.s.vi)) { seen.add(x.s.vi); out.push(x); } }
+      for (const x of shuffle(levelWords())) { if (out.length >= 3) break; if (x.s && x.s.vi && !seen.has(x.s.vi)) { seen.add(x.s.vi); out.push(x); } }
       return shuffle([w, ...out]);
     }
-    const seenHz = new Set([w.hz]), seenVs = new Set([w.vs]), out = [];
+    const seenHz = new Set([w.hz]), seenVs = new Set([w.vs]), seenPy = new Set([w.py]), out = [];
     const near = shuffle(P.m.words.filter(x => x.hz !== w.hz)), far = shuffle(levelWords().filter(x => x.hz !== w.hz));
     for (const x of [...near, ...far]) {
-      if (out.length >= 2) break;
-      if (!seenHz.has(x.hz) && !seenVs.has(x.vs)) { seenHz.add(x.hz); seenVs.add(x.vs); out.push(x); }
+      if (out.length >= 3) break;
+      if (!seenHz.has(x.hz) && !seenVs.has(x.vs) && !seenPy.has(x.py)) { seenHz.add(x.hz); seenVs.add(x.vs); seenPy.add(x.py); out.push(x); }
+    }
+    if (out.length < 3) {
+      for (const x of [...near, ...far]) {
+        if (out.length >= 3) break;
+        if (!seenHz.has(x.hz)) { seenHz.add(x.hz); out.push(x); }
+      }
     }
     return shuffle([w, ...out]);
   }
@@ -502,10 +616,10 @@
   function header(title, sub, pct) {
     const m = P.m, nSub = J.SUB_NAMES.length;
     const all = P.mode === 'learn' ? ((P.sub - 1) * 100 + pct) / nSub : pct;
-    const showAuto = !(P.mode === 'learn' && (P.sub === 2 || P.sub === 4 || (P.sub === 1 && P.phase === 'browse')));
+    const showAuto = !(P.mode === 'learn' && (P.sub === 3 || (P.sub === 1 && P.phase === 'browse')));
     const autoBtn = showAuto ? `<button type="button" class="jp-auto ${autoOn() ? 'on' : ''}" data-jp="toggle-auto" title="Tự qua câu khi chọn đúng trắc nghiệm">${autoOn() ? '⚡ Tự qua' : '⏸ Thủ công'}</button>` : '';
     return `<header class="jp-top"><a class="jp-x" href="#/" aria-label="Thoát về Hành trình">✕</a>
-      <div class="jp-tt"><small>${J.label(m)}${m.topic ? ' · ' + esc(m.topic) : ''} · ${m.lv.tag || ('HSK ' + m.lv.code)} · ${m.words.length} từ${P.mode === 'learn' ? ` · bước ${P.sub}/${nSub}` : ''}</small>
+      <div class="jp-tt"><small>${J.label(m)}${m.topic ? ' · ' + esc(m.topic) : ''} · ${m.words.length} từ${P.mode === 'learn' ? ` · bước ${P.sub}/${nSub}` : ''}</small>
       <div class="jt-bar jt-long" role="progressbar" aria-label="Tiến độ màn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(all)}"><i style="width:${all}%"></i></div></div>${autoBtn}</header>
       ${noVoiceBar()}
       <div class="jp-step"><span class="jp-n">${sub}</span><h1>${title}</h1></div>`;
@@ -533,13 +647,10 @@
         : `Vòng ${P.t + 1}/${N1_ROUNDS} (${rNames[P.t]}) · ${P.i + 1}/${P.q.length}`;
       return frame(question(q), subT, `${bi} · ${lbl}`, base + 100 / nb * (.28 + .65 * ((P.t + P.i / Math.max(1, P.q.length)) / N1_ROUNDS)));
     }
-    if (P.sub === 2) {
-      const item = P.writes[P.i];
-      const pct = Math.round(P.i / Math.max(1, P.writes.length) * 100);
-      return frame(writeBodyHTML(item.c, item.py, item.hv, item.vi, item.word, P.i, P.writes.length), subT, `Viết nét ${P.i + 1}/${P.writes.length}`, pct);
-    }
     const pct = Math.round(P.okCount / Math.max(1, P.total) * 100);
-    return frame(question(q), subT, `${Math.min(P.okCount + 1, P.total)}/${P.total}${P.q.length - P.i > P.total - P.okCount ? ' · có câu làm lại' : ''}`, pct);
+    const curNum = Math.max(1, Math.min(P.okCount + (P.done || P.picked != null ? 0 : 1), P.total));
+    const retryTag = P.i >= P.total ? ' · làm lại câu sai' : P.q.length > P.total ? ' · có câu làm lại' : '';
+    return frame(question(q), subT, `${curNum}/${P.total}${retryTag}`, pct);
   }
 
   function question(q, hint) {
@@ -552,37 +663,77 @@
 
     if (k === 'card') return `<p class="jp-hint">Xem lại từ bạn vừa nhầm</p>${wordCard(w)}${btn('Đã nhớ →', 'next')}`;
     if (k === 'dict') {
-      const show = !voice() || P.done;
-      const dHint = voice()
-        ? 'Nghe rồi gõ pinyin + số thanh (vd <b>ni3 hao3</b> · dùng <b>v</b> cho <b>ü</b> · nhận cả biến điệu)'
-        : 'Nhìn chữ & nghĩa rồi gõ pinyin + số thanh (vd <b>ni3 hao3</b> · dùng <b>v</b> cho <b>ü</b>)';
+      const dHint = typeof dictModeHint === 'function' ? dictModeHint(voice()) : 'Nghe rồi gõ pinyin + số thanh';
+      const ph = typeof dictModePlaceholder === 'function' ? dictModePlaceholder() : 'pinyin + số thanh';
+      const modeBar = typeof dictModeBarHTML === 'function' && !P.done ? dictModeBarHTML('jpIn', P.done) : '';
+      const kbd = typeof pinyinKbdHTML === 'function' && !P.done ? pinyinKbdHTML('jpIn', P.done) : '';
+      const dictWidget = P.done && typeof postAnswerDictHTML === 'function'
+        ? postAnswerDictHTML(w, {
+            clickableSentFn: clickableSent, spkPairFn: spkPair,
+            ok: !!P.msgOk,
+            statusTitle: P.msgOk ? '✓ Chính xác!' : '✗ Chưa đúng — câu này sẽ hỏi lại ở cuối lượt',
+            statusSub: !P.msgOk && P.typed ? `Bạn nhập: ${esc(P.typed)}` : '',
+            nextHTML: btn(P.msgOk ? 'Tiếp →' : 'Đã hiểu, tiếp →', 'next', 'jp-btn'),
+          }) : '';
+      const cardInner = `${voice() ? `<div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.hz)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.hz)}</div>` : ''}${!voice() ? `<div class="jp-hz hz">${esc(w.hz)}</div>` : ''}<div class="jp-vi">${esc(w.vs)}</div>`;
       return `<p class="jp-hint">${dHint}</p>
-        <div class="jp-card">${voice() ? `<div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.hz)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.hz)}</div>` : ''}
-          ${show ? `<div class="jp-hz hz">${esc(w.hz)}</div>` : ''}<div class="jp-vi">${esc(w.vs)}</div></div>
-        <form class="jp-form" data-jp-form="dict"><input id="jpIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pinyin + số thanh" aria-label="Pinyin" ${P.done ? 'disabled' : ''} value="${esc(P.typed)}">
-          ${P.done ? '' : '<button class="jp-btn" type="submit">Kiểm tra</button>'}</form>${msg}${next}`;
+        <div class="jp-card">${cardInner}</div>
+        ${modeBar}
+        <form class="jp-form" data-jp-form="dict"><input id="jpIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(ph)}" aria-label="Nhập từ" ${P.done ? 'disabled' : ''} value="${esc(P.typed)}">
+          ${P.done ? '' : '<button class="jp-btn" type="submit">Kiểm tra</button>'}</form>
+        ${kbd}${dictWidget || `${msg}${next}`}`;
     }
     if (k === 'order') {
-      if (!P.pool) { const base = w.s.tiles.map((t, i) => ({ t, i })); let s = shuffle(base); for (let n = 0; n < 5 && s.every((x, i) => x.i === i); n++) s = shuffle(base); P.pool = s; }
+      if (!P.pool) P.pool = makeOrderPool(w);
       const left = P.pool.filter(x => !P.built.includes(x));
-      return `<p class="jp-hint">Xếp các ô thành câu tiếng Trung đúng nghĩa:</p><div class="jp-card"><div class="jp-vi">${esc(w.s.vi)}</div></div>
-        <div class="sg-line" aria-label="Câu của bạn">${P.built.map(x => `<button type="button" class="sg-tile on" data-jp="unpick" data-i="${x.i}" ${P.done ? 'disabled' : ''}>${esc(x.t)}</button>`).join('') || '<span class="sg-ph">Bấm các ô bên dưới theo đúng thứ tự</span>'}</div>
+      const need = w.s.tiles.length;
+      const distHint = P.distCount ? ` <span class="sg-pill-hint">có ${P.distCount} ô gây nhiễu · cần ${need} ô</span>` : '';
+      const orderNext = P.done ? btn(JP_SR && !P.sr ? 'Bỏ qua nói · Tiếp →' : 'Tiếp →', 'next', JP_SR && !P.sr ? 'jp-btn ghost' : 'jp-btn') : '';
+      return `<p class="jp-hint">Xếp các ô thành câu tiếng Trung đúng nghĩa:${distHint}</p><div class="jp-card"><div class="jp-vi">${esc(w.s.vi)}</div></div>
+        <div class="sg-line" aria-label="Câu của bạn">${P.built.map(x => `<button type="button" class="sg-tile on" data-jp="unpick" data-i="${x.i}" ${P.done ? 'disabled' : ''}>${esc(x.t)}</button>`).join('') || `<span class="sg-ph">Chọn ${need} ô đúng thứ tự (bỏ qua ô gây nhiễu)</span>`}</div>
         <div class="sg-pool">${left.map(x => `<button type="button" class="sg-tile" data-jp="tile" data-i="${x.i}" ${P.done ? 'disabled' : ''}>${esc(x.t)}</button>`).join('')}</div>
-        ${P.done ? `<div class="sg-ans"><div class="hz">${clickableSent(w.s)} ${spkPair(w.s.zh)}</div><small>${esc(w.s.py)}</small></div>` : ''}
-        ${msg}${P.done ? next : btn('Kiểm tra', 'check-order', 'jp-btn', left.length ? 'disabled' : '')}`;
+        ${P.done ? `<div class="sg-ans"><div class="hz">${clickableSent(w.s)} ${spkPair(w.s.zh)}</div><small>${esc(w.s.py)}</small></div>${speakBoxHTML(w.s.zh)}` : ''}
+        ${msg}${P.done ? orderNext : btn(`Kiểm tra (${P.built.length}/${need})`, 'check-order', 'jp-btn', P.built.length === need ? '' : 'disabled')}`;
+    }
+    if (k === 'tr-zh') {
+      const trNext = P.done ? btn(JP_SR && !P.sr ? 'Bỏ qua nói · Tiếp →' : 'Tiếp →', 'next', JP_SR && !P.sr ? 'jp-btn ghost' : 'jp-btn') : '';
+      return `<p class="jp-hint">Dịch sang tiếng Trung — gõ chữ Hán, Pinyin${JP_SR ? ' hoặc bấm 🎤 để nói' : ''}</p>
+        <div class="jp-card"><div class="jp-vi">${esc(w.s.vi)}</div>
+          ${P.shown || P.done ? `<div class="mt"><small class="sg-hv">Từ khóa: <b class="hz">${esc(w.hz)}</b> (${pyHTML(w.py)})</small></div>` : `<div class="mt">${btn('💡 Gợi ý từ khóa', 'show', 'sg-hv-btn')}</div>`}
+        </div>
+        <form class="jp-form" data-jp-form="tr-zh">
+          <input id="jpIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ tiếng Trung hoặc Pinyin…" aria-label="Câu tiếng Trung" ${P.done ? 'disabled' : ''} value="${esc(P.typed)}">
+          ${!P.done && JP_SR ? `<button type="button" class="jp-mic-btn ${P.srListening ? 'on' : ''}" data-jp="tr-zh-mic" title="Nói tiếng Trung để điền" aria-label="Nói tiếng Trung">${P.srListening ? '⏹' : '🎤'}</button>` : ''}
+          ${P.done ? '' : '<button class="jp-btn" type="submit">Kiểm tra</button>'}
+        </form>
+        ${P.done ? `<div class="sg-ans"><div class="hz">${clickableSent(w.s)} ${spkPair(w.s.zh)}</div><small>${esc(w.s.py)}</small></div>${speakBoxHTML(w.s.zh)}` : ''}
+        ${msg}${trNext}`;
     }
     if (!P.opts) P.opts = makeOpts(q);
+    const optMode = typeof getOptMode === 'function' ? getOptMode() : 'both';
+    const isWordOpt = k === 'hz' || k === 'listen' || k === 'cloze' || k === 'listen-cloze';
     let prompt = '';
-    if (k === 'mean') prompt = `<p class="jp-hint">${hint || 'Chọn nghĩa đúng'}</p><div class="jp-card"><div class="jp-hz hz">${esc(w.hz)}</div>${pyLine(w.py, w.hz)}</div>`;
-    if (k === 'hz') prompt = `<p class="jp-hint">Chọn chữ Hán đúng với nghĩa</p><div class="jp-card"><div class="jp-vi">${esc(w.vs)}</div>${w.hv ? (showHv ? `<small class="sg-hv">Gợi ý Hán Việt: ${esc(w.hv)}</small>` : `<button type="button" class="sg-hv-btn" data-jp="reveal-hv">Gợi ý Hán Việt</button>`) : ''}</div>`;
+    if (k === 'mean') prompt = `<p class="jp-hint">${hint || 'Chọn nghĩa đúng'}</p><div class="jp-card">${typeof twinWordHTML === 'function' ? twinWordHTML(w, { spkHTML: spkPair(w.hz) }) : `<div class="jp-hz hz">${esc(w.hz)}</div>${pyLine(w.py, w.hz)}`}</div>`;
+    if (k === 'hz') prompt = `<p class="jp-hint">${optMode === 'py' ? 'Chọn Pinyin đúng với nghĩa' : optMode === 'han' ? 'Chọn chữ Hán đúng với nghĩa' : 'Chọn từ đúng với nghĩa'}</p><div class="jp-card"><div class="jp-vi">${esc(w.vs)}</div>${w.hv ? (showHv ? `<small class="sg-hv">Gợi ý Hán Việt: ${esc(w.hv)}</small>` : `<button type="button" class="sg-hv-btn" data-jp="reveal-hv">Gợi ý Hán Việt</button>`) : ''}</div>`;
     if (k === 'cloze') prompt = `<p class="jp-hint">Chọn từ điền vào chỗ trống</p><div class="jp-card"><div class="sg-cloze hz">${answered ? `${clickableSent(w.s)} ${spkPair(w.s.zh)}` : w.s.zh.split(w.hz).map(esc).join('<b class="sg-gap">＿＿</b>')}</div>${w.s.vi ? `<div class="jp-vi sg-sm">${esc(w.s.vi)}</div>` : ''}</div>`;
-    if (k === 'listen') prompt = `<p class="jp-hint">Nghe rồi chọn chữ Hán đúng</p><div class="jp-card"><div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.hz)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.hz)}</div>${answered ? `<div class="mt">${pyHTML(w.py)} · <small>${esc(w.vs)}</small></div>` : ''}</div>`;
+    if (k === 'listen-cloze') prompt = `<p class="jp-hint">${voice() ? 'Nghe câu rồi chọn từ khóa bạn nghe được' : 'Đọc câu rồi chọn từ điền vào chỗ trống'}</p><div class="jp-card">${voice() ? `<div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.s.zh)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.s.zh)}</div>` : ''}
+      ${answered ? `<div class="sg-cloze hz mt">${clickableSent(w.s)}</div><small class="sg-py">${esc(w.s.py)}</small>${w.s.vi ? `<div class="jp-vi sg-sm">${esc(w.s.vi)}</div>` : ''}`
+        : P.shown || !voice() ? `<div class="sg-cloze hz mt">${w.s.zh.split(w.hz).map(esc).join('<b class="sg-gap">＿＿</b>')}</div>`
+        : btn('Hiện câu gợi ý', 'show', 'jp-btn ghost sg-show')}</div>`;
+    if (k === 'listen') prompt = `<p class="jp-hint">${optMode === 'py' ? 'Nghe rồi chọn Pinyin đúng' : optMode === 'han' ? 'Nghe rồi chọn chữ Hán đúng' : 'Nghe rồi chọn từ đúng'}</p><div class="jp-card"><div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.hz)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.hz)}</div></div>`;
     if (k === 'tr') prompt = `<p class="jp-hint">${voice() ? 'Nghe câu rồi chọn bản dịch đúng' : 'Đọc câu tiếng Trung rồi chọn bản dịch đúng'}</p><div class="jp-card">${voice() ? `<div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.s.zh)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.s.zh)}</div>` : ''}
       ${P.shown || answered || !voice() ? `<div class="sg-cloze hz">${clickableSent(w.s)}</div><small class="sg-py">${esc(w.s.py)}</small>` : btn('Hiện chữ', 'show', 'jp-btn ghost sg-show')}</div>`;
-    const text = o => k === 'mean' ? esc(o.vs) : k === 'tr' ? esc(o.s.vi) : `<span class="hz jt-hz">${esc(o.hz)}</span>`;
-    const explainBad = answered && !isRight && k !== 'tr'
-      ? `<p class="jp-msg bad">Đáp án đúng: <b class="hz">${esc(w.hz)}</b> (${pyHTML(w.py)}) — ${esc(w.vs)}</p>` : '';
-    return `${prompt}<div class="jp-opts">${P.opts.map((o, i) => `<button type="button" class="jp-opt ${answered ? (o === w ? 'ok' : i === P.picked ? 'bad' : '') : ''}" data-jp="pick" data-k="${i}" ${answered ? 'disabled' : ''}>${text(o)}</button>`).join('')}</div>${explainBad}${msg}${next}`;
+    const optBar = isWordOpt && typeof optModeBarHTML === 'function' ? optModeBarHTML(answered) : '';
+    const text = o => k === 'mean' ? esc(o.vs) : k === 'tr' ? esc(o.s.vi) : (typeof wordOptHTML === 'function' ? wordOptHTML(o) : `<span class="hz jt-hz">${esc(o.hz)}</span>`);
+    const dictWidget = answered && typeof postAnswerDictHTML === 'function'
+      ? postAnswerDictHTML(w, {
+          clickableSentFn: clickableSent, spkPairFn: spkPair,
+          ok: isRight,
+          statusTitle: isRight ? '✓ Chính xác!' : '✗ Chưa đúng — xem lại từ này nhé',
+          statusSub: !isRight && k === 'tr' && w.s ? `Nghĩa đúng: ${esc(w.s.vi)}` : '',
+          nextHTML: btn(nextLbl, 'next', 'jp-btn'),
+        }) : '';
+    return `${prompt}${optBar}<div class="jp-opts">${P.opts.map((o, i) => `<button type="button" class="jp-opt ${answered ? (o === w ? 'ok' : i === P.picked ? 'bad' : '') : ''}" data-jp="pick" data-k="${i}" ${answered ? 'disabled' : ''}>${text(o)}</button>`).join('')}</div>${dictWidget || `${msg}${next}`}`;
   }
 
   function grade(ok) {
@@ -610,13 +761,14 @@
     const q = P && P.q && P.q[P.i];
     if (!q) return;
     if (q.kind === 'listen' || q.kind === 'dict' || q.kind === 'intro-dict') speak(q.w.hz);
-    if (q.kind === 'tr') speak(q.w.s.zh);
-    if (q.kind === 'dict' || q.kind === 'intro-dict') { const i = $('#jpIn'); i && i.focus(); }
+    if (q.kind === 'tr' || q.kind === 'listen-cloze') speak(q.w.s.zh);
+    if (q.kind === 'dict' || q.kind === 'intro-dict' || q.kind === 'tr-zh') { const i = $('#jpIn'); i && i.focus(); }
   }
   const starRow = m => `<div class="jp-stars sg-stars" aria-label="${J.manStars(m)}/6 sao">${[1, 2, 3, 4, 5, 6].map(k => `<i class="${k <= J.manStars(m) ? 'on' : ''}">★</i>`).join('')}</div>`;
 
   function complete() {
     cancelAuto();
+    stopSR();
     clearDraft();
     const m = P.m, mistakes = P.mistakes;
     J.finishMan(m); study(18);
@@ -679,9 +831,14 @@
   }
 
   /* ---------- Sự kiện ---------- */
+  window.HF_PLAY_REDRAW = prevVal => {
+    if (!P) return;
+    if (typeof prevVal === 'string') P.typed = prevVal;
+    draw();
+  };
   document.addEventListener('click', e => {
-    // Bấm mở tra từ hoặc nghe lại thì huỷ đếm ngược tự chuyển câu để người học xem thoải mái
-    if (e.target.closest('[data-action="word"], [data-speak], [data-speak-slow]')) cancelAuto();
+    // Bấm mở tra từ, nghe lại hoặc chạm vào khung Từ điển thì huỷ đếm ngược tự chuyển câu
+    if (e.target.closest('[data-action], [data-speak], [data-speak-slow], .hf-dict-panel')) cancelAuto();
     const el = e.target.closest('.jp [data-jp]');
     if (!el || !P) return;
     const a = el.dataset.jp, q = P.q && P.q[P.i];
@@ -745,9 +902,25 @@
       if (P.picked != null) return;
       P.picked = +el.dataset.k; const ok = P.opts[P.picked] === q.w;
       grade(ok);
-      if (ok) speak(q.kind === 'tr' ? q.w.s.zh : q.w.hz);
+      speak(q.kind === 'tr' || q.kind === 'listen-cloze' ? q.w.s.zh : q.w.hz);
       draw();
       if (ok) scheduleAuto(() => next());
+      return;
+    }
+    if (a === 'speak-check') {
+      if (q && q.w && q.w.s) startSpeakCheck(q.w.s.zh);
+      return;
+    }
+    if (a === 'tr-zh-mic') {
+      if (q && q.w && q.w.s) {
+        startSpeakCheck(q.w.s.zh, alts => {
+          const best = alts[0] || '';
+          P.typed = best;
+          draw();
+          const inp = $('#jpIn');
+          if (inp) inp.focus();
+        });
+      }
       return;
     }
     if (a === 'tile' || a === 'unpick') {
@@ -764,13 +937,31 @@
   });
 
   document.addEventListener('submit', e => {
+    if (e.target.matches('[data-jp-form="tr-zh"]')) {
+      e.preventDefault();
+      if (!P || P.done) return;
+      stopSR();
+      const q = P.q[P.i], v = ($('#jpIn') || {}).value || '';
+      P.typed = v;
+      if (!v.trim()) return;
+      const ok = checkTranslateZh(v, q.w);
+      P.done = true; P.msgOk = ok;
+      P.msg = ok
+        ? '✓ Chuẩn xác! Hãy đọc to câu mẫu để ghi nhớ phản xạ nói.'
+        : 'Chưa khớp lắm — xem câu mẫu ở trên, đọc theo rồi câu này sẽ hỏi lại ở cuối lượt.';
+      grade(ok);
+      speak(q.w.s.zh); draw();
+      return;
+    }
     if (!e.target.matches('[data-jp-form="dict"]')) return;
     e.preventDefault();
     if (!P || P.done) return;
     const q = P.q[P.i], v = ($('#jpIn') || {}).value || '';
     P.typed = v;
     if (!v.trim()) return;
-    const ok = typeof pinyinMatch === 'function' && pinyinMatch(v, q.w.py, q.w.hz);
+    const ok = typeof matchDictAnswer === 'function'
+      ? matchDictAnswer(v, q.w)
+      : (typeof pinyinMatch === 'function' && pinyinMatch(v, q.w.py, q.w.hz));
     const sp = typeof spokenPy === 'function' ? spokenPy(q.w.py, q.w.hz) : '';
     P.done = true; P.msgOk = ok;
     P.msg = ok
@@ -788,7 +979,7 @@
   document.addEventListener('keydown', e => {
     if (!P || !$('.jp') || ($('#modal') && !$('#modal').hidden)) return;
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^[1-3]$/.test(e.key)) {
+    if (/^[1-4]$/.test(e.key)) {
       const opts = $$('.jp .jp-opt:not(:disabled)');
       const target = opts[+e.key - 1];
       if (target) { e.preventDefault(); target.click(); return; }
@@ -799,7 +990,7 @@
       if (nxt) { e.preventDefault(); nxt.click(); }
     }
   });
-  window.addEventListener('hashchange', cancelAuto);
+  window.addEventListener('hashchange', () => { cancelAuto(); stopSR(); });
 
   window.HF_DEV_PLAY = {
     active: () => !!P,

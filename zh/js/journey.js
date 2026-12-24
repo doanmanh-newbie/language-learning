@@ -11,7 +11,7 @@
   const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
   const IV = [0, 20 * MIN, 10 * HOUR, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
   const MEM_NAMES = ['Chưa học', 'Mới học', 'Biết', 'Gần thuộc', 'Đã thuộc', 'Nhớ dai', 'Không quên'];
-  const SUB_NAMES = ['Từ vựng', 'Tập viết nét', 'Nghe chép & dịch', 'Đặt câu'];
+  const SUB_NAMES = ['Từ vựng', 'Nghe hiểu & Pinyin', 'Đặt câu & Luyện nói'];
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const BLOCK_AT = 4;
   if (/[?&]dev=1(?:&|$)/.test(location.search)) { try { sessionStorage.setItem('hf_dev_mode', '1'); } catch (e) {} }
@@ -253,10 +253,12 @@
       }
       let bp = g.pos[bk];
       if (bp.m < t.core || bp.m > t.flat.length) bp = g.pos[bk] = { m: t.core, sub: 1, b: 0 };
-      if (!bp.sub || bp.sub < 1 || bp.sub > SUB_NAMES.length) bp.sub = 1;
+      if (!bp.sub || bp.sub < 1) bp.sub = 1;
+      else if (bp.sub > SUB_NAMES.length) bp.sub = SUB_NAMES.length;
       return bp;
     }
-    if (!base.sub || base.sub < 1 || base.sub > SUB_NAMES.length) base.sub = 1;
+    if (!base.sub || base.sub < 1) base.sub = 1;
+    else if (base.sub > SUB_NAMES.length) base.sub = SUB_NAMES.length;
     return base;
   }
   const mem = hz => st().mem[hz] || null;

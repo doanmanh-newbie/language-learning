@@ -225,6 +225,238 @@ function pinyinMatch(input, py, hz = '') {
   return forms.has(raw);
 }
 
+/* ---------- 3 chế độ nhập từ (Pinyin+số · Phím Pinyin · Chữ Hán) & Thẻ Từ Song Hành (Option A) ---------- */
+const DICT_MODES = [
+  { id: 'num', label: 'Pinyin + số' },
+  { id: 'kbd', label: 'Phím Pinyin' },
+  { id: 'han', label: 'Chữ Hán' },
+];
+const OPT_MODES = [
+  { id: 'han', label: 'Chữ Hán' },
+  { id: 'py', label: 'Pinyin' },
+  { id: 'both', label: 'Cả 2' },
+];
+function getOptMode() {
+  const m = S && S.settings && S.settings.optDisplay;
+  return (m === 'han' || m === 'py' || m === 'both') ? m : 'both';
+}
+function setOptMode(m) {
+  if (m !== 'han' && m !== 'py' && m !== 'both') return;
+  S.settings = S.settings || {};
+  S.settings.optDisplay = m;
+  save();
+}
+function optModeBarHTML(disabled = false) {
+  const cur = getOptMode();
+  return `<div class="hf-opt-bar" role="group" aria-label="Hiển thị đáp án">
+    <span class="hf-opt-lbl">Hiển thị:</span>
+    ${OPT_MODES.map(x => `<button type="button" class="hf-opt-pill ${cur === x.id ? 'on' : ''}" data-action="opt-mode" data-m="${x.id}" aria-pressed="${cur === x.id}" ${disabled ? 'disabled' : ''}>${esc(x.label)}</button>`).join('')}
+  </div>`;
+}
+function wordOptHTML(o) {
+  const m = getOptMode();
+  if (m === 'han') return `<span class="hz jt-hz">${esc(o.hz)}</span>`;
+  if (m === 'py') return `<span class="hf-opt-py only">${pyHTML(o.py)}</span>`;
+  return `<span class="hf-opt-both"><span class="hz jt-hz">${esc(o.hz)}</span><span class="hf-opt-py">${pyHTML(o.py)}</span></span>`;
+}
+const PY_VOWELS = {
+  a: ['ā', 'á', 'ǎ', 'à'],
+  e: ['ē', 'é', 'ě', 'è'],
+  i: ['ī', 'í', 'ǐ', 'ì'],
+  o: ['ō', 'ó', 'ǒ', 'ò'],
+  u: ['ū', 'ú', 'ǔ', 'ù'],
+  'ü': ['ǖ', 'ǘ', 'ǚ', 'ǜ'],
+};
+let PY_KBD_VOWEL = 'a';
+function getDictMode() {
+  const m = S && S.settings && S.settings.dictInputMode;
+  return (m === 'kbd' || m === 'han' || m === 'num') ? m : 'num';
+}
+function setDictMode(m) {
+  if (m !== 'num' && m !== 'kbd' && m !== 'han') return;
+  S.settings = S.settings || {};
+  S.settings.dictInputMode = m;
+  save();
+}
+function matchDictAnswer(input, w) {
+  const raw = String(input || '').trim();
+  if (!raw || !w) return false;
+  const hIn = [...raw].filter(c => /[\u3400-\u9fff]/.test(c)).join('');
+  const hT = [...String(w.hz || '')].filter(c => /[\u3400-\u9fff]/.test(c)).join('');
+  if (hIn && hT && hIn === hT) return true;
+  if (w.py && pinyinMatch(raw, w.py, w.hz || '')) return true;
+  return false;
+}
+function dictModeHint(hasVoice) {
+  const m = getDictMode();
+  if (m === 'han') return hasVoice
+    ? 'Nghe rồi gõ trực tiếp <b>chữ Hán</b> bằng bộ gõ tiếng Trung (vẫn nhận Pinyin nếu muốn)'
+    : 'Nhìn nghĩa rồi gõ trực tiếp <b>chữ Hán</b> (vd <b>大家</b>)';
+  if (m === 'kbd') return hasVoice
+    ? 'Nghe rồi gõ chữ thường + bấm <b>phím thanh điệu</b> bên dưới để tự gắn dấu (vd gõ <b>da</b> + bấm <b>4ˋ</b> → <b>dà</b>)'
+    : 'Gõ chữ thường + bấm <b>phím thanh điệu</b> bên dưới để gắn dấu Pinyin';
+  return hasVoice
+    ? 'Nghe rồi gõ <b>pinyin + số thanh</b> (vd <b>ni3 hao3</b> · dùng <b>v</b> cho <b>ü</b> · nhận cả biến điệu & chữ Hán)'
+    : 'Nhìn chữ & nghĩa rồi gõ <b>pinyin + số thanh</b> (vd <b>ni3 hao3</b> · dùng <b>v</b> cho <b>ü</b>)';
+}
+function dictModePlaceholder() {
+  const m = getDictMode();
+  if (m === 'han') return 'Gõ chữ Hán (vd: 大家)';
+  if (m === 'kbd') return 'Gõ chữ rồi bấm phím thanh bên dưới…';
+  return 'pinyin + số thanh (vd: da4 jia1)';
+}
+function dictModeBarHTML(targetId, disabled = false) {
+  const cur = getDictMode();
+  return `<div class="hf-mode-bar" role="tablist" aria-label="Chọn cách nhập">${DICT_MODES.map(x => `<button type="button" role="tab" aria-selected="${cur === x.id}" class="hf-mode-tab ${cur === x.id ? 'on' : ''}" data-action="dict-mode" data-m="${x.id}" data-target="${esc(targetId)}" ${disabled ? 'disabled' : ''}>${esc(x.label)}</button>`).join('')}</div>`;
+}
+function pinyinKbdHTML(targetId, disabled = false) {
+  if (getDictMode() !== 'kbd' || disabled) return '';
+  const tones = PY_VOWELS[PY_KBD_VOWEL] || PY_VOWELS.a;
+  return `<div class="hf-pykbd" data-target="${esc(targetId)}" aria-label="Bàn phím Pinyin">
+    <div class="hf-pykbd-row">
+      <span class="hf-pykbd-lbl">Gắn thanh:</span>
+      <button type="button" class="hf-pykey t1" data-action="py-tone" data-t="1" data-target="${esc(targetId)}" title="Thanh 1 (ngang)">1 ˉ</button>
+      <button type="button" class="hf-pykey t2" data-action="py-tone" data-t="2" data-target="${esc(targetId)}" title="Thanh 2 (lên)">2 ˊ</button>
+      <button type="button" class="hf-pykey t3" data-action="py-tone" data-t="3" data-target="${esc(targetId)}" title="Thanh 3 (trầm)">3 ˇ</button>
+      <button type="button" class="hf-pykey t4" data-action="py-tone" data-t="4" data-target="${esc(targetId)}" title="Thanh 4 (rơi)">4 ˋ</button>
+      <button type="button" class="hf-pykey" data-action="py-char" data-ch="ü" data-target="${esc(targetId)}" title="Chèn ü">ü</button>
+      <button type="button" class="hf-pykey" data-action="py-back" data-target="${esc(targetId)}" title="Xóa 1 ký tự">⌫</button>
+    </div>
+    <div class="hf-pykbd-row">
+      <div class="hf-pykbd-vows">${Object.keys(PY_VOWELS).map(v => `<button type="button" class="hf-pyvow ${v === PY_KBD_VOWEL ? 'on' : ''}" data-action="py-vowel" data-v="${v}" data-target="${esc(targetId)}">${v}</button>`).join('')}</div>
+      <div class="hf-pykbd-tones">${tones.map((ch, idx) => `<button type="button" class="hf-pykey t${idx + 1}" data-action="py-char" data-ch="${ch}" data-target="${esc(targetId)}">${ch}</button>`).join('')}</div>
+    </div>
+  </div>`;
+}
+function applyToneToInput(inp, tone) {
+  if (!inp || inp.disabled) return;
+  const val = inp.value;
+  const pos = inp.selectionStart != null ? inp.selectionStart : val.length;
+  const before = val.slice(0, pos), after = val.slice(pos);
+  const m = before.match(/([a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+)$/i);
+  if (!m) { inp.focus(); return; }
+  const rawSyl = m[1].replace(/v/gi, 'ü');
+  const base = stripTone(rawSyl.toLowerCase());
+  const marked = markSyl(base, tone);
+  const nextBefore = before.slice(0, before.length - m[1].length) + marked;
+  inp.value = nextBefore + after;
+  inp.setSelectionRange(nextBefore.length, nextBefore.length);
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  inp.focus();
+}
+function insertCharToInput(inp, ch) {
+  if (!inp || inp.disabled) return;
+  const val = inp.value;
+  const start = inp.selectionStart != null ? inp.selectionStart : val.length;
+  const end = inp.selectionEnd != null ? inp.selectionEnd : val.length;
+  inp.value = val.slice(0, start) + ch + val.slice(end);
+  const next = start + ch.length;
+  inp.setSelectionRange(next, next);
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  inp.focus();
+}
+
+/* Giao diện Option A: Song hành 50/50 (Chữ Hán ↔ Pinyin ngang tầm nhau) */
+function twinWordHTML(w, { full = false, showHv = true, revealHvAct = '', spkHTML = '' } = {}) {
+  if (!w) return '';
+  const sandhi = spokenPy(w.py, w.hz);
+  const hzLen = [...String(w.hz || '')].length;
+  const lenCls = hzLen >= 4 ? ' long' : hzLen === 3 ? ' med' : '';
+  const hvBlock = w.hv
+    ? (showHv ? `<div class="hf-twin-hv">Hán Việt: <b>${esc(w.hv)}</b></div>`
+      : revealHvAct ? `<button type="button" class="sg-hv-btn" data-jp="${esc(revealHvAct)}">Hiện âm Hán Việt</button>` : '')
+    : '';
+  const spk = spkHTML || `${speakBtn(w.hz)}${canSpeak() ? slowBtn(w.hz) : ''}`;
+  return `<div class="hf-twin${lenCls}">
+    <div class="hf-twin-col hf-twin-hz-col">
+      <div class="hf-twin-hz hz">${esc(w.hz)}</div>
+    </div>
+    <div class="hf-twin-div" aria-hidden="true"></div>
+    <div class="hf-twin-col hf-twin-py-col">
+      <div class="hf-twin-py">${pyHTML(w.py)}</div>
+      ${sandhi ? `<div class="hf-twin-sandhi" title="Cách đọc thực tế sau biến điệu">đọc: <b>${esc(sandhi)}</b></div>` : ''}
+      <div class="hf-twin-audio">${spk}</div>
+      ${full ? `${hvBlock}<div class="hf-twin-vi">${esc(w.vi || w.vs || '')}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+/* Widget Từ điển nổi trượt từ đáy lên ngay sau khi trả lời (không cần cuộn trang) */
+function postAnswerDictHTML(w, { clickableSentFn = null, spkPairFn = null, ok = true, statusTitle = '', statusSub = '', nextHTML = '' } = {}) {
+  if (!w || !w.hz) return '';
+  const local = (typeof W === 'function' ? W(w.hz) : null) || VOCAB.find(x => x.hz === w.hz) || {};
+  const hz = w.hz;
+  const py = w.py || local.py || '';
+  const hv = w.hv || local.hv || '';
+  const vi = w.vi || local.vi || w.vs || '';
+  const tip = w.tip || local.tip || '';
+  const hskLv = local.h3 || local.hsk || '';
+  const cl = local.cl || '';
+  const trad = local.trad || '';
+  const sandhi = py ? spokenPy(py, hz) : '';
+  const hanChars = [...new Set([...hz].filter(c => /[\u3400-\u9fff]/.test(c)))];
+  const TYPE_SHORT = { pictophonetic: 'Hình thanh', ideographic: 'Hội ý', pictographic: 'Tượng hình' };
+  const charsHTML = (typeof CHARS !== 'undefined' ? hanChars.map(c => {
+    const o = CHARS[c];
+    if (!o) return '';
+    const bits = [];
+    if (o.type === 'pictophonetic' && o.semantic && o.phonetic) {
+      const sv = (CHARS[o.semantic] && CHARS[o.semantic].vi || '').split(/[;；,/]/)[0].trim();
+      const pp = CHARS[o.phonetic] && CHARS[o.phonetic].py || '';
+      bits.push(`gợi nghĩa <b class="hz">${esc(o.semantic)}</b>${sv ? ` (${esc(sv)})` : ''} + gợi âm <b class="hz">${esc(o.phonetic)}</b>${pp ? ` (${esc(pp)})` : ''}`);
+    } else if (o.radical && o.radical !== c) {
+      bits.push(`bộ <b class="hz">${esc(o.radical)}</b>${o.decomp && o.decomp !== '？' ? ` · ghép <span class="hz">${esc(o.decomp.replace(/[⿰-⿻？]/g, ' ').trim())}</span>` : ''}`);
+    } else if (o.decomp && o.decomp !== '？') {
+      const dc = o.decomp.replace(/[⿰-⿻？]/g, ' ').trim();
+      if (dc && dc !== c) bits.push(`ghép <span class="hz">${esc(dc)}</span>`);
+    }
+    return `<div class="hf-dict-ch">
+      <span class="hf-dict-ch-hz hz">${esc(c)}</span>
+      <div class="hf-dict-ch-info">
+        <div>${o.py ? `<span class="pinyin t${toneOf(o.py)}">${esc(o.py)}</span>` : ''}${o.hv ? ` · <span class="hv">${esc(o.hv)}</span>` : ''}${o.type && TYPE_SHORT[o.type] ? ` <span class="hf-dict-tag">${TYPE_SHORT[o.type]}</span>` : ''}</div>
+        ${o.vi ? `<div class="hf-dict-ch-vi">${esc(o.vi.split(/[;；]/)[0])}</div>` : ''}
+        ${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}
+      </div>
+    </div>`;
+  }).filter(Boolean).join('') : '');
+
+  const sent = w.s || (typeof sentencesFor === 'function' ? sentencesFor(hz, 1)[0] : null);
+  const sentZhHTML = sent ? (clickableSentFn ? clickableSentFn(sent) : esc(sent.zh)) : '';
+  const spk = spkPairFn ? spkPairFn(hz) : `${speakBtn(hz)}${canSpeak() ? slowBtn(hz) : ''}`;
+  const sentSpk = sent ? (spkPairFn ? spkPairFn(sent.zh) : `${speakBtn(sent.zh)}${canSpeak() ? slowBtn(sent.zh) : ''}`) : '';
+  const related = VOCAB.filter(x => x.hz !== hz && hanChars.some(c => x.hz.includes(c))).slice(0, 5);
+  const statusBar = statusTitle ? `<div class="hf-dw-status ${ok ? 'ok' : 'bad'}">
+      <div><b>${statusTitle}</b>${statusSub ? `<small>${statusSub}</small>` : ''}</div>
+      <div class="hf-dict-acts">${spk}${local.hz ? starBtn(hz) : ''}<button type="button" class="hf-dict-act" data-action="add-folder" data-hz="${esc(hz)}" title="Thêm vào thư mục">＋</button><button type="button" class="hf-dict-act ghost" data-action="word" data-hz="${esc(hz)}" title="Mở thẻ từ điển đầy đủ">Chi tiết ↗</button></div>
+    </div>` : '';
+
+  return `<div class="hf-dw-wrap" role="region" aria-label="Widget thông tin từ điển">
+    <section class="hf-dict-panel hf-dw">
+      ${statusBar}
+      <div class="hf-dw-scroll">
+        <div class="hf-dict-hero">
+          <span class="hf-dict-hz hz">${esc(hz)}</span>
+          <div class="hf-dict-meta">
+            <div class="hf-dict-py">${pyHTML(py)}${sandhi ? ` <span class="sg-sandhi">đọc: ${esc(sandhi)}</span>` : ''}</div>
+            <div class="hf-dict-badges" style="margin-top:3px">
+              ${hv ? `<span class="hf-dict-hv">HV: <b>${esc(hv)}</b></span>` : ''}
+              ${hskLv ? `<span class="hf-dict-tag">HSK ${hskLv > 6 ? '7–9' : hskLv}</span>` : ''}
+              ${cl ? `<span class="hf-dict-tag">lượng từ <b class="hz">${esc(cl)}</b></span>` : ''}
+              ${trad ? `<span class="hf-dict-tag">phồn thể <b class="hz">${esc(trad)}</b></span>` : ''}
+            </div>
+            <div class="hf-dict-vi">${esc(vi)}</div>
+          </div>
+        </div>
+        ${tip ? `<div class="sg-tip">💡 ${esc(tip)}</div>` : ''}
+        ${charsHTML ? `<div class="hf-dict-chars">${charsHTML}</div>` : ''}
+        ${sent ? `<div class="hf-dict-ex"><div class="hf-dict-ex-zh hz">${sentZhHTML} ${sentSpk}</div>${sent.py ? `<small class="hf-dict-ex-py">${esc(sent.py)}</small>` : ''}<small class="hf-dict-ex-vi">${esc(sent.vi || sent.en || '')}</small></div>` : ''}
+        ${related.length ? `<div class="hf-dict-rel"><span class="hf-dict-rel-lbl">Họ chữ:</span>${related.map(r => `<button type="button" class="hf-dict-rel-btn" data-action="word" data-hz="${esc(r.hz)}"><b class="hz">${esc(r.hz)}</b> <span>${esc((r.vi || '').split(/[;；,]/)[0].slice(0, 18))}</span></button>`).join('')}</div>` : ''}
+      </div>
+      ${nextHTML ? `<div class="hf-dw-foot">${nextHTML}</div>` : ''}
+    </section>
+  </div>`;
+}
+
 /* Bản đồ chữ đơn → pinyin / Hán Việt (rút ra từ kho từ vựng) */
 const CHAR_INFO = {};
 VOCAB.forEach(w => {
@@ -1119,36 +1351,40 @@ function drawActiveReview() {
   const lv = srsLevelOf(w.hz) || 1;
   const answered = RV.picked != null || !!RV.checked;
   const isOk = RV.checked ? RV.checked.ok : (RV.picked != null && RV.opts && RV.opts[RV.picked].hz === w.hz);
-  const sandhi = spokenPy(w.py, w.hz);
-  const kindLbl = { mean: 'Chọn nghĩa đúng', listen: 'Nghe và chọn chữ Hán', dict: 'Gõ Pinyin + số thanh', hz: 'Chọn chữ Hán đúng' }[k];
+  const mode = getDictMode();
+  const dictKindLbl = mode === 'han' ? 'Nghe & gõ Chữ Hán' : mode === 'kbd' ? 'Nghe & nhập Phím Pinyin' : 'Nghe & gõ Pinyin + số';
+  const kindLbl = { mean: 'Chọn nghĩa đúng', listen: 'Nghe và chọn chữ Hán', dict: dictKindLbl, hz: 'Chọn chữ Hán đúng' }[k];
   let body = '';
   if (k === 'dict') {
     body = `<div style="text-align:center">
         ${canSpeak() ? `<div class="row" style="justify-content:center;margin-bottom:10px">${speakBtn(w.hz)}${slowBtn(w.hz)}</div>` : ''}
-        <div class="q-big">${esc(w.hz)}</div>
-        <div class="q-sub" style="text-align:center">${esc(w.vi)}</div>
+        ${answered ? twinWordHTML(w, { full: true }) : `${!canSpeak() ? `<div class="q-big">${esc(w.hz)}</div>` : ''}<div class="q-sub" style="text-align:center;font-weight:700;font-size:1.1rem">${esc(w.vi)}</div>`}
       </div>
-      <form data-action="rv-dict" class="mt"><input class="tool-input" id="rvDictIn" name="py" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ pinyin + số thanh (vd: ni3hao3 · v = ü)" ${answered ? 'disabled' : ''} value="${esc(RV.typed)}" style="font-size:1.15rem;text-align:center">
+      ${!answered ? dictModeBarHTML('rvDictIn', answered) : ''}
+      <form data-action="rv-dict" class="mt"><input class="tool-input" id="rvDictIn" name="py" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(dictModePlaceholder())}" ${answered ? 'disabled' : ''} value="${esc(RV.typed)}" style="font-size:1.15rem;text-align:center">
+        ${!answered ? pinyinKbdHTML('rvDictIn', answered) : ''}
         ${answered ? '' : '<div class="row mt" style="justify-content:center"><button class="btn" type="submit">Kiểm tra</button></div>'}</form>`;
   } else {
     if (!RV.opts) RV.opts = rvMakeOpts(w, k);
+    const optMode = getOptMode();
+    const isWordOpt = k === 'listen' || k === 'hz';
     const prompt = k === 'mean'
-      ? `<div class="q-big">${esc(w.hz)}</div><div class="row" style="justify-content:center;margin-top:6px">${pyHTML(w.py)}${sandhi ? ` <small class="muted">(đọc: ${esc(sandhi)})</small>` : ''}${speakBtn(w.hz)}${slowBtn(w.hz)}</div>`
+      ? twinWordHTML(w)
       : k === 'listen'
-        ? `<div style="text-align:center"><div class="row" style="justify-content:center">${speakBtn(w.hz)}${slowBtn(w.hz)}</div><div class="q-sub" style="text-align:center;margin-top:8px">Nghe và chọn chữ Hán đúng</div></div>`
-        : `<div class="q-prompt">Chữ Hán nào có nghĩa là:</div><div class="q-big" style="font-family:var(--font-display);font-size:clamp(1.6rem,4vw,2.3rem)">“${esc(w.vi)}”</div>${w.hv ? `<div class="hv" style="text-align:center">${esc(w.hv)}</div>` : ''}`;
-    body = `${prompt}<div class="options mt">${RV.opts.map((o, i) => {
+        ? `<div style="text-align:center"><div class="row" style="justify-content:center">${speakBtn(w.hz)}${slowBtn(w.hz)}</div><div class="q-sub" style="text-align:center;margin-top:8px">${optMode === 'py' ? 'Nghe và chọn Pinyin đúng' : optMode === 'han' ? 'Nghe và chọn chữ Hán đúng' : 'Nghe và chọn từ đúng'}</div></div>`
+        : `<div class="q-prompt">${optMode === 'py' ? 'Pinyin nào có nghĩa là:' : optMode === 'han' ? 'Chữ Hán nào có nghĩa là:' : 'Từ nào có nghĩa là:'}</div><div class="q-big" style="font-family:var(--font-display);font-size:clamp(1.6rem,4vw,2.3rem)">“${esc(w.vi)}”</div>${w.hv ? `<div class="hv" style="text-align:center">${esc(w.hv)}</div>` : ''}`;
+    body = `${prompt}${isWordOpt ? optModeBarHTML(answered) : ''}<div class="options mt">${RV.opts.map((o, i) => {
       const cls = answered ? (o.hz === w.hz ? 'right' : i === RV.picked ? 'wrong' : '') : '';
-      const txt = k === 'mean' ? esc(o.vi) : `<span class="hz" style="font-size:1.65rem">${esc(o.hz)}</span>`;
+      const txt = k === 'mean' ? esc(o.vi) : wordOptHTML(o);
       return `<button class="opt ${cls}" data-action="rv-pick" data-i="${i}" ${answered ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${txt}</span></button>`;
     }).join('')}</div>`;
   }
-  const fb = answered ? `<div class="feedback ${isOk ? 'ok' : 'no'} mt">
-      <div><b>${isOk ? `✓ Chính xác · hẹn ôn sau ${SRS_SHORT[lv]}` : '✗ Chưa đúng · sẽ hỏi lại ở cuối phiên'}</b>
-      <div><span class="hz" style="font-size:1.3rem">${esc(w.hz)}</span> ${pyHTML(w.py)} <span class="hv" style="font-size:1rem">${esc(w.hv)}</span> · ${esc(w.vi)}</div>
-      ${RV.checked && !RV.checked.ok ? `<div class="muted">Bạn gõ: ${esc(RV.checked.input)}</div>` : ''}</div>
-      <div class="row">${speakBtn(w.hz)}<button class="btn" data-action="rv-next" id="rvNextBtn">Tiếp →</button></div>
-    </div>` : '';
+  const fb = answered ? postAnswerDictHTML(w, {
+    ok: isOk,
+    statusTitle: isOk ? `✓ Chính xác · hẹn ôn sau ${SRS_SHORT[lv]}` : '✗ Chưa đúng · sẽ hỏi lại ở cuối phiên',
+    statusSub: RV.checked && !RV.checked.ok ? `Bạn nhập: ${esc(RV.checked.input)}` : '',
+    nextHTML: `<button class="btn" style="width:100%" data-action="rv-next" id="rvNextBtn">Tiếp →</button>`,
+  }) : '';
   render(`<div class="quiz-wrap"><div class="quiz-top"><a class="icon-btn" href="#/review" aria-label="Thoát">✕</a>
       <div class="meter"><i style="width:${RV.done / (RV.done + RV.queue.length) * 100}%"></i></div>
       <span class="quiz-count">còn ${RV.queue.length}</span></div>
@@ -1182,7 +1418,7 @@ function rvFinishActiveAnswer(ok, extraChecked = null) {
   drawReview();
   speak(w.hz);
   if (ok && S.settings.autoNext !== false && item.kind !== 'dict') {
-    rvAutoTimer = setTimeout(() => { rvAutoTimer = null; if (VIEW === 'review' && RV && RV.mode === 'active') rvActiveNext(); }, 760);
+    rvAutoTimer = setTimeout(() => { rvAutoTimer = null; if (VIEW === 'review' && RV && RV.mode === 'active') rvActiveNext(); }, 1250);
   }
 }
 function rvActivePick(i) {
@@ -1197,7 +1433,7 @@ function rvActiveDict(input) {
   if (!v) return;
   RV.typed = v;
   const w = RV.queue[0].w;
-  const ok = pinyinMatch(v, w.py, w.hz);
+  const ok = matchDictAnswer(v, w);
   rvFinishActiveAnswer(ok, { ok, input: v });
 }
 function rvActiveNext() {
@@ -1580,6 +1816,43 @@ const ACTIONS = {
   rv: el => rvRate(el.dataset.r),
   'rv-pick': el => rvActivePick(+el.dataset.i),
   'rv-next': rvActiveNext,
+  'opt-mode': el => {
+    setOptMode(el.dataset.m);
+    if (VIEW === 'review' && RV) drawReview();
+    else if (typeof window.HF_PLAY_REDRAW === 'function') window.HF_PLAY_REDRAW();
+  },
+  'dict-mode': el => {
+    const targetId = el.dataset.target;
+    const inp = targetId ? document.getElementById(targetId) : null;
+    const prevVal = inp ? inp.value : '';
+    setDictMode(el.dataset.m);
+    if (VIEW === 'review' && RV) { RV.typed = prevVal; drawReview(); }
+    else if (typeof window.HF_PLAY_REDRAW === 'function') { window.HF_PLAY_REDRAW(prevVal); }
+    const nextInp = targetId ? document.getElementById(targetId) : null;
+    if (nextInp) { nextInp.focus(); const len = nextInp.value.length; nextInp.setSelectionRange(len, len); }
+  },
+  'py-tone': el => { const inp = document.getElementById(el.dataset.target); applyToneToInput(inp, +el.dataset.t); },
+  'py-char': el => { const inp = document.getElementById(el.dataset.target); insertCharToInput(inp, el.dataset.ch); },
+  'py-back': el => {
+    const inp = document.getElementById(el.dataset.target);
+    if (!inp || inp.disabled) return;
+    const s = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
+    const e = inp.selectionEnd != null ? inp.selectionEnd : inp.value.length;
+    if (s !== e) { inp.value = inp.value.slice(0, s) + inp.value.slice(e); inp.setSelectionRange(s, s); }
+    else if (s > 0) { inp.value = inp.value.slice(0, s - 1) + inp.value.slice(s); inp.setSelectionRange(s - 1, s - 1); }
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.focus();
+  },
+  'py-vowel': el => {
+    const targetId = el.dataset.target;
+    const inp = targetId ? document.getElementById(targetId) : null;
+    const prevVal = inp ? inp.value : '';
+    PY_KBD_VOWEL = el.dataset.v || 'a';
+    if (VIEW === 'review' && RV) { RV.typed = prevVal; drawReview(); }
+    else if (typeof window.HF_PLAY_REDRAW === 'function') { window.HF_PLAY_REDRAW(prevVal); }
+    const nextInp = targetId ? document.getElementById(targetId) : null;
+    if (nextInp) { nextInp.focus(); const len = nextInp.value.length; nextInp.setSelectionRange(len, len); }
+  },
   'tone-lv': el => { TT.lv = +el.dataset.lv; newToneWord(); },
   'tone-pick': el => { TT.picks[+el.dataset.i] = +el.dataset.t; drawTone(); },
   'tone-check': toneCheck,
@@ -1607,6 +1880,7 @@ const ACTIONS = {
   },
 };
 document.addEventListener('click', e => {
+  if (rvAutoTimer && e.target.closest('.hf-dict-panel, [data-speak], [data-speak-slow]')) { clearTimeout(rvAutoTimer); rvAutoTimer = null; }
   const spSlow = e.target.closest('[data-speak-slow]');
   if (spSlow) { e.preventDefault(); e.stopPropagation(); speak(spSlow.dataset.speakSlow, 0.52); return; }
   const sp = e.target.closest('[data-speak]');
