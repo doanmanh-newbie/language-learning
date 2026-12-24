@@ -629,7 +629,7 @@
 .jp-mic-btn.on{background:color-mix(in srgb,var(--bad) 18%,var(--ui-card));border-color:var(--bad);animation:sg-pulse 1.1s infinite}
 .sg-speak-box{margin-top:12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--acc) 8%,var(--ui-card));border:1.5px dashed color-mix(in srgb,var(--acc) 45%,var(--chip));text-align:left}
 .sg-speak-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.86rem;font-weight:800;color:var(--ui-ink)}
-.sg-mic-pill{font:inherit;font-size:.82rem;font-weight:900;padding:7px 14px;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;white-space:nowrap;transition:transform .12s,opacity .15s}
+.sg-mic-pill{font:inherit;font-size:.82rem;font-weight:900;padding:7px 14px;border-radius:999px;border:1.5px solid var(--acc, var(--son, #A8322A));background:var(--acc, var(--son, #A8322A));color:#fff;cursor:pointer;white-space:nowrap;transition:transform .12s,opacity .15s}
 .sg-mic-pill:hover{opacity:.92}
 .sg-mic-pill.on{background:var(--bad);border-color:var(--bad);animation:sg-pulse 1.1s infinite}
 .sg-speak-stat{margin:8px 0 0;font-size:.82rem;font-weight:700;color:var(--ui-mute)}
