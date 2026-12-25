@@ -5,7 +5,12 @@
      nhảy nhanh bất kỳ cấp nào, giả lập SRS đến hạn ôn, hoặc reset trắng tiến độ để test.
    ========================================================= */
 (function () {
+  const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const KEY = 'hf_dev_mode';
+  if (!IS_LOCAL) {
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    return;
+  }
   const isDevOn = () => {
     try { return sessionStorage.getItem(KEY) === '1' || /[?&]dev=1(?:&|$)/.test(location.search); }
     catch (e) { return false; }
@@ -28,7 +33,7 @@
     const st = document.createElement('style');
     st.id = 'hfDevCss';
     st.textContent = `
-      .hf-devbar{position:fixed;bottom:16px;right:16px;z-index:85;display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:calc(100vw - 32px);
+      .hf-devbar{position:fixed;top:64px;right:16px;z-index:85;display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:calc(100vw - 32px);
         background:#111827e8;color:#f9fafb;border:1.5px solid #f59e0b;border-radius:12px;padding:4px 8px;
         font-family:"Nunito",system-ui,sans-serif;font-size:.72rem;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.28);backdrop-filter:blur(6px)}
       .hf-devbar a,.hf-devbar button{background:#1f2937;color:#fef3c7;border:1px solid #374151;border-radius:8px;padding:4px 8px;min-height:28px;
@@ -36,7 +41,7 @@
       .hf-devbar button:hover,.hf-devbar a:hover{background:#374151;border-color:#f59e0b}
       .hf-devbar .dev-tag{color:#fbbf24;margin-right:2px}
       .hf-devbar.mini{padding:4px 6px}
-      @media (max-width:820px){.hf-devbar{bottom:calc(72px + env(safe-area-inset-bottom));right:10px;max-width:calc(100vw - 20px)}}
+      @media (max-width:820px){.hf-devbar{top:60px;right:10px;max-width:calc(100vw - 20px)}}
     `;
     document.head.appendChild(st);
   }

@@ -9,15 +9,18 @@
    ========================================================= */
 (function () {
   const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
-  const IV = [0, 20 * MIN, 10 * HOUR, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
+  const IV = [0, 4 * HOUR, 12 * HOUR, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
   const MEM_NAMES = ['Chưa học', 'Mới học', 'Biết', 'Gần thuộc', 'Đã thuộc', 'Nhớ dai', 'Không quên'];
   const SUB_NAMES = ['Từ vựng', 'Nghe hiểu & Pinyin', 'Đặt câu & Luyện nói'];
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
-  const BLOCK_AT = 4;
-  if (/[?&]dev=1(?:&|$)/.test(location.search)) { try { sessionStorage.setItem('hf_dev_mode', '1'); } catch (e) {} }
-  const isPreview = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-    || /[?&]dev=1(?:&|$)/.test(location.search)
-    || (function () { try { return sessionStorage.getItem('hf_dev_mode') === '1'; } catch (e) { return false; } })();
+  const BLOCK_AT = 6;
+  const IS_LOCAL_DEV = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if (IS_LOCAL_DEV && /[?&]dev=1(?:&|$)/.test(location.search)) { try { sessionStorage.setItem('hf_dev_mode', '1'); } catch (e) {} }
+  if (!IS_LOCAL_DEV) { try { sessionStorage.removeItem('hf_dev_mode'); } catch (e) {} }
+  const isPreview = () => IS_LOCAL_DEV && (
+    /[?&]dev=1(?:&|$)/.test(location.search)
+    || (function () { try { return sessionStorage.getItem('hf_dev_mode') === '1'; } catch (e) { return false; } })()
+  );
   const STDS = { hsk3: 'HSK 3.0', hsk2: 'HSK 2.0' };
 
   /* Chặng 0 · Nhập môn Pinyin, Thanh điệu & Nét chữ (4 màn thực hành cho người mới bắt đầu) */
@@ -435,14 +438,13 @@
           mans: slice,
           hasActive,
           gate: isLastOfLevel
-            ? { title: `Cổng Thử thách ${L.tag}`, sub: 'Thi thử 3 kỹ năng Nghe · Đọc · Viết hoặc nhảy cóc mở cấp kế', href: `#/thithu/${mockId}`, label: `Thi thử ${L.tag} →`, boss: true }
-            : { title: `Mốc cuối Chặng ${chapNo}`, sub: `Ôn nhanh từ vựng Màn ${firstNo}–${lastNo} trước khi sang chặng mới`, href: `#/on/${href(slice[slice.length - 1])}`, label: 'Ôn chốt chặng →', boss: false },
+            ? { title: `Cổng Thử thách ${L.tag}`, sub: 'Thi thử 3 kỹ năng Nghe · Đọc · Viết hoặc luyện hội thoại ứng dụng', href: `#/thithu/${mockId}`, label: `Thi thử ${L.tag} →`, extraHref: L.isBct ? '#/practice/topic/work' : `#/roadmap/grammar/${L.code}`, extraLabel: L.isBct ? '🎧 Nghe BCT' : `法 Ngữ pháp ${L.tag}`, boss: true }
+            : { title: `Mốc cuối Chặng ${chapNo}`, sub: `Ôn nhanh từ vựng Màn ${firstNo}–${lastNo} & củng cố ngữ pháp ${L.tag}`, href: `#/on/${href(slice[slice.length - 1])}`, label: 'Ôn chốt chặng →', extraHref: c % 2 === 0 ? `#/roadmap/grammar/${L.code}` : '#/practice/topic/video', extraLabel: c % 2 === 0 ? `法 Ngữ pháp ${L.tag}` : '🎧 Nghe chép', boss: false },
         });
       }
     }
 
-    // Các cấp cao hơn (H5, H6, H7+) — số màn tiếp tục nối liền từ màn cuối của Cấp IV
-    let nextSeq = T.flat.length;
+    // Các cấp cao hơn (H5, H6, H7+) — hiển thị rõ là Kho học liệu nâng cao (không gắn số màn giả)
     for (const lt of LATER_LEVELS) {
       chapNo++;
       const useBct = isBct && lt.bctName;
@@ -450,9 +452,13 @@
         id: `chap-${lt.lvKey}`, no: chapNo, lvKey: lt.lvKey, lvTag: lt.tag,
         title: `${lt.tag} · ${useBct ? lt.bctName : lt.name}`,
         sub: lt.sub, theme: lt.theme, kind: 'later',
-        mans: [1, 2, 3].map(k => { nextSeq++; return { no: nextSeq, title: `${lt.tag} · Học phần ${k}`, go: useBct ? lt.bctGo : lt.go }; }),
+        mans: [
+          { no: '词', title: `Thẻ từ ${lt.tag}`, go: useBct ? lt.bctGo : lt.go },
+          { no: '法', title: `Ngữ pháp ${lt.tag}`, go: `#/roadmap/grammar/${lt.lvKey === 'H5' ? 5 : 6}` },
+          { no: '听', title: `Nghe chép & Đọc`, go: '#/practice' },
+        ],
         hasActive: false,
-        gate: { title: `Kho học liệu ${lt.tag}`, sub: 'Mở bộ thẻ từ, ngữ pháp & bài luyện chuyên sâu', href: useBct ? lt.bctGo : lt.go, label: useBct ? lt.bctGoLabel : lt.goLabel, boss: false },
+        gate: { title: `Kho học liệu ${lt.tag}`, sub: 'Mở bộ thẻ từ, ngữ pháp & bài luyện chuyên sâu (chưa chia màn Saga)', href: useBct ? lt.bctGo : lt.go, label: useBct ? lt.bctGoLabel : lt.goLabel, boss: false },
       });
     }
     return chaps;
@@ -554,7 +560,7 @@
       ? `<button type="button" class="hj-gate-btn" data-jh="skip-intro">${esc(gate.label)}</button>`
       : gate.act === 'scroll-h1'
       ? `<button type="button" class="hj-gate-btn" data-scroll-lv="H1">${esc(gate.label)}</button>`
-      : `<a class="hj-gate-btn" href="${gate.href}">${esc(gate.label)}</a>`;
+      : `<div class="row" style="gap:6px;flex-wrap:wrap">${gate.extraHref ? `<a class="hj-gate-btn ghost" href="${gate.extraHref}" style="background:var(--hj-card);color:var(--hj-ink);border:1.5px solid var(--hj-card-border);box-shadow:none">${esc(gate.extraLabel)}</a>` : ''}<a class="hj-gate-btn" href="${gate.href}">${esc(gate.label)}</a></div>`;
 
     const branchSwitch = C.isBranchStart ? `<div class="hj-sect" role="group" aria-label="Chọn nhánh chuyên sâu">
       <button type="button" data-sect="bct" aria-pressed="${sectKey() === 'bct'}"><b>💼 Công việc · BCT (A)</b><small>329 từ thương mại · 25 màn công sở</small></button>
@@ -657,7 +663,8 @@
       : done ? 'Ôn lại các màn để đạt 3 sao' : block ? `🔒 ${dues.length} màn đến hạn ôn — ôn trước để mở mới`
       : `Bước ${p.sub}/${nSub} · ${SUB_NAMES[p.sub - 1]}`;
     const cta = inIntro ? `<a class="hj-btn go" href="#/nhapmon/${imCur.no}">${g.intro.m > 0 ? 'Học tiếp' : 'Học Pinyin'}</a>`
-      : block || done ? (firstDue ? `<a class="hj-btn go" href="#/on/${href(firstDue)}">Ôn ngay</a>` : '')
+      : block ? `<a class="hj-btn go" href="#/review/session/active/15">Ôn nhanh 15 từ</a>`
+      : done ? (firstDue ? `<a class="hj-btn go" href="#/on/${href(firstDue)}">Ôn ngay</a>` : '')
       : `<a class="hj-btn go" href="#/hoc/${href(cur)}">${p.sub > 1 || p.b > 0 ? 'Học tiếp' : 'Bắt đầu'}</a>`;
     const nd = !dues.length && T.flat.some(m => manStarted(m)) ? nextDueAt() : Infinity;
 
@@ -687,7 +694,7 @@
       <div class="hj-toolbar">
         <div class="hj-std" role="group" aria-label="Chọn chuẩn HSK">${Object.entries(STDS).map(([k, n]) => `<button type="button" data-std="${k}" aria-pressed="${g.std === k}">${n}</button>`).join('')}</div>
         ${inIntro ? `<div class="hj-duebar calm">👋 Mới học? Học 4 màn Pinyin hoặc <button type="button" class="hj-inline-link" data-jh="skip-intro">vào thẳng HSK 1</button> · <a class="hj-inline-link" href="#/dauvao">🎯 Xếp lớp 3 phút →</a></div>`
-          : dues.length ? `<a class="hj-duebar ${block ? 'block' : ''}" href="#/on/${href(firstDue)}">⏰ ${dues.length} màn đến hạn ôn${block ? ' · ôn trước để mở mới' : ` · ôn ${label(firstDue)}`} →</a>`
+          : dues.length ? `<a class="hj-duebar ${block ? 'block' : ''}" href="${block ? '#/review/session/active/15' : `#/on/${href(firstDue)}`}">⏰ ${dues.length} màn đến hạn ôn${block ? ' · bấm ôn nhanh 15 từ để mở khóa ngay' : ` · ôn ${label(firstDue)}`} →</a>`
           : nd < Infinity ? `<p class="hj-duebar calm">Lần ôn tới: ${dueIn(nd)}</p>` : ''}
       </div>
 
@@ -782,6 +789,8 @@
 
   function viewMore() {
     const items = [
+      ['#/tools', '练', 'Phòng luyện 15 kỹ năng', 'Cặp thanh điệu, zh/z, chữ dễ nhầm, viết trí nhớ, đặt câu, BCT'],
+      ['#/tools/pitch', '声', 'Biểu đồ đường cong thanh điệu', 'Thu âm & soi cao độ giọng nói so với 4 thanh chuẩn'],
       ['#/doc', '藏', 'Tàng Kinh Các · Bài đọc ngắn', '10 truyện & đoạn chat WeChat HSK 1–4, BCT (chạm tra từ)'],
       ['#/thithu', '考', 'Kiểm tra đầu vào & Đề thi thử', 'Xếp lớp thích ứng 3 phút · Thi thử Nghe – Đọc – Viết'],
       ['#/nhapmon/1', '拼', 'Nhập môn Pinyin & Nét chữ', '4 thanh, ü, bật hơi, zh/ch/sh, biến điệu'],
@@ -840,7 +849,7 @@
       return `<button class="hj-btn ghost" data-sheet-skip-intro="${href(m)}">Đã biết Pinyin → Học ngay màn này</button>`;
     }
     if (s === 'done') return `<a class="hj-btn go" href="#/on/${href(m)}">Ôn lại màn này</a>`;
-    if (s === 'now') return blocked() ? `<p class="hj-note">🔒 Có ${dueMans().length} màn đến hạn ôn — ôn trước rồi học màn mới</p>`
+    if (s === 'now') return blocked() ? `<a class="hj-btn go" href="#/review/session/active/15">⏰ Ôn nhanh 15 từ để mở khóa →</a>`
       : `<a class="hj-btn go" href="#/hoc/${href(m)}">${p.sub > 1 || p.b > 0 ? 'Học tiếp' : 'Học ngay'}</a>`;
     if (isPreview()) return `<a class="hj-btn go" href="#/hoc/${href(m)}">Học thử (Dev)</a>`;
     return `<p class="hj-note">🔒 ${s === 'todo' ? `Học xong ${label(T.flat[p.m])} để mở màn này` : 'Màn này mở khi bạn học tới đó'}</p>`;
@@ -899,7 +908,7 @@
       DATA ? go() : load().then(go).catch(() => { location.hash = '#/'; });
     }],
     [/^hoc\/\d+\.\d+$/, () => { location.hash = '#/'; }]);
-  navKey = h => !h || /^(hoc|on|nhay|nhapmon)\//.test(h) ? 'home'
+  navKey = h => !h || /^(hoc|on|nhay|nhapmon|viet-man)\//.test(h) ? 'home'
     : /^tools\/dict/.test(h) ? 'dict'
     : /^review/.test(h) ? 'review'
     : /^(practice|tools|quiz\/deck|dauvao|thithu|doc)/.test(h) ? 'practice'

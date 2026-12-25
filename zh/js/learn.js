@@ -77,7 +77,7 @@ const learnedWords = () => VOCAB.filter(w => S.wordMemory[w.hz]);
 const pct = x => Math.round(Math.min(1, x) * 100);
 const bar = x => `<span class="lv-bar"><i style="width:${pct(x)}%"></i></span>`;
 const back = (href, label = 'Quay lại') => `<a href="${href}" class="muted" style="text-decoration:none">← ${label}</a>`;
-const pHead = (eyebrow, title, lead, b = '#/practice', bl = 'Luyện tập') => `${back(b, bl)}<div class="page-head mt"><div><span class="eyebrow">${eyebrow}</span><h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div></div>`;
+const pHead = (eyebrow, title, lead, b = '#/tools', bl = 'Luyện kỹ năng') => `${back(b, bl)}<div class="page-head mt"><div><span class="eyebrow">${eyebrow}</span><h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div></div>`;
 function pyToNum(py) { return String(py).split(' ').map(s => stripTone(s.toLowerCase()).replace('ü', 'v') + toneOf(s)).join(''); }
 function hanOnly(s) { return [...String(s)].filter(c => HAN_RE.test(c)).join(''); }
 function segment(text) {
@@ -95,7 +95,7 @@ function lcs(a, b) {
   for (let i = 1; i <= a.length; i++) { let prev = 0; for (let j = 1; j <= b.length; j++) { const tmp = dp[j]; dp[j] = a[i - 1] === b[j - 1] ? prev + 1 : Math.max(dp[j], dp[j - 1]); prev = tmp; } }
   return dp[b.length];
 }
-function speakThen(text, cb, rate = 0.8) {
+function speakThen(text, cb, rate = 0.8, opts = {}) {
   if (!canSpeak()) { cb && cb(); return; }
   if (!zhVoice() && typeof speakCloud === 'function' && cloudTtsReady()) {
     stopAudio();
@@ -104,7 +104,13 @@ function speakThen(text, cb, rate = 0.8) {
   }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'zh-CN'; u.voice = zhVoice(); u.rate = rate;
+  const vs = typeof zhVoices === 'function' ? zhVoices() : [];
+  const vIdx = opts && typeof opts.voiceIdx === 'number' ? opts.voiceIdx : 0;
+  u.lang = 'zh-CN';
+  u.voice = (vs.length > 1 && vIdx > 0) ? vs[vIdx % vs.length] : zhVoice();
+  u.rate = rate;
+  if (opts && typeof opts.pitch === 'number') u.pitch = opts.pitch;
+  else if (vIdx % 2 === 1 && vs.length <= 1) u.pitch = 0.88;
   u.onend = () => cb && cb();
   speechSynthesis.speak(u);
 }
@@ -817,6 +823,7 @@ function viewPractice() {
       <a class="card feature" href="#/dauvao"><span class="feature-ic">测</span><h3>Kiểm tra đầu vào (3 phút)</h3><p>16 câu thích ứng tự tăng/giảm độ khó để xếp đúng màn học và rải lịch ôn từ cũ.</p><span class="go">Xếp lớp ngay →</span></a>
     </div>
     <div class="pr-quick-strip mt">
+      <a class="pr-quick-pill" href="#/tools/pitch"><span>📈</span><div><b>Soi đường cong thanh điệu</b><small class="muted">Thu micro & vẽ cao độ so với 4 thanh chuẩn</small></div><span class="go">Mở →</span></a>
       <a class="pr-quick-pill" href="#/tutor"><span>🤖</span><div><b>Gia sư AI hội thoại</b><small class="muted">Luyện chat & sửa câu theo tình huống</small></div><span class="go">Mở →</span></a>
       <a class="pr-quick-pill" href="#/folders"><span>📁</span><div><b>Kho từ riêng (${folderCount} thư mục)</b><small class="muted">Luyện riêng bộ từ công việc của bạn</small></div><span class="go">Mở →</span></a>
     </div></section>
@@ -841,7 +848,7 @@ const finishCfg = (unit, dayKey, practiceId = '') => score => {
   if (practiceId) recordPracticeStat(practiceId, score * 100);
   return { stars: score === 1 ? 3 : score >= .8 ? 2 : score >= .6 ? 1 : 0, total: 3, msg: score >= .8 ? 'Rất tốt! Bài này đã được tính vào lộ trình.' : 'Đạt từ 80% để hoàn thành bài trong lộ trình. Làm lại nhé!' };
 };
-const QBACK = '#/practice';
+const QBACK = '#/tools';
 
 /* --- Nghe chọn thanh --- */
 function practiceTone1() {
@@ -1284,7 +1291,7 @@ viewReview = function () {
       <div>
         <h2>Hôm nay không còn thẻ đến hạn!</h2>
         <p class="muted">Trí nhớ của bạn đang rất ổn định. Hãy học thêm màn mới trên Hành trình hoặc đọc 1 truyện ngắn để nạp từ theo ngữ cảnh.</p>
-        <div class="row mt"><a class="btn" href="#/">Về Hành trình →</a><a class="btn ghost" href="#/doc">📖 Đọc Tàng Kinh Các</a><a class="btn ghost" href="#/practice">🎯 Luyện tập</a></div>
+        <div class="row mt"><a class="btn" href="#/">Về Hành trình →</a><a class="btn ghost" href="#/practice">🎧 Luyện nghe</a><a class="btn ghost" href="#/tools">🎯 Luyện 15 kỹ năng</a></div>
       </div>
     </section>`;
 

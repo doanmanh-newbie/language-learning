@@ -84,6 +84,53 @@
   const region = m => m ? (m.lv.isBct ? 'vanphong' : (['truong', 'daihoc', 'vanphong', 'tre'][m.lv.code - 1] || 'truong')) : 'truong';
   const HAN_CH = /[\u3400-\u9fff]/;
 
+  /* Mẹo ngữ pháp & Cảnh báo bẫy Hán Việt / chữ dễ nhầm cho người Việt (bù vào 98% từ chưa có tip trong saga.json) */
+  const VN_TIPS = {
+    '很': 'Ngữ pháp: Tính từ tiếng Trung thường đi với 很 làm liên kết (我很好 = Tôi khỏe), KHÔNG dùng 是 (tránh nói 我是好).',
+    '是': 'Ngữ pháp: Dùng A 是 B để nối danh từ (我是越南人), KHÔNG đặt 是 trước tính từ như tiếng Việt.',
+    '不': 'Biến điệu & Ngữ pháp: 不 (bù) trước thanh 4 đọc bú (不是 → bú shì). Phủ định hiện tại/tương lai/thói quen dùng 不; phủ định quá khứ dùng 没.',
+    '没': 'Phân biệt với 不: 没(有) dùng để phủ định sở hữu (我没有钱) và phủ định hành động ĐÃ xảy ra trong quá khứ (我没去).',
+    '了': 'Ngữ pháp: 了 đặt sau động từ chỉ hành động đã hoàn thành (买了 = đã mua); đặt cuối câu chỉ sự thay đổi trạng thái (下雨了 = trời mưa rồi).',
+    '的': 'Phân biệt 的/地/得: 的 đứng trước DANH từ (我的书); 地 trước ĐỘNG từ (慢慢地走); 得 sau ĐỘNG từ chỉ mức độ (说得很好).',
+    '得': 'Bổ ngữ trình độ: Động từ + 得 + Tính từ (你说得很好 = Bạn nói rất tốt). Chữ đa âm: de (trợ từ) / děi (phải) / dé (đạt được).',
+    '地': 'Trợ từ trạng thái: Tính từ + 地 (de) + Động từ (高兴地说 = vui vẻ nói). Khác với 地 (dì) trong 地方 (địa phương).',
+    '把': 'Câu chữ 把: Chủ ngữ + 把 + Tân ngữ + Động từ + thành phần khác (nhấn mạnh tác động làm thay đổi vị trí/trạng thái của vật).',
+    '被': 'Câu bị động: Đối tượng chịu tác động + 被 + (Tác nhân) + Động từ + thành phần khác (我的手机被偷了).',
+    '比': 'Câu so sánh hơn: A 比 B + Tính từ (今天比昨天冷 = Hôm nay lạnh hơn hôm qua). Không thêm 很 trước tính từ!',
+    '在': 'Ngữ pháp: 在 + Địa điểm + Động từ (我在家吃饭 — đặt nơi chốn TRƯỚC động từ, ngược trật tự tiếng Việt!).',
+    '再': 'Phân biệt 再 và 又: 再 dùng cho hành động CHƯA xảy ra (明天再来); 又 dùng cho hành động ĐÃ lặp lại (他又来了).',
+    '就': 'Phân biệt 就 và 才: 就 nhấn mạnh sớm/nhanh/dễ (七点就来了); 才 nhấn mạnh muộn/khó/ít (九点才来).',
+    '才': 'Phân biệt 才 và 就: 才 đi với hành động xảy ra muộn hơn dự kiến hoặc điều kiện khó (学习三年才会说).',
+    '还': 'Chữ đa âm: hái (vẫn, còn — 还没来) vs huán (trả lại — 还书).',
+    '走': '⚠️ Bẫy Hán Việt: Hán Việt là “tẩu”, nhưng tiếng Trung hiện đại 走 = ĐI BỘ / rời đi (không phải chạy; chạy là 跑 pǎo!).',
+    '跑': 'Phân biệt với 走: 跑 (pǎo) mới là CHẠY (跑步 chạy bộ), còn 走 (zǒu) là đi bộ.',
+    '汤': '⚠️ Bẫy Hán Việt: 汤 (tāng) nghĩa là CANH / SÚP (鸡蛋汤), không phải nước sôi như nghĩa cổ “thang”.',
+    '意思': '⚠️ Bẫy nghĩa: 意思 (yìsi) rất đa nghĩa — có thể là “ý nghĩa”, “ý kiến”, “thú vị” (有意思) hoặc “ngại ngùng” (不好意思).',
+    '买': '⚠️ Chữ dễ nhầm: 买 (mǎi · mua) KHÔNG có chữ 十 trên đầu; 卖 (mài · bán) CÓ chữ 十 (bán đi lấy thêm tiền).',
+    '卖': '⚠️ Chữ dễ nhầm: 卖 (mài · bán) có chữ 十 trên đầu, khác 买 (mǎi · mua).',
+    '己': '⚠️ Chữ dễ nhầm: 己 (jǐ · tự mình) mở hoàn toàn; 已 (yǐ · đã) đóng nửa; 巳 (sì) đóng kín.',
+    '已': '⚠️ Chữ dễ nhầm: 已 (yǐ · đã — 已经) móc đóng nửa, khác 己 (jǐ · 自己 tự mình).',
+    '午': '⚠️ Chữ dễ nhầm: 午 (wǔ · trưa — 中午) nét sổ KHÔNG thò lên trên; 牛 (niú · con bò) nét sổ thò lên trên như sừng bò.',
+    '牛': '⚠️ Chữ dễ nhầm: 牛 (niú · bò) có nét sổ thò lên trên giống sừng bò, khác 午 (wǔ · trưa).',
+    '人': '⚠️ Chữ dễ nhầm: 人 (rén · người) phẩy dài; 入 (rù · vào) mác dài; 八 (bā · số 8) hai nét tách nhau.',
+    '大': '⚠️ Chữ dễ nhầm: 大 (dà · to) thêm chấm dưới thành 太 (tài · quá), thêm chấm trên phải thành 犬 (quǎn · chó).',
+    '太': 'Cấu trúc cảm thán: 太 + Tính từ + 了! (太好了! = Tuyệt quá!). Chú ý phân biệt mặt chữ với 大.',
+    '二': 'Phân biệt 二 và 两: Đếm số, thứ tự, số phòng dùng 二 (第二, 二楼); đi trước lượng từ đếm số lượng dùng 两 (两个人, 两本书).',
+    '两': 'Ngữ pháp: Dùng 两 (liǎng) trước lượng từ (两杯茶, 两个小时), không nói 二个人.',
+    '会': 'Phân biệt 会/能/可以: 会 = biết kỹ năng qua học tập (会说汉语); 能 = có khả năng/điều kiện; 可以 = được phép.',
+    '能': 'Phân biệt 能/会/可以: 能 nhấn mạnh năng lực/điều kiện khách quan (今天不能来).',
+    '想': 'Phân biệt 想 và 要: 想 = muốn (nhẹ nhàng, dự định) hoặc nhớ (我想你); 要 = muốn (dứt khoát, gọi món) hoặc cần phải.',
+    '要': 'Ngữ pháp: Phủ định của 要 (muốn) là 不想; đừng dùng 不要 trừ khi mang nghĩa “ĐỪNG làm gì!” (不要说话!).',
+    '和': 'Ngữ pháp: 和 chỉ nối DANH từ/cụm danh từ (我和你), KHÔNG dùng nối hai vế câu (không nói 我吃饭和喝茶).',
+    '有点儿': 'Phân biệt 有点儿 và 一点儿: 有点儿 + Tính từ (mang ý phàn nàn: 有点儿贵); Tính từ + 一点儿 (so sánh/yêu cầu: 便宜一点儿).',
+    '一点儿': 'Ngữ pháp: Đặt SAU tính từ hoặc động từ (大一点儿, 喝一点儿水), khác 有点儿 đặt TRƯỚC tính từ.',
+    '去': 'Quy tắc Pinyin: Sau j, q, x, y nguyên âm ü bỏ hai chấm, viết là u nhưng vẫn đọc tròn môi ü (去 = qǜ).',
+    '吗': 'Ngữ pháp: Đặt 吗 cuối câu trần thuật để tạo câu hỏi Có/Không. KHÔNG dùng 吗 khi câu đã có từ để hỏi (什么, 哪, 谁…).',
+    '呢': 'Ngữ pháp: Đặt cuối câu để hỏi ngược ngắn gọn “...thì sao?” (你呢? = Còn bạn thì sao?) hoặc hỏi vị trí (我的手机呢?).',
+  };
+  const tipOf = w => (w && (w.tip || VN_TIPS[w.hz])) || '';
+  const shouldFadePy = w => !!(w && S && S.settings && S.settings.fadePinyin !== false && typeof srsLevelOf === 'function' && srsLevelOf(w.hz) >= 3);
+
   /* Hiển thị câu ví dụ có thể chạm vào BẤT KỲ từ nào để mở popup tra nghĩa, bộ thủ & xem nét chữ */
   function clickableSent(s) {
     if (!s || !s.zh) return '';
@@ -132,11 +179,12 @@
   function wordCard(w) {
     const showHv = !(S && S.settings && S.settings.hanviet === false) || (P && P.showHv);
     const showPyEx = !(S && S.settings && S.settings.pinyin === false);
+    const tip = tipOf(w);
     const hero = typeof twinWordHTML === 'function'
       ? twinWordHTML(w, { full: true, showHv, revealHvAct: 'reveal-hv', spkHTML: spkPair(w.hz) })
       : `<div class="jp-hz hz">${esc(w.hz)}</div>${pyLine(w.py, w.hz)}<div class="jp-vi">${esc(w.vi)}</div>`;
     return `<div class="jp-card sg-card">${hero}
-      ${w.tip ? `<div class="sg-tip">💡 ${esc(w.tip)}</div>` : ''}
+      ${tip ? `<div class="sg-tip">💡 ${esc(tip)}</div>` : ''}
       ${charChipsHTML(w.hz)}
       ${w.s ? `<div class="sg-ex"><div class="hz">${clickableSent(w.s)} ${spkPair(w.s.zh)}</div>${showPyEx ? `<small>${esc(w.s.py)}</small>` : ''}<small>${esc(w.s.vi || w.s.en)}</small></div>` : ''}</div>`;
   }
@@ -209,13 +257,22 @@
     let body = '';
     if (P.sub === 1) {
       const c = im.cards[P.i];
+      const pitchTone = (im.no === 1 && P.i < 4) ? (P.i + 1) : 0;
+      const pitchBox = pitchTone && window.HF_PITCH ? window.HF_PITCH.widgetHTML(pitchTone, c.hz, c.py) : '';
       body = `<p class="jp-hint">Thẻ ${P.i + 1}/${im.cards.length} — bấm vào từng ví dụ để nghe và đọc to theo</p>
         <div class="jp-card sg-card"><span class="sg-badge">${esc(c.badge)}</span>
           <div class="jp-hz hz">${esc(c.hz)}</div>${pyLine(c.py, c.hz)}
           <p class="sg-desc">${esc(c.vi).replace(/\n/g, '<br>')}</p>
           <div class="sg-exrow">${c.ex.map(([hz, py, note]) => `<button type="button" class="sg-exbtn" data-speak="${esc(hz)}"><span class="hz">${esc(hz)}</span><b>${pyHTML(py)}</b><small>${esc(note)}</small></button>`).join('')}</div>
+          ${pitchBox}
         </div>
         <div class="jp-row">${P.i > 0 ? btn('← Trước', 'intro-prev', 'jp-btn ghost') : ''}${btn(P.i < im.cards.length - 1 ? 'Tiếp theo →' : 'Sang luyện tập →', 'intro-next')}</div>`;
+      render(`<div class="jp sg" data-region="truong">${head}<div class="jp-body">${body}</div></div>`);
+      if (pitchTone && window.HF_PITCH) {
+        const cv = document.getElementById('pvCanvas');
+        if (cv) window.HF_PITCH.drawCanvas(cv, pitchTone, []);
+      }
+      return;
     } else if (P.sub === 2) {
       const q = P.q[P.i], it = q.item, answered = P.picked != null;
       body = `<p class="jp-hint">Câu ${Math.min(P.okCount + 1, P.total)}/${P.total}</p>
@@ -631,6 +688,7 @@
   function draw() {
     if (P.mode === 'intro') return drawIntro();
     if (P.mode === 'review') return drawReview();
+    if (P.mode === 'write-man') return drawWriteMan();
     const q = P.q && P.q[P.i], subT = `${P.m.no}.${P.sub} ${J.SUB_NAMES[P.sub - 1]}`;
     if (P.sub === 1) {
       const nb = P.batches.length, bi = `Nhóm ${P.b + 1}/${nb}`, base = P.b / nb * 100;
@@ -671,6 +729,7 @@
         ? postAnswerDictHTML(w, {
             clickableSentFn: clickableSent, spkPairFn: spkPair,
             ok: !!P.msgOk,
+            compact: !!P.msgOk,
             statusTitle: P.msgOk ? '✓ Chính xác!' : '✗ Chưa đúng — câu này sẽ hỏi lại ở cuối lượt',
             statusSub: !P.msgOk && P.typed ? `Bạn nhập: ${esc(P.typed)}` : '',
             nextHTML: btn(P.msgOk ? 'Tiếp →' : 'Đã hiểu, tiếp →', 'next', 'jp-btn'),
@@ -713,7 +772,7 @@
     const optMode = typeof getOptMode === 'function' ? getOptMode() : 'both';
     const isWordOpt = k === 'hz' || k === 'listen' || k === 'cloze' || k === 'listen-cloze';
     let prompt = '';
-    if (k === 'mean') prompt = `<p class="jp-hint">${hint || 'Chọn nghĩa đúng'}</p><div class="jp-card">${typeof twinWordHTML === 'function' ? twinWordHTML(w, { spkHTML: spkPair(w.hz) }) : `<div class="jp-hz hz">${esc(w.hz)}</div>${pyLine(w.py, w.hz)}`}</div>`;
+    if (k === 'mean') prompt = `<p class="jp-hint">${hint || 'Chọn nghĩa đúng'}</p><div class="jp-card">${typeof twinWordHTML === 'function' ? twinWordHTML(w, { spkHTML: spkPair(w.hz), hidePy: shouldFadePy(w) }) : `<div class="jp-hz hz">${esc(w.hz)}</div>${pyLine(w.py, w.hz)}`}</div>`;
     if (k === 'hz') prompt = `<p class="jp-hint">${optMode === 'py' ? 'Chọn Pinyin đúng với nghĩa' : optMode === 'han' ? 'Chọn chữ Hán đúng với nghĩa' : 'Chọn từ đúng với nghĩa'}</p><div class="jp-card"><div class="jp-vi">${esc(w.vs)}</div>${w.hv ? (showHv ? `<small class="sg-hv">Gợi ý Hán Việt: ${esc(w.hv)}</small>` : `<button type="button" class="sg-hv-btn" data-jp="reveal-hv">Gợi ý Hán Việt</button>`) : ''}</div>`;
     if (k === 'cloze') prompt = `<p class="jp-hint">Chọn từ điền vào chỗ trống</p><div class="jp-card"><div class="sg-cloze hz">${answered ? `${clickableSent(w.s)} ${spkPair(w.s.zh)}` : w.s.zh.split(w.hz).map(esc).join('<b class="sg-gap">＿＿</b>')}</div>${w.s.vi ? `<div class="jp-vi sg-sm">${esc(w.s.vi)}</div>` : ''}</div>`;
     if (k === 'listen-cloze') prompt = `<p class="jp-hint">${voice() ? 'Nghe câu rồi chọn từ khóa bạn nghe được' : 'Đọc câu rồi chọn từ điền vào chỗ trống'}</p><div class="jp-card">${voice() ? `<div class="jp-big-row"><button class="jp-big" type="button" data-speak="${esc(w.s.zh)}" aria-label="Nghe lại">🔊</button>${spkSlow(w.s.zh)}</div>` : ''}
@@ -729,6 +788,7 @@
       ? postAnswerDictHTML(w, {
           clickableSentFn: clickableSent, spkPairFn: spkPair,
           ok: isRight,
+          compact: isRight,
           statusTitle: isRight ? '✓ Chính xác!' : '✗ Chưa đúng — xem lại từ này nhé',
           statusSub: !isRight && k === 'tr' && w.s ? `Nghĩa đúng: ${esc(w.s.vi)}` : '',
           nextHTML: btn(nextLbl, 'next', 'jp-btn'),
@@ -777,10 +837,38 @@
       <div class="jp-cele">${starRow(m)}
         <h1>Xong ${J.label(m)}!</h1>
         <p>${m.words.length} từ · ${mistakes} lần nhầm. Đã cộng thưởng XP vào mục tiêu ngày của bạn!
-          Các từ mới đang ở cấp nhớ "${J.MEM_NAMES[1]}" (ôn lần đầu sau 20 phút để lên sao).</p>
+          Các từ mới đang ở cấp nhớ "${J.MEM_NAMES[1]}" (ôn lần đầu sau 4 giờ để lên sao).</p>
         ${newLv ? `<p><b>🎉 Bạn đã mở cấp ${nx.lv.roman} · ${nx.lv.tag || ('HSK ' + nx.lv.code)}!</b></p>` : ''}
-        <div class="jp-row">${nx ? `<a class="jp-btn" href="#/hoc/${J.href(nx)}">Màn tiếp theo →</a>` : ''}<a class="jp-btn ghost" href="#/">Về bản đồ</a></div></div></div>`);
+        <div class="jp-row">${nx ? `<a class="jp-btn" href="#/hoc/${J.href(nx)}">Màn tiếp theo →</a>` : ''}<a class="jp-btn ghost" href="#/viet-man/${J.href(m)}">✍ Tập viết 3 chữ mới (+10 XP)</a><a class="jp-btn ghost" href="#/">Về bản đồ</a></div></div></div>`);
     P = null;
+  }
+
+  /* ---------- Tập viết nhanh 3 chữ cốt lõi của màn (#/viet-man/<cấp>-<màn>) ---------- */
+  function startWriteMan(code, no) {
+    cancelAuto();
+    if (!J.ready()) return J.load().then(() => startWriteMan(code, no)).catch(() => toast('Chưa tải được dữ liệu'));
+    const m = J.manOf(code, no);
+    if (!m) { location.hash = '#/'; return; }
+    const seen = new Set(), writes = [];
+    for (const w of m.words) {
+      for (const c of [...w.hz]) {
+        if (!HAN_CH.test(c) || seen.has(c)) continue;
+        seen.add(c);
+        const o = (typeof CHARS !== 'undefined' && CHARS[c]) || {};
+        writes.push({ c, py: o.py || w.py, hv: o.hv || w.hv || '', vi: (o.vi && o.vi.split(/[;；]/)[0]) || w.vs, wordCtx: w });
+        if (writes.length >= 3) break;
+      }
+      if (writes.length >= 3) break;
+    }
+    if (!writes.length) { location.hash = '#/'; return; }
+    P = { mode: 'write-man', m, writes, i: 0, wMode: 'trace', wDone: false };
+    drawWriteMan();
+    mountWriter();
+  }
+  function drawWriteMan() {
+    const w = P.writes[P.i];
+    const pct = Math.round(P.i / Math.max(1, P.writes.length) * 100);
+    frame(writeBodyHTML(w.c, w.py, w.hv, w.vi, w.wordCtx, P.i, P.writes.length), `Tập viết nhanh · ${J.label(P.m)}`, `Chữ ${P.i + 1}/${P.writes.length}`, pct);
   }
 
   /* ---------- Ôn màn ---------- */
@@ -880,6 +968,14 @@
     if (a === 'w-next') {
       activeWriter = null;
       if (++P.i < P.writes.length) { P.wDone = false; saveDraft(); draw(); mountWriter(); return; }
+      if (P.mode === 'write-man') {
+        const m = P.m;
+        study(10); save();
+        toast('✓ Đã hoàn thành tập viết 3 chữ (+10 XP)!');
+        P = null;
+        location.hash = '#/';
+        return;
+      }
       return P.mode === 'intro' ? nextIntroSub() : nextSub();
     }
 
@@ -1013,6 +1109,7 @@
   routes.unshift(
     [/^nhapmon\/(\d+)$/, m => startIntro(+m[1])],
     [/^hoc\/(\d+)-(\d+)$/, m => startLearn(+m[1], +m[2])],
+    [/^viet-man\/(\d+)-(\d+)$/, m => startWriteMan(+m[1], +m[2])],
     [/^on\/(\d+)-(\d+)$/, m => startReview(+m[1], +m[2])],
   );
 })();

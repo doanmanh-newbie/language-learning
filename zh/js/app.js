@@ -27,7 +27,7 @@ const DEFAULT = () => ({
   wordMemory: {}, starred: {}, totalCorrect: 0, totalAttempts: 0, dailyXp: 0, dailyDate: '',
   charMemory: {}, folders: {}, wordBank: {}, units: {}, days: {}, mySentences: {}, track: '', startDate: '', newPerDay: 8,
   weakWords: {}, practiceStats: {}, reviewCap: 20,
-  settings: { theme: 'system', lead: 'auto', size: 'md', pinyin: true, hanviet: true, toneColor: true, goal: 60, rate: 0.82, voiceURI: '', autoNext: true, cloudTts: true },
+  settings: { theme: 'system', lead: 'auto', size: 'md', pinyin: true, hanviet: true, toneColor: true, fadePinyin: true, goal: 60, rate: 0.82, voiceURI: '', autoNext: true, cloudTts: true },
 });
 function load() {
   try {
@@ -356,8 +356,8 @@ function insertCharToInput(inp, ch) {
   inp.focus();
 }
 
-/* Giao diện Option A: Song hành 50/50 (Chữ Hán ↔ Pinyin ngang tầm nhau) */
-function twinWordHTML(w, { full = false, showHv = true, revealHvAct = '', spkHTML = '' } = {}) {
+/* Giao diện Option A: Song hành 50/50 (Chữ Hán ↔ Pinyin ngang tầm nhau) — hỗ trợ Cai Pinyin tự động */
+function twinWordHTML(w, { full = false, showHv = true, revealHvAct = '', spkHTML = '', hidePy = false } = {}) {
   if (!w) return '';
   const sandhi = spokenPy(w.py, w.hz);
   const hzLen = [...String(w.hz || '')].length;
@@ -367,22 +367,24 @@ function twinWordHTML(w, { full = false, showHv = true, revealHvAct = '', spkHTM
       : revealHvAct ? `<button type="button" class="sg-hv-btn" data-jp="${esc(revealHvAct)}">Hiện âm Hán Việt</button>` : '')
     : '';
   const spk = spkHTML || `${speakBtn(w.hz)}${canSpeak() ? slowBtn(w.hz) : ''}`;
+  const pyBlock = hidePy
+    ? `<button type="button" class="sg-hv-btn" data-action="reveal-py" data-py="${esc(w.py)}" data-sandhi="${esc(sandhi)}">👁 Chạm hiện Pinyin (đã quen)</button>`
+    : `<div class="hf-twin-py">${pyHTML(w.py)}</div>${sandhi ? `<div class="hf-twin-sandhi" title="Cách đọc thực tế sau biến điệu">đọc: <b>${esc(sandhi)}</b></div>` : ''}`;
   return `<div class="hf-twin${lenCls}">
     <div class="hf-twin-col hf-twin-hz-col">
       <div class="hf-twin-hz hz">${esc(w.hz)}</div>
     </div>
     <div class="hf-twin-div" aria-hidden="true"></div>
     <div class="hf-twin-col hf-twin-py-col">
-      <div class="hf-twin-py">${pyHTML(w.py)}</div>
-      ${sandhi ? `<div class="hf-twin-sandhi" title="Cách đọc thực tế sau biến điệu">đọc: <b>${esc(sandhi)}</b></div>` : ''}
+      ${pyBlock}
       <div class="hf-twin-audio">${spk}</div>
       ${full ? `${hvBlock}<div class="hf-twin-vi">${esc(w.vi || w.vs || '')}</div>` : ''}
     </div>
   </div>`;
 }
 
-/* Widget Từ điển nổi trượt từ đáy lên ngay sau khi trả lời (không cần cuộn trang) */
-function postAnswerDictHTML(w, { clickableSentFn = null, spkPairFn = null, ok = true, statusTitle = '', statusSub = '', nextHTML = '' } = {}) {
+/* Widget Từ điển nổi trượt từ đáy lên ngay sau khi trả lời (gọn khi đúng, tự mở khi sai) */
+function postAnswerDictHTML(w, { clickableSentFn = null, spkPairFn = null, ok = true, statusTitle = '', statusSub = '', nextHTML = '', compact = false } = {}) {
   if (!w || !w.hz) return '';
   const local = (typeof W === 'function' ? W(w.hz) : null) || VOCAB.find(x => x.hz === w.hz) || {};
   const hz = w.hz;
@@ -427,13 +429,13 @@ function postAnswerDictHTML(w, { clickableSentFn = null, spkPairFn = null, ok = 
   const related = VOCAB.filter(x => x.hz !== hz && hanChars.some(c => x.hz.includes(c))).slice(0, 5);
   const statusBar = statusTitle ? `<div class="hf-dw-status ${ok ? 'ok' : 'bad'}">
       <div><b>${statusTitle}</b>${statusSub ? `<small>${statusSub}</small>` : ''}</div>
-      <div class="hf-dict-acts">${spk}${local.hz ? starBtn(hz) : ''}<button type="button" class="hf-dict-act" data-action="add-folder" data-hz="${esc(hz)}" title="Thêm vào thư mục">＋</button><button type="button" class="hf-dict-act ghost" data-action="word" data-hz="${esc(hz)}" title="Mở thẻ từ điển đầy đủ">Chi tiết ↗</button></div>
+      <div class="hf-dict-acts">${spk}${compact ? `<button type="button" class="hf-dict-act" data-action="expand-dw" title="Mở phân tích bộ thủ & ví dụ">Chi tiết ▾</button>` : ''}${local.hz ? starBtn(hz) : ''}<button type="button" class="hf-dict-act" data-action="add-folder" data-hz="${esc(hz)}" title="Thêm vào thư mục">＋</button>${compact ? '' : `<button type="button" class="hf-dict-act ghost" data-action="word" data-hz="${esc(hz)}" title="Mở thẻ từ điển đầy đủ">Từ điển ↗</button>`}</div>
     </div>` : '';
 
   return `<div class="hf-dw-wrap" role="region" aria-label="Widget thông tin từ điển">
-    <section class="hf-dict-panel hf-dw">
+    <section class="hf-dict-panel hf-dw${compact ? ' compact' : ''}">
       ${statusBar}
-      <div class="hf-dw-scroll">
+      <div class="hf-dw-scroll"${compact ? ' hidden' : ''}>
         <div class="hf-dict-hero">
           <span class="hf-dict-hz hz">${esc(hz)}</span>
           <div class="hf-dict-meta">
@@ -605,9 +607,9 @@ function getDeck(id) {
 const hskDeckCount = lv => Math.ceil(VOCAB.filter(w => w.hsk === lv).length / 10);
 
 /* ---------- Trí nhớ ngắt quãng thống nhất (6 cấp khớp Saga Map) ---------- */
-const SRS_IV = [0, 20 * 60e3, 10 * 3600e3, 86400e3, 3 * 86400e3, 7 * 86400e3, 21 * 86400e3];
+const SRS_IV = [0, 4 * 3600e3, 12 * 3600e3, 86400e3, 3 * 86400e3, 7 * 86400e3, 21 * 86400e3];
 const SRS_NAMES = ['Chưa học', 'Mới học', 'Biết', 'Gần thuộc', 'Đã thuộc', 'Nhớ dai', 'Không quên'];
-const SRS_SHORT = ['', '20 phút', '10 giờ', '1 ngày', '3 ngày', '7 ngày', '21 ngày+'];
+const SRS_SHORT = ['', '4 giờ', '12 giờ', '1 ngày', '3 ngày', '7 ngày', '21 ngày+'];
 const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120];
 const BOX_NAMES = ['Mới', '1 ngày', '3 ngày', '1 tuần', '2 tuần', '1 tháng', '2 tháng', '4 tháng'];
 const wordIsDue = m => !!(m && (m.dueAt ? m.dueAt <= Date.now() : m.due <= today()));
@@ -1758,6 +1760,7 @@ function viewSettings() {
       <div class="setting"><div><b>Tự qua câu khi trả lời đúng</b><p>Trắc nghiệm chọn đúng sẽ tự chuyển sau 0.7 giây; chọn sai luôn dừng lại để bạn xem giải thích.</p></div>${seg('autoNext', [[true, 'Bật'], [false, 'Tắt']])}</div>
       <div class="setting"><div><b>Cỡ chữ</b></div>${seg('size', [['sm', 'Nhỏ'], ['md', 'Vừa'], ['lg', 'Lớn']])}</div>
       <div class="setting"><div><b>Pinyin trong ví dụ ngữ pháp</b></div>${seg('pinyin', [[true, 'Hiện'], [false, 'Ẩn']])}</div>
+      <div class="setting"><div><b>Tự ẩn Pinyin cho từ gần thuộc (Cai Pinyin)</b><p>Từ đạt cấp nhớ 3 trở lên sẽ tự ẩn Pinyin khi luyện tập (chạm để hiện) giúp nhớ mặt chữ Hán thật.</p></div>${seg('fadePinyin', [[true, 'Bật'], [false, 'Tắt']])}</div>
       <div class="setting"><div><b>Âm Hán Việt ở mặt trước thẻ</b><p>Tắt nếu muốn tự nhớ âm Hán Việt.</p></div>${seg('hanviet', [[true, 'Hiện'], [false, 'Ẩn']])}</div>
       <div class="setting"><div><b>Mục tiêu mỗi ngày</b><p>Số XP cần đạt để giữ lửa chuỗi ngày học. Một bài kiểm tra khoảng 60–120 XP.</p></div>${seg('goal', [[30, '30 XP'], [60, '60 XP'], [100, '100 XP'], [150, '150 XP']])}</div>
       <div class="setting"><div><b>Tô màu pinyin theo thanh điệu</b><p><span class="t1">ā</span> <span class="t2">á</span> <span class="t3">ǎ</span> <span class="t4">à</span> <span class="t5">a</span></p></div>${seg('toneColor', [[true, 'Bật'], [false, 'Tắt']])}</div>
@@ -1852,6 +1855,20 @@ const ACTIONS = {
     else if (typeof window.HF_PLAY_REDRAW === 'function') { window.HF_PLAY_REDRAW(prevVal); }
     const nextInp = targetId ? document.getElementById(targetId) : null;
     if (nextInp) { nextInp.focus(); const len = nextInp.value.length; nextInp.setSelectionRange(len, len); }
+  },
+  'expand-dw': el => {
+    const dw = el.closest('.hf-dw');
+    if (!dw) return;
+    dw.classList.remove('compact');
+    const sc = dw.querySelector('.hf-dw-scroll');
+    if (sc) sc.hidden = false;
+    el.remove();
+  },
+  'reveal-py': el => {
+    const py = el.dataset.py || '', sandhi = el.dataset.sandhi || '';
+    const box = document.createElement('div');
+    box.innerHTML = `<div class="hf-twin-py">${pyHTML(py)}</div>${sandhi ? `<div class="hf-twin-sandhi" title="Cách đọc thực tế sau biến điệu">đọc: <b>${esc(sandhi)}</b></div>` : ''}`;
+    el.replaceWith(...box.childNodes);
   },
   'tone-lv': el => { TT.lv = +el.dataset.lv; newToneWord(); },
   'tone-pick': el => { TT.picks[+el.dataset.i] = +el.dataset.t; drawTone(); },
