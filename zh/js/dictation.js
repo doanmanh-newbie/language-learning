@@ -281,18 +281,45 @@
     },
   ];
 
-  /* Danh mục phân rõ 2 nhóm lớn: Nghe hiểu & Nghe chép theo chủ đề */
+  /* 4 mảng lớn: Thi cử (HSK 1–9, BCT) · Audio · Video (Bilibili/Douyin/YouTube) · Thư mục của tôi */
+  const MAIN_TABS = [
+    { id: 'exam', icon: '🏆', label: 'Thi cử', desc: 'Đề nghe hiểu chuẩn HSK 1 → HSK 6, HSK 7–9 (Cao cấp) & BCT — làm trắc nghiệm trước, mở khóa đáp án & nghe chép lại câu sai.' },
+    { id: 'audio', icon: '🎧', label: 'Audio', desc: 'Luyện nghe chép chủ động & chế độ Podcast đi đường theo 4 chủ đề đời sống, công sở, vlog và gaming.' },
+    { id: 'youtube', icon: '▶️', label: 'Video', desc: 'Luyện nghe chép trực tiếp trên video Bilibili, Douyin, YouTube hoặc MP4 theo 4 chủ đề: Hằng ngày · Công sở · Vlog · Gaming.' },
+    { id: 'custom', icon: '📂', label: 'Thư mục của tôi', desc: 'Quản lý các bài nghe MP3+SRT (lưu bền trong trình duyệt) và video cá nhân theo từng thư mục riêng của bạn.' },
+  ];
+  const SUBTOPICS = [
+    { id: 'all', label: 'Tất cả' },
+    { id: 'daily', label: '💬 Hằng ngày' },
+    { id: 'work', label: '💼 Công sở' },
+    { id: 'vlog', label: '🎬 Vlog' },
+    { id: 'gaming', label: '🎮 Gaming' },
+  ];
+  const EXAM_LEVELS = [
+    { id: 'all', label: 'Tất cả cấp' },
+    { id: 'hsk1', label: 'HSK 1' },
+    { id: 'hsk2', label: 'HSK 2' },
+    { id: 'hsk3', label: 'HSK 3' },
+    { id: 'hsk4', label: 'HSK 4' },
+    { id: 'hsk5', label: 'HSK 5' },
+    { id: 'hsk6', label: 'HSK 6' },
+    { id: 'hsk79', label: 'HSK 7–9' },
+    { id: 'bct', label: 'BCT' },
+  ];
   const TOPICS_META = [
-    { slug: 'video', group: 'video', icon: '🎭', name: 'Hội thoại tình huống thực tế (2 vai)', lv: 'HSK 1–3', desc: 'Nghe chép hội thoại thực tế phân 2 vai nhân vật: chào hỏi, gọi món nhà hàng, hỏi đường tàu điện ngầm.' },
-    { slug: 'video-quiz', group: 'video', icon: '🎯', name: 'Kiểm tra Nghe hiểu (Nâng cao)', lv: 'HSK 3–4 · Test', desc: 'Nghe liền mạch cả đoạn hội thoại để trả lời trắc nghiệm chuẩn HSK; nộp bài xong mở khóa mốc nghe lại đúng câu đáp án & phụ đề.' },
-    { slug: 'vlog', group: 'audio', icon: '🎬', name: 'Vlog & Đời sống ngắn', lv: 'HSK 1–3', desc: 'Các đoạn nói chuyện tự nhiên: gọi trà sữa, dạo chợ đêm, tự học mỗi tối, phỏng vấn cuối tuần.' },
-    { slug: 'chat', group: 'audio', icon: '💬', name: 'Hội thoại WeChat hằng ngày', lv: 'HSK 1–4', desc: 'Nhắn tin và trò chuyện thực tế giữa bạn bè, đồng nghiệp, du lịch.' },
-    { slug: 'story', group: 'audio', icon: '📖', name: 'Truyện ngắn phân cấp (Short Stories)', lv: 'HSK 1–4', desc: 'Các câu chuyện ngắn giàu ngữ cảnh giúp luyện nghe liền mạch theo đoạn.' },
-    { slug: 'work', group: 'audio', icon: '💼', name: 'Tiếng Trung Công sở & BCT', lv: 'HSK 3–4 · BCT', desc: 'Họp hành, báo giá, đặt hàng, nhà máy, phỏng vấn & tiếp khách.' },
-    { slug: 'custom', group: 'audio', icon: '📂', name: 'Bài nghe tự nhập (MP3/SRT & Video)', lv: 'Cá nhân', desc: 'Tự tạo bài nghe từ file MP3+SRT (lưu bền trên trình duyệt) hoặc dán link YouTube/Bilibili khớp phụ đề.' },
+    { slug: 'youtube', group: 'youtube', tab: 'youtube', sub: 'all', icon: '▶️', name: 'Video thực tế', lv: 'HSK 3–5', desc: 'Video thực tế chia đoạn ~10 phút kèm câu hỏi hiểu bài.' },
+    { slug: 'video', group: 'audio', tab: 'audio', sub: 'daily', icon: '🎭', name: 'Hội thoại tình huống thực tế (2 vai)', lv: 'HSK 1–3', desc: 'Nghe chép hội thoại thực tế phân 2 vai nhân vật.' },
+    { slug: 'video-quiz', group: 'exam', tab: 'exam', sub: 'all', icon: '🏆', name: 'Thi cử · Kiểm tra Nghe hiểu', lv: 'HSK 1–9 · BCT', desc: 'Đề nghe hiểu trắc nghiệm chuẩn HSK 1 → HSK 7–9 & BCT.' },
+    { slug: 'vlog', group: 'audio', tab: 'audio', sub: 'vlog', icon: '🎬', name: 'Vlog & Đời sống ngắn', lv: 'HSK 1–3', desc: 'Vlog trà sữa, chợ đêm, tự học, phỏng vấn đường phố.' },
+    { slug: 'gaming', group: 'audio', tab: 'audio', sub: 'gaming', icon: '🎮', name: 'Gaming & Esports', lv: 'HSK 2–4', desc: 'Leo rank, chạy bo sinh tồn, bình luận Esports.' },
+    { slug: 'chat', group: 'audio', tab: 'audio', sub: 'daily', icon: '💬', name: 'Hội thoại WeChat hằng ngày', lv: 'HSK 1–4', desc: 'Nhắn tin và trò chuyện thực tế.' },
+    { slug: 'story', group: 'audio', tab: 'audio', sub: 'daily', icon: '📖', name: 'Truyện ngắn phân cấp', lv: 'HSK 1–4', desc: 'Truyện ngắn luyện nghe liền mạch.' },
+    { slug: 'work', group: 'audio', tab: 'audio', sub: 'work', icon: '💼', name: 'Tiếng Trung Công sở & BCT', lv: 'HSK 3–4 · BCT', desc: 'Họp hành, báo giá, đặt hàng, nhà máy, phỏng vấn.' },
+    { slug: 'custom', group: 'custom', tab: 'custom', sub: 'all', icon: '📂', name: 'Thư mục của tôi', lv: 'Cá nhân', desc: 'Bài nghe tự nhập theo thư mục riêng.' },
   ];
 
   let READERS_CACHE = null;
+  let YT_LESSONS_CACHE = null;
   let DC = null; // active dictation session state
   let VQ = null; // active video listening comprehension quiz state
   let CUR_TOPIC = null;
@@ -301,6 +328,8 @@
   let ytVideoId = null;
   let ytReady = false;
   let ytSegEnd = null;
+  let ytSegCallback = null;
+  let pendingYTPlay = null;
   let ytApiPromise = null;
   let audioStopTimer = null;
   let replayTimer = null;
@@ -371,12 +400,40 @@
     S.customDictations = Array.isArray(S.customDictations) ? S.customDictations : [];
     return S.customDictations;
   }
+  function dcFolders() {
+    S.dcFolders = Array.isArray(S.dcFolders) ? S.dcFolders : [];
+    return S.dcFolders;
+  }
+  let HUB_TAB = 'exam'; // 'exam' | 'audio' | 'youtube' | 'custom'
+  let HUB_SUB = 'all';  // examLv or subtopic or folderId
+  let IMP_PRE = { tab: 'custom', sub: 'daily', folderId: '' };
+
+  function allExamLessons() {
+    const extra = (window.HF_LISTENING_DATA && Array.isArray(window.HF_LISTENING_DATA.EXAMS)) ? window.HF_LISTENING_DATA.EXAMS : [];
+    const base = VIDEO_QUIZ_LESSONS.map(v => ({
+      ...v,
+      examLv: v.id.includes('hsk3') ? 'hsk3' : 'hsk4',
+      section: 'exam',
+      topic: 'exam',
+    }));
+    const order = { hsk1: 1, hsk2: 2, hsk3: 3, hsk4: 4, hsk5: 5, hsk6: 6, hsk79: 7, bct: 8 };
+    return [...extra.map(x => ({ ...x, section: 'exam', topic: 'exam' })), ...base]
+      .sort((a, b) => (order[a.examLv] || 9) - (order[b.examLv] || 9));
+  }
 
   function loadReaders() {
     if (READERS_CACHE) return Promise.resolve(READERS_CACHE);
     return fetch('data/readers.json?v=1')
       .then(r => (r.ok ? r.json() : []))
       .then(arr => { READERS_CACHE = Array.isArray(arr) ? arr : []; return READERS_CACHE; })
+      .catch(() => []);
+  }
+
+  function loadYTLessons() {
+    if (YT_LESSONS_CACHE) return Promise.resolve(YT_LESSONS_CACHE);
+    return fetch('data/yt-lessons.json?v=1')
+      .then(r => (r.ok ? r.json() : []))
+      .then(arr => { YT_LESSONS_CACHE = Array.isArray(arr) ? arr : []; return YT_LESSONS_CACHE; })
       .catch(() => []);
   }
 
@@ -399,15 +456,25 @@
     return out;
   }
 
-  function buildCatalog(readers) {
+  function buildCatalog(readers, ytLessons) {
     const list = [];
-    // 1. Video Tiếng Trung (YouTube / Bilibili)
-    VIDEO_LESSONS.forEach(v => list.push({ ...v, topic: 'video' }));
-    // 1B. Kiểm tra Nghe hiểu Video (Nâng cao)
-    VIDEO_QUIZ_LESSONS.forEach(v => list.push({ ...v, topic: 'video-quiz' }));
-    // 2. 4 Vlog ngắn phong cách Bilibili/Douyin
-    VLOG_LESSONS.forEach(v => list.push({ ...v, topic: 'vlog' }));
-    // 3. 10 truyện & WeChat từ readers.json (HSK 1–4 & BCT)
+    // 1. Đề thi cử Nghe hiểu (HSK 1–6, HSK 7–9 & BCT)
+    allExamLessons().forEach(v => list.push(v));
+    // 1B. Video thực tế chia đoạn ~10 phút kèm câu hỏi hiểu bài sau video
+    (ytLessons || YT_LESSONS_CACHE || []).forEach(v => list.push({
+      ...v,
+      section: 'youtube',
+      subtopic: v.subtopic || 'daily',
+      topic: 'youtube',
+    }));
+    // 2. Audio: Hội thoại 2 vai (Hằng ngày)
+    VIDEO_LESSONS.forEach(v => list.push({ ...v, section: 'audio', subtopic: 'daily', topic: 'video' }));
+    // 3. Audio: 4 Vlog đời sống ngắn
+    VLOG_LESSONS.forEach(v => list.push({ ...v, section: 'audio', subtopic: 'vlog', topic: 'vlog' }));
+    // 4. Audio: Gaming & Esports
+    const gaming = (window.HF_LISTENING_DATA && Array.isArray(window.HF_LISTENING_DATA.GAMING)) ? window.HF_LISTENING_DATA.GAMING : [];
+    gaming.forEach(g => list.push({ ...g, section: 'audio', subtopic: 'gaming', topic: 'gaming' }));
+    // 5. Audio: 10 truyện & WeChat từ readers.json (HSK 1–4 & BCT)
     (readers || []).forEach(r => {
       const isBct = /^BCT/i.test(r.lv || '');
       const topic = isBct ? 'work' : (r.kind === 'chat' ? 'chat' : 'story');
@@ -415,8 +482,10 @@
         id: 'rd-' + r.id,
         lv: r.lv || 'HSK 1',
         cat: isBct ? 'work' : (r.lv || 'HSK 1').toLowerCase().replace(/\s+/g, ''),
+        section: 'audio',
+        subtopic: isBct ? 'work' : 'daily',
         topic,
-        src: r.kind === 'chat' ? 'Hội thoại WeChat' : 'Truyện ngắn',
+        src: r.kind === 'chat' ? 'WeChat' : 'Truyện ngắn',
         title: r.title,
         zhTitle: r.zhTitle,
         summary: r.summary,
@@ -430,13 +499,15 @@
         })),
       });
     });
-    // 4. 10 tình huống Công việc (WORK_SCENES)
+    // 6. Audio: 10 tình huống Công việc (WORK_SCENES)
     if (typeof WORK_SCENES !== 'undefined' && Array.isArray(WORK_SCENES)) {
       WORK_SCENES.forEach(sc => {
         list.push({
           id: 'wk-' + sc.id,
           lv: 'Công việc',
           cat: 'work',
+          section: 'audio',
+          subtopic: 'work',
           topic: 'work',
           src: 'Hội thoại công sở',
           title: sc.title || sc.name || sc.id,
@@ -453,8 +524,14 @@
         });
       });
     }
-    // 5. Bài tự nhập (MP3+SRT / YouTube / Bilibili)
-    customList().forEach(c => list.unshift({ ...c, topic: 'custom' }));
+    // 7. Bài tự nhập (MP3+SRT / YouTube / Bilibili)
+    customList().forEach(c => list.unshift({
+      ...c,
+      section: c.video ? 'youtube' : 'custom',
+      subtopic: c.subtopic || 'daily',
+      folderId: c.folderId || '',
+      topic: 'custom',
+    }));
     return list;
   }
 
@@ -515,21 +592,34 @@
     ytVideoId = null;
     ytReady = false;
     ytSegEnd = null;
+    ytSegCallback = null;
+    pendingYTPlay = null;
   }
-  function mountYTPlayer(videoId) {
+  function mountYTPlayer(videoId, initialStartSec = 0) {
     if (!videoId) return;
     const host = $('#dcYtPlayer');
     if (!host) return;
     if (ytPlayer && ytVideoId === videoId && host.querySelector('iframe')) return;
+    const savedPending = pendingYTPlay;
     destroyYTPlayer();
+    pendingYTPlay = savedPending;
     ytVideoId = videoId;
     ensureYTApi().then(YT => {
       if (!YT || !YT.Player || !$('#dcYtPlayer') || ytVideoId !== videoId) return;
       ytPlayer = new YT.Player('dcYtPlayer', {
         videoId,
-        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, start: Math.max(0, Math.floor(initialStartSec || 0)) },
         events: {
-          onReady: () => { ytReady = true; },
+          onReady: () => {
+            ytReady = true;
+            if (pendingYTPlay) {
+              const p = pendingYTPlay;
+              pendingYTPlay = null;
+              ytSeekAndPlay(p.start, p.end, p.rate, p.onEnd);
+            } else if (initialStartSec > 0) {
+              try { ytPlayer.cueVideoById({ videoId, startSeconds: Math.max(0, initialStartSec) }); } catch (e) {}
+            }
+          },
           onStateChange: ev => {
             if (ev.data === 1) { // PLAYING -> đồng bộ thanh tiến độ theo YouTube!
               startYTSyncLoop();
@@ -562,16 +652,20 @@
         }
       } else if (VIEW === 'dictation-play' && DC) {
         const line = DC.lines[DC.i];
-        const segStart = typeof line.start === 'number' ? line.start : 0;
-        const segEnd = typeof line.end === 'number' ? line.end : (segStart + 5);
+        const isQuizSeek = DC.tab === 'quiz' && playState.dur > 0 && playState.segEnd > playState.segStart;
+        const segStart = isQuizSeek ? playState.segStart : (typeof line.start === 'number' ? line.start : 0);
+        const segEnd = isQuizSeek ? playState.segEnd : (typeof line.end === 'number' ? line.end : (segStart + 5));
         const segDur = Math.max(1, segEnd - segStart);
         playState.segStart = segStart; playState.segEnd = segEnd; playState.dur = segDur;
         updateAudioBarUI(Math.max(0, Math.min(segDur, cur - segStart)), segDur, true);
         if (ytSegEnd != null && cur >= ytSegEnd) {
+          const cb = ytSegCallback;
           ytSegEnd = null;
+          ytSegCallback = null;
           try { ytPlayer.pauseVideo(); } catch (e) {}
           stopProgressRAF();
           updateAudioBarUI(segDur, segDur, false);
+          if (typeof cb === 'function') cb();
           return;
         }
       }
@@ -579,11 +673,17 @@
     };
     progRAF = requestAnimationFrame(tick);
   }
-  function ytSeekAndPlay(startSec, endSec = null, rate = null) {
+  function ytSeekAndPlay(startSec, endSec = null, rate = null, onEnd = null) {
     if (!ytPlayer || !ytReady) return false;
     try {
       if (rate && typeof ytPlayer.setPlaybackRate === 'function') ytPlayer.setPlaybackRate(rate);
       ytSegEnd = endSec;
+      ytSegCallback = onEnd || null;
+      if (endSec != null && endSec > startSec) {
+        playState.segStart = startSec;
+        playState.segEnd = endSec;
+        playState.dur = Math.max(1, endSec - startSec);
+      }
       ytPlayer.seekTo(Math.max(0, startSec), true);
       ytPlayer.playVideo();
       startYTSyncLoop();
@@ -595,6 +695,8 @@
     vqSeqRunId++;
     stopProgressRAF();
     ytSegEnd = null;
+    ytSegCallback = null;
+    pendingYTPlay = null;
     if (replayTimer) { clearTimeout(replayTimer); replayTimer = null; }
     if (audioStopTimer) { clearTimeout(audioStopTimer); audioStopTimer = null; }
     if (activeAudio) { try { activeAudio.pause(); } catch (e) {} }
@@ -610,13 +712,18 @@
     stopPlayback();
     const r = rate || dcCfg().rate || 0.85;
     const blobUrl = LOCAL_BLOBS[lesson.id] || lesson.audioUrl;
-    // 1. Bài có YouTube API sẵn sàng & có timestamp -> phát trực tiếp YouTube đúng đoạn!
-    if (lesson.video && lesson.video.kind === 'yt' && typeof line.start === 'number' && ytPlayer && ytReady) {
+    // 1. Bài có YouTube & timestamp -> phát trực tiếp YouTube đúng đoạn (hoặc xếp hàng chờ IFrame sẵn sàng, không nhảy sang giọng đọc máy)
+    if (lesson.video && lesson.video.kind === 'yt' && typeof line.start === 'number') {
       const segStart = line.start;
       const segEnd = typeof line.end === 'number' ? line.end : (segStart + 5);
       const segDur = Math.max(1, segEnd - segStart);
       playState.segStart = segStart; playState.segEnd = segEnd; playState.dur = segDur;
-      ytSeekAndPlay(segStart + offsetRatio * segDur, segEnd, r);
+      const targetStart = segStart + offsetRatio * segDur;
+      if (ytPlayer && ytReady) {
+        ytSeekAndPlay(targetStart, segEnd, r, onEnd);
+      } else {
+        pendingYTPlay = { start: targetStart, end: segEnd, rate: r, onEnd };
+      }
       return;
     }
     // 2. Bài có file MP3/M4A cục bộ
@@ -900,148 +1007,196 @@
     const u = String(url || '').trim();
     if (!u) return null;
     const yt = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
-    if (yt) return { kind: 'yt', id: yt[1], embed: `https://www.youtube.com/embed/${yt[1]}?rel=0` };
+    if (yt) return { kind: 'yt', id: yt[1], url: u, embed: `https://www.youtube.com/embed/${yt[1]}?rel=0` };
     const bv = u.match(/(BV[0-9A-Za-z]{8,14})/);
-    if (bv) return { kind: 'bili', id: bv[1], embed: `https://player.bilibili.com/player.html?bvid=${bv[1]}&high_quality=1&danmaku=0` };
+    if (bv) return { kind: 'bili', id: bv[1], url: u, embed: `https://player.bilibili.com/player.html?bvid=${bv[1]}&high_quality=1&danmaku=0` };
+    const dy = u.match(/douyin\.com\/(?:video|note)\/(\d+)/) || (/v\.douyin\.com\//i.test(u) ? [u, 'douyin'] : null);
+    if (dy) return { kind: 'douyin', id: dy[1], url: u, embed: '' };
+    if (/\.(mp4|webm|m4v)(\?|$)/i.test(u)) return { kind: 'mp4', id: '', url: u, embed: u };
+    if (/^https?:\/\//i.test(u)) return { kind: 'ext', id: '', url: u, embed: '' };
     return null;
   }
 
   /* =========================================================
-     1. DANH MỤC CHỦ ĐỀ NGHE CHÉP (#/practice) — giống DailyDictation/exercises
+     1. PHÒNG LUYỆN NGHE 4 MẢNG (#/practice)
+        🏆 Thi cử (HSK 1–9, BCT) · 🎧 Audio · ▶️ YouTube · 📂 Thư mục của tôi
      ========================================================= */
   async function viewDictationHub() {
     stopPlayback(); stopDcSR();
     DC = null; CUR_TOPIC = null; VIEW = 'dictation-hub';
-    render(`<div class="empty"><span class="hz">听</span><h2>Đang mở Phòng Nghe Chép…</h2></div>`);
-    const readers = await loadReaders();
+    render(`<div class="empty"><span class="hz">听</span><h2>Đang mở Phòng Luyện Nghe…</h2></div>`);
+    const [readers, ytLessons] = await Promise.all([loadReaders(), loadYTLessons()]);
     if (VIEW !== 'dictation-hub') return;
-    const all = buildCatalog(readers);
+    const all = buildCatalog(readers, ytLessons);
     const doneMap = dcProgress();
     const totalDone = all.filter(x => doneMap[x.id] && doneMap[x.id].done >= x.lines.length).length;
+    const tabMeta = MAIN_TABS.find(t => t.id === HUB_TAB) || MAIN_TABS[0];
+    const folders = dcFolders();
 
-    const renderTopicCard = t => {
-      const items = all.filter(x => x.topic === t.slug);
-      const doneCnt = items.filter(x => doneMap[x.id] && doneMap[x.id].done >= x.lines.length).length;
-      const pctNum = items.length ? Math.round(doneCnt / items.length * 100) : 0;
-      const previews = items.slice(0, 3).map((x, idx) => `<li><span>${idx + 1}.</span> ${esc(x.title)}</li>`).join('');
-      return `<a class="card dc-topic-card" href="#/practice/topic/${t.slug}">
-        <div class="dc-topic-head">
-          <span class="dc-topic-ic" aria-hidden="true">${t.icon}</span>
-          <div style="min-width:0;flex:1">
-            <div class="row" style="gap:6px;flex-wrap:wrap"><span class="dc-badge">${esc(t.lv)}</span><span class="muted" style="font-size:.76rem">${items.length} bài học</span></div>
-            <h3>${esc(t.name)}</h3>
+    // Lọc danh sách bài theo tab chính + bộ lọc con (1 cú bấm vào thẳng bài)
+    const tabItems = all.filter(x => {
+      if (HUB_TAB === 'exam') return x.section === 'exam';
+      if (HUB_TAB === 'audio') return x.section === 'audio';
+      if (HUB_TAB === 'youtube') return x.section === 'youtube';
+      return x.cat === 'custom';
+    });
+    const filtered = tabItems.filter(x => {
+      if (HUB_SUB === 'all') return true;
+      if (HUB_TAB === 'exam') return x.examLv === HUB_SUB;
+      if (HUB_TAB === 'audio' || HUB_TAB === 'youtube') return (x.subtopic || 'daily') === HUB_SUB;
+      if (HUB_TAB === 'custom') return HUB_SUB === '_unfiled' ? !x.folderId : x.folderId === HUB_SUB;
+      return true;
+    });
+
+    // Thanh lọc con cho từng mảng
+    let subBarHTML = '';
+    if (HUB_TAB === 'exam') {
+      subBarHTML = `<div class="dc-tabs" role="tablist" aria-label="Chọn cấp thi">${EXAM_LEVELS.map(lv => {
+        const cnt = lv.id === 'all' ? tabItems.length : tabItems.filter(x => x.examLv === lv.id).length;
+        return `<button type="button" class="dc-tab ${HUB_SUB === lv.id ? 'on' : ''}" data-hub-sub="${lv.id}">${esc(lv.label)} <small>(${cnt})</small></button>`;
+      }).join('')}</div>`;
+    } else if (HUB_TAB === 'audio' || HUB_TAB === 'youtube') {
+      subBarHTML = `<div class="dc-tabs" role="tablist" aria-label="Chọn chủ đề">${SUBTOPICS.map(st => {
+        const cnt = st.id === 'all' ? tabItems.length : tabItems.filter(x => (x.subtopic || 'daily') === st.id).length;
+        return `<button type="button" class="dc-tab ${HUB_SUB === st.id ? 'on' : ''}" data-hub-sub="${st.id}">${esc(st.label)} <small>(${cnt})</small></button>`;
+      }).join('')}</div>`;
+    } else {
+      const unfiledCnt = tabItems.filter(x => !x.folderId).length;
+      subBarHTML = `<div class="dc-tabs" role="tablist" aria-label="Thư mục tự tải">
+        <button type="button" class="dc-tab ${HUB_SUB === 'all' ? 'on' : ''}" data-hub-sub="all">📂 Tất cả (${tabItems.length})</button>
+        ${folders.map(f => {
+          const cnt = tabItems.filter(x => x.folderId === f.id).length;
+          return `<span class="dc-folder-chip">
+            <button type="button" class="dc-tab ${HUB_SUB === f.id ? 'on' : ''}" data-hub-sub="${esc(f.id)}">📁 ${esc(f.name)} (${cnt})</button>
+            <button type="button" class="dc-folder-del" data-dc="del-folder" data-fid="${esc(f.id)}" title="Xóa thư mục">✕</button>
+          </span>`;
+        }).join('')}
+        ${unfiledCnt ? `<button type="button" class="dc-tab ${HUB_SUB === '_unfiled' ? 'on' : ''}" data-hub-sub="_unfiled">Chưa phân loại (${unfiledCnt})</button>` : ''}
+        <button type="button" class="dc-tab dc-tab-add" data-dc="new-folder">＋ Tạo thư mục</button>
+      </div>`;
+    }
+
+    const subLabelOf = st => (SUBTOPICS.find(x => x.id === st) || { label: '' }).label;
+    const renderLessonRow = (item, idx) => {
+      const pr = doneMap[item.id] || { done: 0 };
+      const pctNum = Math.min(100, Math.round((pr.done || 0) / Math.max(1, item.lines.length) * 100));
+      const isDone = pctNum >= 100;
+      const isCustom = item.cat === 'custom';
+      const isExam = item.kind === 'video-quiz';
+      const hasPostQuiz = !isExam && Array.isArray(item.qs) && item.qs.length > 0;
+      const mainHref = isExam ? `#/practice/video-quiz/${esc(item.id)}` : `#/practice/listen/${esc(item.id)}`;
+      const partRange = item.video && typeof item.video.partStart === 'number' && typeof item.video.partEnd === 'number'
+        ? ` · ⏱ ${fmtSec(item.video.partStart)}–${fmtSec(item.video.partEnd)}`
+        : '';
+      const countUnit = isExam
+        ? `${(item.qs || []).length} câu trắc nghiệm · ${item.lines.length} câu thoại`
+        : `${item.lines.length} câu${hasPostQuiz ? ` · 📝 ${item.qs.length} câu hỏi` : ''}`;
+      const folderObj = item.folderId ? folders.find(f => f.id === item.folderId) : null;
+      return `<article class="card dc-lesson-row ${isDone ? 'done' : ''}">
+        <span class="dc-lnum">${isDone ? '✓' : idx + 1}</span>
+        <div class="dc-linfo">
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <span class="dc-badge">${esc(item.lv)}</span>
+            ${item.subtopic && !isExam ? `<span class="dc-src">${esc(subLabelOf(item.subtopic))}</span>` : `<span class="dc-src">${esc(item.src || 'Audio')}</span>`}
+            ${item.src && item.subtopic && !isExam ? `<span class="dc-src">· ${esc(item.src)}</span>` : ''}
+            ${folderObj ? `<span class="dc-src">📁 ${esc(folderObj.name)}</span>` : ''}
+            <span class="muted" style="font-size:.76rem">· ${countUnit}${partRange} · ~${item.mins || 3}p</span>
+          </div>
+          <h3><a href="${mainHref}">${esc(item.title)}</a></h3>
+          <div class="dc-zh-sub hz">${esc(item.zhTitle || '')}</div>
+          ${item.summary ? `<p class="muted" style="font-size:.82rem;margin:3px 0 4px;line-height:1.4">${esc(item.summary)}</p>` : ''}
+          <div class="dc-lprog">
+            <div class="dc-bar"><i style="width:${pctNum}%"></i></div>
+            <small>${isExam && pr.score != null ? `Điểm cao nhất: ${pr.score}%` : `${pr.done || 0}/${item.lines.length} câu (${pctNum}%)${hasPostQuiz && pr.quizScore != null ? ` · Câu hỏi: ${pr.quizScore}%` : ''}`}</small>
           </div>
         </div>
-        <p class="muted dc-sum">${esc(t.desc)}</p>
-        ${previews ? `<ul class="dc-topic-prev">${previews}</ul>` : '<p class="muted" style="font-size:.82rem;margin:4px 0">Chưa có bài tự nhập — bấm để thêm bài mới.</p>'}
-        <div class="dc-card-foot">
-          <div class="dc-bar" title="Hoàn thành ${doneCnt}/${items.length} bài"><i style="width:${pctNum}%"></i></div>
-          <span class="dc-topic-go">${doneCnt}/${items.length} bài →</span>
+        <div class="dc-lact">
+          ${isExam ? `<a class="btn small ghost" href="#/practice/listen/${esc(item.id)}" title="Nghe chép từng câu của đề này">✍️ Chép</a>` : ''}
+          ${hasPostQuiz ? `<a class="btn small ghost" href="#/practice/listen-quiz/${esc(item.id)}" title="Trả lời ${item.qs.length} câu hỏi hiểu nội dung sau video">📝 ${item.qs.length} câu hỏi</a>` : ''}
+          ${isCustom && folders.length ? `<select class="dc-speed" data-dc-move="${esc(item.id)}" title="Chuyển vào thư mục" aria-label="Thư mục"><option value="">Chưa phân loại</option>${folders.map(f => `<option value="${esc(f.id)}" ${item.folderId === f.id ? 'selected' : ''}>📁 ${esc(f.name)}</option>`).join('')}</select>` : ''}
+          ${isCustom ? `<button type="button" class="btn small ghost" data-dc="del-custom" data-id="${esc(item.id)}" title="Xóa bài tự nhập">✕</button>` : ''}
+          <a class="btn small ${isDone ? 'ghost' : ''}" href="${mainHref}">${isExam ? (pr.score != null ? 'Làm lại đề' : 'Làm đề →') : (isDone ? 'Nghe lại' : pctNum > 0 ? 'Học tiếp →' : 'Nghe chép →')}</a>
         </div>
-      </a>`;
+      </article>`;
     };
-    const videoTopics = TOPICS_META.filter(t => t.group === 'video');
-    const audioTopics = TOPICS_META.filter(t => t.group === 'audio');
+
+    const emptyHTML = HUB_TAB === 'youtube'
+      ? `<div class="card empty" style="padding:28px 18px">
+          <span class="hz">影</span>
+          <h2>Chưa có video${HUB_SUB !== 'all' ? ' ở mục ' + esc(subLabelOf(HUB_SUB)) : ''}</h2>
+          <p class="muted" style="max-width:48ch;margin:6px auto 14px">Dán link video Bilibili, Douyin, YouTube hoặc MP4 + phụ đề (.srt / lời thoại) để luyện nghe chép theo đúng chủ đề bạn thích.</p>
+          <button type="button" class="btn" data-dc="open-import" data-imp-tab="youtube" data-imp-sub="${esc(HUB_SUB === 'all' ? 'daily' : HUB_SUB)}">＋ Thêm video Bilibili / Douyin / YouTube →</button>
+        </div>`
+      : HUB_TAB === 'custom'
+      ? `<div class="card empty" style="padding:28px 18px">
+          <span class="hz">夹</span>
+          <h2>Thư mục này chưa có bài nghe nào</h2>
+          <p class="muted" style="max-width:48ch;margin:6px auto 14px">Tải file MP3 + phụ đề SRT từ máy (lưu bền bằng IndexedDB, không mất khi F5) hoặc dán link Bilibili/Douyin/YouTube để học tài liệu riêng.</p>
+          <button type="button" class="btn" data-dc="open-import" data-imp-tab="custom" data-imp-folder="${esc(HUB_SUB === 'all' || HUB_SUB === '_unfiled' ? '' : HUB_SUB)}">＋ Tự nhập bài nghe mới →</button>
+        </div>`
+      : `<div class="card empty"><span class="hz">听</span><h2>Chưa có bài trong bộ lọc này</h2></div>`;
+
+    const tabCountOf = id => all.filter(x => id === 'exam' ? x.section === 'exam' : id === 'audio' ? x.section === 'audio' : id === 'youtube' ? x.section === 'youtube' : x.cat === 'custom').length;
 
     render(`<div class="dc-hub">
       <header class="dc-hero">
         <div class="dc-hero-txt">
-          <span class="eyebrow">Phòng Nghe Chép · HánFlash</span>
-          <h1>Luyện nghe chép & Nghe hiểu theo chủ đề</h1>
-          <p>Nghe chép từng câu theo hội thoại 2 vai, Vlog đời sống, WeChat, Công sở — hỗ trợ <b>chế độ Dễ điền từ khóa</b>, chấm LCS 3 màu không lệch câu, <b>chế độ Podcast đi đường</b> và tự nhập MP3/SRT lưu bền trên máy.</p>
+          <span class="eyebrow">Phòng Luyện Nghe · HánFlash</span>
+          <h1>Thi cử · Audio · Video · Tự tải</h1>
+          <p>Chia gọn 4 mảng luyện nghe: đề thi <b>HSK 1 → 9 & BCT</b>, kho <b>Audio 4 chủ đề</b> (Hằng ngày · Công sở · Vlog · Gaming), <b>Video (Bilibili · Douyin · YouTube)</b> và <b>Thư mục tự tải</b> cá nhân.</p>
           <div class="dc-hero-acts">
-            <a class="btn" href="#/practice/topic/video">🎭 Hội thoại tình huống →</a>
+            <button type="button" class="btn" data-dc="open-import" data-imp-tab="${esc(HUB_TAB)}" data-imp-sub="${esc(HUB_SUB === 'all' ? 'daily' : HUB_SUB)}">＋ Thêm bài MP3 / Video</button>
             <a class="btn ghost" href="#/tools">🎯 Kho 15 bài luyện kỹ năng</a>
-            <a class="btn ghost" href="#/practice/import">＋ Tự nhập MP3/SRT · Video</a>
           </div>
         </div>
         <div class="dc-hero-stats">
-          <div class="dc-stat"><b>2</b><small>Nhóm lớn</small></div>
-          <div class="dc-stat"><b>${all.length}</b><small>Bài học</small></div>
+          <div class="dc-stat"><b>${all.length}</b><small>Bài nghe</small></div>
           <div class="dc-stat"><b>${totalDone}</b><small>Đã xong</small></div>
         </div>
       </header>
 
-      <h2 class="dc-sec-title">🎯 1. Hội thoại 2 vai & Kiểm tra Nghe hiểu</h2>
-      <div class="dc-topic-grid">${videoTopics.map(renderTopicCard).join('')}</div>
+      <nav class="dc-pillar-tabs" role="tablist" aria-label="4 mảng luyện nghe">
+        ${MAIN_TABS.map(t => `<button type="button" role="tab" aria-selected="${HUB_TAB === t.id}" class="dc-pillar-btn ${HUB_TAB === t.id ? 'on' : ''}" data-hub-tab="${t.id}">
+          <span class="dc-pillar-ic" aria-hidden="true">${t.icon}</span>
+          <span><b>${esc(t.label)}</b><small>${tabCountOf(t.id)} bài</small></span>
+        </button>`).join('')}
+      </nav>
 
-      <h2 class="dc-sec-title">🎧 2. Audio theo chủ đề & Tự nhập</h2>
-      <div class="dc-topic-grid">${audioTopics.map(renderTopicCard).join('')}</div>
+      <div class="card dc-topic-banner" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <p class="muted" style="margin:0;flex:1;min-width:220px">${tabMeta.icon} ${esc(tabMeta.desc)}</p>
+        ${HUB_TAB === 'youtube' || HUB_TAB === 'custom' ? `<button type="button" class="btn small" data-dc="open-import" data-imp-tab="${esc(HUB_TAB)}" data-imp-sub="${esc(HUB_SUB === 'all' ? 'daily' : HUB_SUB)}" data-imp-folder="${esc(HUB_TAB === 'custom' && HUB_SUB !== 'all' && HUB_SUB !== '_unfiled' ? HUB_SUB : '')}">＋ Thêm vào mục này</button>` : ''}
+      </div>
+
+      ${subBarHTML}
+
+      ${filtered.length ? `<div class="dc-lesson-list mt">${filtered.map(renderLessonRow).join('')}</div>` : `<div class="mt">${emptyHTML}</div>`}
     </div>`);
   }
 
-  /* =========================================================
-     1B. DANH SÁCH BÀI NHỎ TRONG CHỦ ĐỀ (#/practice/topic/:slug)
-     ========================================================= */
+  /* Route cũ #/practice/topic/:slug -> tự điều hướng mượt vào đúng Tab + Bộ lọc con */
   async function viewDictationTopic(slug) {
-    stopPlayback(); stopDcSR();
-    DC = null; CUR_TOPIC = slug; VIEW = 'dictation-topic';
     const meta = TOPICS_META.find(t => t.slug === slug);
-    if (!meta) { location.hash = '#/practice'; return; }
-    render(`<div class="empty"><span class="hz">听</span><h2>Đang tải ${esc(meta.name)}…</h2></div>`);
-    const readers = await loadReaders();
-    if (VIEW !== 'dictation-topic') return;
-    const all = buildCatalog(readers);
-    const items = all.filter(x => x.topic === slug);
-    const doneMap = dcProgress();
-    const doneCnt = items.filter(x => doneMap[x.id] && doneMap[x.id].done >= x.lines.length).length;
-    const topicPct = items.length ? Math.round(doneCnt / items.length * 100) : 0;
-
-    render(`<div class="dc-hub">
-      <header class="dc-top">
-        <a class="btn small ghost" href="#/practice">← Tất cả chủ đề</a>
-        <div class="dc-top-meta"><span class="dc-badge">${esc(meta.lv)}</span><b>${meta.icon} ${esc(meta.name)}</b></div>
-        ${slug === 'custom' || slug === 'video' ? `<a class="btn small" href="#/practice/import">＋ Thêm bài / Video</a>` : ''}
-      </header>
-      <div class="card dc-topic-banner">
-        <div>
-          <p class="muted" style="margin:0 0 8px">${esc(meta.desc)}</p>
-          <div class="row" style="gap:10px;align-items:center">
-            <div class="dc-bar" style="max-width:260px"><i style="width:${topicPct}%"></i></div>
-            <small class="muted" style="font-weight:800">Tiến độ chủ đề: ${doneCnt}/${items.length} bài (${topicPct}%)</small>
-          </div>
-        </div>
-      </div>
-
-      ${items.length ? `<div class="dc-lesson-list">${items.map((item, idx) => {
-        const pr = doneMap[item.id] || { done: 0 };
-        const pctNum = Math.min(100, Math.round((pr.done || 0) / Math.max(1, item.lines.length) * 100));
-        const isDone = pctNum >= 100;
-        const isCustom = item.cat === 'custom';
-        const itemHref = item.kind === 'video-quiz' ? `#/practice/video-quiz/${esc(item.id)}` : `#/practice/listen/${esc(item.id)}`;
-        const countUnit = item.kind === 'video-quiz' ? `${(item.qs || []).length} câu hỏi` : `${item.lines.length} câu`;
-        return `<article class="card dc-lesson-row ${isDone ? 'done' : ''}">
-          <span class="dc-lnum">${isDone ? '✓' : idx + 1}</span>
-          <div class="dc-linfo">
-            <div class="row" style="gap:6px;flex-wrap:wrap">
-              <span class="dc-badge">${esc(item.lv)}</span>
-              <span class="dc-src">${esc(item.src || 'Audio')}</span>
-              <span class="muted" style="font-size:.76rem">· ${countUnit} · ~${item.mins || 2}p</span>
-            </div>
-            <h3><a href="${itemHref}">${esc(item.title)}</a></h3>
-            <div class="dc-zh-sub hz">${esc(item.zhTitle || '')}</div>
-            <div class="dc-lprog">
-              <div class="dc-bar"><i style="width:${pctNum}%"></i></div>
-              <small>${item.kind === 'video-quiz' && pr.score != null ? `Điểm cao nhất: ${pr.score}%` : `${pr.done || 0}/${item.lines.length} câu (${pctNum}%)`}</small>
-            </div>
-          </div>
-          <div class="dc-lact">
-            ${isCustom ? `<button type="button" class="btn small ghost" data-dc="del-custom" data-id="${esc(item.id)}" title="Xóa bài tự nhập">✕</button>` : ''}
-            <a class="btn small ${isDone ? 'ghost' : ''}" href="${itemHref}">${isDone ? 'Làm lại' : pctNum > 0 ? 'Học tiếp →' : 'Bắt đầu →'}</a>
-          </div>
-        </article>`;
-      }).join('')}</div>` : `<div class="empty"><span class="hz">听</span><h2>Chưa có bài trong chủ đề này</h2><p>Bấm nút bên dưới để thêm file MP3+SRT hoặc dán link video Bilibili / YouTube.</p><a class="btn mt" href="#/practice/import">＋ Tự nhập bài nghe</a></div>`}
-    </div>`);
+    if (meta) {
+      HUB_TAB = meta.tab || 'audio';
+      HUB_SUB = meta.sub || 'all';
+    } else if (MAIN_TABS.some(t => t.id === slug)) {
+      HUB_TAB = slug;
+      HUB_SUB = 'all';
+    } else {
+      HUB_TAB = 'audio';
+      HUB_SUB = 'all';
+    }
+    return viewDictationHub();
   }
 
   /* =========================================================
      2. TRÌNH NGHE CHÉP & FULL TRANSCRIPT (#/practice/listen/:id)
      ========================================================= */
-  async function viewDictationPlay(id) {
-    stopPlayback(); stopDcSR();
+  async function viewDictationPlay(id, initialTab = 'dict') {
+    stopPlayback(); stopDcSR(); destroyYTPlayer();
     VIEW = 'dictation-play';
-    const readers = await loadReaders();
-    const all = buildCatalog(readers);
+    const [readers, ytLessons] = await Promise.all([loadReaders(), loadYTLessons()]);
+    const all = buildCatalog(readers, ytLessons);
     const lesson = all.find(x => x.id === id);
     if (!lesson) { toast('Không tìm thấy bài nghe này'); location.hash = '#/practice'; return; }
     if (lesson.hasLocalAudio && !LOCAL_BLOBS[lesson.id]) {
@@ -1049,13 +1204,17 @@
       if (blob) LOCAL_BLOBS[lesson.id] = URL.createObjectURL(blob);
     }
     if (VIEW !== 'dictation-play') return;
+    if (lesson.section === 'youtube') {
+      HUB_TAB = 'youtube';
+    }
     const pr = dcProgress()[lesson.id] || { done: 0, idx: 0 };
     const startIdx = Math.max(0, Math.min(pr.idx || 0, lesson.lines.length - 1));
+    const hasQs = Array.isArray(lesson.qs) && lesson.qs.length > 0;
     DC = {
       lesson,
       lines: lesson.lines,
       i: startIdx,
-      tab: 'dict', // 'dict' | 'full'
+      tab: (initialTab === 'quiz' && hasQs) ? 'quiz' : 'dict', // 'dict' | 'full' | 'quiz'
       typed: '',
       checked: null,
       done: false,
@@ -1069,8 +1228,10 @@
       trLayers: { hz: true, py: true, vi: true },
       trLoop: false,
       trAutoScroll: true,
+      quizPicks: {},
+      quizSubmitted: false,
     };
-    drawDictationPlay(true);
+    drawDictationPlay(DC.tab === 'dict');
   }
 
   function drawDictationPlay(autoPlay = false) {
@@ -1081,12 +1242,21 @@
     const lessonPct = Math.round(((DC.i + (DC.done ? 1 : 0)) / Math.max(1, total)) * 100);
     const estLineDur = Math.max(1.2, [...String(line.zh || '')].length * 0.24 / (+cfg.rate || 0.85));
     const isYT = !!(L.video && L.video.kind === 'yt' && L.video.id);
-    const hasVideo = !!(L.video && (L.video.embed || isYT));
+    const hasVideo = !!(L.video && (L.video.embed || L.video.url || isYT));
     const topicMeta = TOPICS_META.find(t => t.slug === L.topic) || TOPICS_META[0];
     const lineDur = typeof line.start === 'number' && typeof line.end === 'number'
       ? Math.max(1, line.end - line.start) : estLineDur;
+    const videoInnerHTML = isYT
+      ? `<div class="dc-video-wrap"><div id="dcYtPlayer"></div></div>`
+      : (L.video && L.video.kind === 'mp4')
+      ? `<div class="dc-video-wrap"><video src="${esc(L.video.embed)}" controls playsinline style="width:100%;height:100%;object-fit:contain"></video></div>`
+      : (L.video && L.video.embed)
+      ? `<div class="dc-video-wrap"><iframe src="${esc(L.video.embed)}" title="${esc(L.title)}" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>`
+      : (L.video && L.video.url)
+      ? `<div style="padding:18px;border-radius:14px;background:var(--bg);border:1px solid var(--line);text-align:center"><div style="font-size:2rem">🎬</div><p class="muted" style="margin:6px 0 10px;font-size:.86rem">Nền tảng này không cho nhúng trực tiếp — mở video ở tab mới hoặc dùng thanh Audio bên cạnh để nghe chép.</p><a class="btn small" href="${esc(L.video.url)}" target="_blank" rel="noopener noreferrer">Mở video gốc ↗</a></div>`
+      : '';
     const embedHTML = hasVideo
-      ? `<div class="dc-video-box"><div class="dc-video-wrap">${isYT ? `<div id="dcYtPlayer"></div>` : `<iframe src="${esc(L.video.embed)}" title="${esc(L.title)}" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`}</div><small class="muted" style="display:block;margin-top:6px">🎥 ${isYT ? 'Bấm trực tiếp thanh tiến độ để tua YouTube đúng đoạn câu đang làm' : 'Vừa xem video vừa nghe chép từng câu bên cạnh'}</small></div>`
+      ? `<div class="dc-video-box">${videoInnerHTML}<small class="muted" style="display:block;margin-top:6px">🎥 ${isYT ? 'Bấm trực tiếp thanh tiến độ để tua video đúng đoạn câu đang làm' : 'Vừa xem video vừa nghe chép từng câu bên cạnh'}</small></div>`
       : '';
 
     const settingsHTML = DC.showSettings ? `<div class="dc-cfg-pop" role="dialog" aria-label="Cài đặt nghe chép">
@@ -1113,11 +1283,17 @@
     if (DC.finished) {
       const topicMetaDone = TOPICS_META.find(t => t.slug === L.topic) || TOPICS_META[0];
       const uniqMissed = [...new Set(DC.missedWords)].filter(Boolean);
+      const hasQsDone = Array.isArray(L.qs) && L.qs.length > 0;
       render(`<div class="dc-wrap">
         <div class="card dc-summary">
           <div class="dc-sum-ic" aria-hidden="true">🎉</div>
-          <h1>Hoàn thành bài nghe!</h1>
+          <h1>Hoàn thành chép bài nghe!</h1>
           <p class="muted">${esc(L.title)} · ${total} câu (${DC.directOk} câu chép chuẩn ngay).</p>
+          ${hasQsDone ? `<div class="dc-postquiz-cta">
+            <b>📝 Bước tiếp theo: Kiểm tra hiểu nội dung video (${L.qs.length} câu hỏi)</b>
+            <p class="muted" style="font-size:.86rem;margin:4px 0 10px">Trả lời ${L.qs.length} câu hỏi trắc nghiệm tổng hợp nội dung đoạn video vừa xem & đối chiếu trực tiếp mốc thời gian đáp án.</p>
+            <button type="button" class="btn" data-dc="go-quiz">📝 Làm ${L.qs.length} câu hỏi sau video →</button>
+          </div>` : ''}
           ${uniqMissed.length ? `<div class="dc-missed-box">
             <h3>Từ bạn nghe chưa rõ trong bài (${uniqMissed.length} từ)</h3>
             <p class="muted" style="font-size:.84rem;margin:2px 0 10px">Bấm vào từ để xem Từ điển, hoặc đưa tất cả vào <b>Kho Ôn tập SRS</b> để hệ thống nhắc ôn đúng hạn.</p>
@@ -1126,7 +1302,7 @@
           </div>` : `<p class="dc-ans-py">Tuyệt vời — bạn đã nghe rõ toàn bộ từ vựng trong bài!</p>`}
           <div class="row mt" style="justify-content:center;gap:10px;flex-wrap:wrap">
             <button type="button" class="btn ghost" data-dc="restart">↻ Nghe lại từ đầu</button>
-            <a class="btn" href="#/practice/topic/${esc(topicMetaDone.slug)}">Về chủ đề ${esc(topicMetaDone.name)} →</a>
+            <a class="btn ${hasQsDone ? 'ghost' : ''}" href="#/practice/topic/${esc(topicMetaDone.slug)}">Về mục ${esc(topicMetaDone.name)} →</a>
           </div>
         </div>
       </div>`);
@@ -1228,9 +1404,65 @@
         ${hintLine}
       </div>`;
       bodyHTML = hasVideo ? `<div class="dc-video-split">${embedHTML}${dictationPanel}</div>` : dictationPanel;
+    } else if (DC.tab === 'quiz' && Array.isArray(L.qs) && L.qs.length) {
+      // TAB 3: CÂU HỎI HIỂU NỘI DUNG SAU VIDEO (5–10 câu trắc nghiệm + tua đúng mốc chứng cứ trên video!)
+      const qs = L.qs, qTotal = qs.length;
+      const answeredCnt = Object.keys(DC.quizPicks || {}).length;
+      const qProgPct = Math.round(answeredCnt / Math.max(1, qTotal) * 100);
+      const rightCnt = DC.quizSubmitted ? qs.filter((q, idx) => DC.quizPicks[idx] === q.ans).length : 0;
+      const scorePct = DC.quizSubmitted ? Math.round(rightCnt / Math.max(1, qTotal) * 100) : 0;
+      const pStart = (L.video && typeof L.video.partStart === 'number') ? L.video.partStart : (DC.lines[0] && DC.lines[0].start) || 0;
+      const pEnd = (L.video && typeof L.video.partEnd === 'number') ? L.video.partEnd : (DC.lines[DC.lines.length - 1] && DC.lines[DC.lines.length - 1].end) || 600;
+      const quizPanel = `<div class="dc-panel">
+        <div class="dc-lprog-bar" role="progressbar" aria-label="Tiến độ trả lời câu hỏi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${qProgPct}">
+          <div class="dc-lprog-head"><span>Câu hỏi hiểu bài sau video: <b>${answeredCnt}/${qTotal}</b> câu đã chọn</span><span>${qProgPct}%</span></div>
+          <div class="dc-bar"><i style="width:${qProgPct}%"></i></div>
+        </div>
+        ${hasVideo ? `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)">
+          <small class="muted">🎬 Đoạn video của phần này: <b>${fmtSec(pStart)} – ${fmtSec(pEnd)}</b></small>
+          <button type="button" class="btn small ghost" data-dc="quiz-play-part" data-s="${pStart}" data-e="${pEnd}">▶ Phát đoạn video này</button>
+        </div>` : ''}
+        ${DC.quizSubmitted ? `<div class="dc-fb ${scorePct >= 60 ? 'ok' : 'bad'}" style="margin-bottom:14px">
+          <div class="dc-fb-head">
+            <b>${scorePct >= 80 ? '🎉 Xuất sắc!' : scorePct >= 60 ? '👍 Nắm bài rất tốt!' : '💪 Hãy xem lại các mốc đáp án nhé!'} Kết quả: ${rightCnt}/${qTotal} câu đúng (${scorePct}%)</b>
+            <button type="button" class="btn small ghost" data-dc="quiz-retry">Làm lại</button>
+          </div>
+          <small class="muted">Bấm <b>▶ Xem đoạn đáp án</b> ở từng câu bên dưới để tua video tới đúng câu chứng cứ và chạm vào chữ Hán để tra từ.</small>
+        </div>` : ''}
+        <div class="vq-list">${qs.map((q, idx) => {
+          const picked = DC.quizPicks[idx];
+          const isOk = DC.quizSubmitted && picked === q.ans;
+          return `<div class="vq-item ${DC.quizSubmitted ? (isOk ? 'ok' : 'bad') : ''}">
+            <div class="vq-head">
+              <span class="vq-num">Câu ${idx + 1} / ${qTotal}</span>
+              ${DC.quizSubmitted && q.at ? `<button type="button" class="vq-seek-btn" data-dc="quiz-seek" data-s="${q.at[0]}" data-e="${q.at[1]}">▶ Xem đoạn đáp án (${fmtSec(q.at[0])}–${fmtSec(q.at[1])})</button>` : (q.at ? `<span class="muted" style="font-size:.75rem">Gợi ý mốc: ~${fmtSec(q.at[0])}</span>` : '')}
+            </div>
+            <div class="vq-q">${esc(q.q)}</div>
+            <div class="vq-opts">${q.opts.map((opt, oi) => {
+              const cls = DC.quizSubmitted
+                ? (oi === q.ans ? 'ok' : picked === oi ? 'bad' : '')
+                : (picked === oi ? 'sel' : '');
+              return `<button type="button" class="vq-opt ${cls}" data-dc="quiz-pick" data-qi="${idx}" data-oi="${oi}" ${DC.quizSubmitted ? 'disabled' : ''}><b>${'ABCD'[oi]}</b><span>${esc(opt)}</span></button>`;
+            }).join('')}</div>
+            ${DC.quizSubmitted ? `<div class="vq-exp">
+              ${q.quoteZh ? `<div class="hz">${clickableLineHTML({ zh: q.quoteZh })}</div>` : ''}
+              ${q.quotePy ? `<small class="dc-ans-py">${esc(q.quotePy)}</small>` : ''}
+              ${q.exp ? `<small class="muted" style="display:block;margin-top:3px">💡 ${esc(q.exp)}</small>` : ''}
+            </div>` : ''}
+          </div>`;
+        }).join('')}</div>
+        <div class="row mt" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn ghost" data-dc="tab" data-t="dict">🎧 Quay lại Nghe chép</button>
+          ${!DC.quizSubmitted
+            ? `<button type="button" class="btn" data-dc="quiz-submit" ${answeredCnt < qTotal ? 'disabled' : ''}>Nộp bài & Xem giải thích (${answeredCnt}/${qTotal})</button>`
+            : `<a class="btn" href="#/practice/topic/${esc(topicMeta.slug)}">Chọn video khác →</a>`}
+        </div>
+      </div>`;
+      bodyHTML = hasVideo ? `<div class="dc-video-split">${embedHTML}${quizPanel}</div>` : quizPanel;
     } else {
       // TAB 2: FULL TRANSCRIPT (2 cột đồng bộ, bật/tắt 3 lớp Hán/Pinyin/Việt, chạm tra từ!)
       const tl = DC.trLayers;
+      const hasQsFull = Array.isArray(L.qs) && L.qs.length > 0;
       bodyHTML = `<div class="dc-full-wrap">
         <div class="dc-full-left">
           ${embedHTML}
@@ -1261,12 +1493,13 @@
             <button type="button" class="hf-opt-pill ${tl.py ? 'on' : ''}" data-dc="layer" data-l="py">Pinyin</button>
             <button type="button" class="hf-opt-pill ${tl.vi ? 'on' : ''}" data-dc="layer" data-l="vi">Dịch Việt</button>
           </div>
+          ${hasQsFull ? `<button type="button" class="btn" data-dc="tab" data-t="quiz">📝 Làm ${L.qs.length} câu hỏi hiểu nội dung video →</button>` : ''}
         </div>
         <div class="dc-full-right">
           ${DC.lines.map((ln, idx) => `<div class="dc-tr-row ${idx === DC.i ? 'on' : ''}" data-dc-row="${idx}">
             <button type="button" class="dc-tr-play" data-dc="jump" data-i="${idx}" aria-label="Phát câu ${idx + 1}">▶</button>
             <div class="dc-tr-body">
-              <div class="dc-tr-meta"><span>#${idx + 1}</span>${ln.spk ? `<b>${esc(ln.spk)}</b>` : ''}</div>
+              <div class="dc-tr-meta"><span>#${idx + 1}</span>${typeof ln.start === 'number' ? `<span>${fmtSec(ln.start)}</span>` : ''}${ln.spk ? `<b>${esc(ln.spk)}</b>` : ''}</div>
               ${tl.hz ? `<div class="dc-tr-zh hz">${clickableLineHTML(ln)}</div>` : ''}
               ${tl.py && ln.py ? `<div class="dc-tr-py">${esc(ln.py)}</div>` : ''}
               ${tl.vi && ln.vi ? `<div class="dc-tr-vi">${esc(ln.vi)}</div>` : ''}
@@ -1276,15 +1509,23 @@
       </div>`;
     }
 
-    // Giữ nguyên khung YouTube đã mount để không tải lại video mỗi khi gõ / chuyển câu!
-    const existingPanel = isYT && DC.tab === 'dict' && $('#dcPanelSlot') && $('#dcYtPlayer') && ytVideoId === L.video.id;
+    const hasQsTab = Array.isArray(L.qs) && L.qs.length > 0;
+    const isSplitTab = hasVideo && (DC.tab === 'dict' || DC.tab === 'quiz');
+    // Giữ nguyên khung YouTube đã mount để không tải lại video mỗi khi gõ / chuyển câu / chọn đáp án quiz!
+    const existingPanel = isYT && isSplitTab && $('#dcPanelSlot') && $('#dcYtPlayer') && ytVideoId === L.video.id;
     if (existingPanel) {
       $('#dcPanelSlot').innerHTML = bodyHTML.replace(/^<div class="dc-video-split">[\s\S]*?<\/div>(?=<div class="dc-panel">)/, '');
+      document.querySelectorAll('.dc-view-tabs .dc-vtab').forEach(btn => {
+        const on = btn.dataset.t === DC.tab;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-selected', String(on));
+      });
     } else {
-      const wrappedBody = hasVideo && DC.tab === 'dict'
+      const wrappedBody = isSplitTab
         ? `<div class="dc-video-split">${embedHTML}<div id="dcPanelSlot">${bodyHTML.replace(/^<div class="dc-video-split">[\s\S]*?<\/div>(?=<div class="dc-panel">)/, '')}</div></div>`
         : bodyHTML;
-      render(`<div class="dc-wrap${hasVideo && DC.tab === 'dict' ? ' wide' : ''}">
+      const initStart = typeof line.start === 'number' ? line.start : ((L.video && L.video.partStart) || 0);
+      render(`<div class="dc-wrap${hasVideo ? ' wide' : ''}">
         <header class="dc-top">
           <a class="btn small ghost" href="#/practice/topic/${esc(topicMeta.slug)}">← ${esc(topicMeta.name)}</a>
           <div class="dc-top-meta">
@@ -1293,12 +1534,13 @@
           </div>
         </header>
         <div class="dc-view-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected="${DC.tab === 'dict'}" class="dc-vtab ${DC.tab === 'dict' ? 'on' : ''}" data-dc="tab" data-t="dict">🎧 Nghe chép</button>
+          <button type="button" role="tab" aria-selected="${DC.tab === 'dict'}" class="dc-vtab ${DC.tab === 'dict' ? 'on' : ''}" data-dc="tab" data-t="dict">🎧 Nghe chép (${total})</button>
           <button type="button" role="tab" aria-selected="${DC.tab === 'full'}" class="dc-vtab ${DC.tab === 'full' ? 'on' : ''}" data-dc="tab" data-t="full">📄 Bản chép đầy đủ</button>
+          ${hasQsTab ? `<button type="button" role="tab" aria-selected="${DC.tab === 'quiz'}" class="dc-vtab ${DC.tab === 'quiz' ? 'on' : ''}" data-dc="tab" data-t="quiz">📝 Câu hỏi sau video (${L.qs.length})</button>` : ''}
         </div>
         ${wrappedBody}
       </div>`);
-      if (isYT) mountYTPlayer(L.video.id);
+      if (isYT) mountYTPlayer(L.video.id, initStart);
     }
 
     if (DC.tab === 'dict') {
@@ -1421,8 +1663,8 @@
   async function viewVideoQuiz(id) {
     stopPlayback(); stopDcSR(); destroyYTPlayer();
     DC = null; VIEW = 'video-quiz';
-    const lesson = VIDEO_QUIZ_LESSONS.find(x => x.id === id);
-    if (!lesson) { toast('Không tìm thấy bài kiểm tra video này'); location.hash = '#/practice/topic/video-quiz'; return; }
+    const lesson = allExamLessons().find(x => x.id === id);
+    if (!lesson) { toast('Không tìm thấy bài kiểm tra nghe hiểu này'); location.hash = '#/practice'; return; }
     VQ = {
       lesson,
       picks: {},
@@ -1524,7 +1766,10 @@
       }).join('')}</div>
       <div class="row mt" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
         <button type="button" class="btn ghost" data-vq="toggle-sub">${VQ.showSub ? 'Ẩn toàn bộ lời thoại' : '📄 Xem toàn bộ lời thoại'}</button>
-        ${!VQ.submitted ? `<button type="button" class="btn" data-vq="submit" ${answeredCnt < total ? 'disabled' : ''}>Nộp bài & Chấm điểm (${answeredCnt}/${total})</button>` : `<a class="btn" href="#/practice/topic/video-quiz">Chọn bài khác →</a>`}
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          ${VQ.submitted ? `<a class="btn ghost" href="#/practice/listen/${esc(L.id)}">✍️ Nghe chép lại các câu này</a>` : ''}
+          ${!VQ.submitted ? `<button type="button" class="btn" data-vq="submit" ${answeredCnt < total ? 'disabled' : ''}>Nộp bài & Chấm điểm (${answeredCnt}/${total})</button>` : `<a class="btn" href="#/practice/topic/video-quiz">Chọn đề khác →</a>`}
+        </div>
       </div>
       ${VQ.showSub ? `<div class="vq-sub-list mt">${L.lines.map((ln, idx) => `<div class="dc-tr-row">
         <button type="button" class="dc-tr-play" data-vq="seek" data-s="${ln.start}" data-e="${ln.end}" title="Nghe câu ${idx + 1}">▶</button>
@@ -1591,18 +1836,36 @@
   function viewDictationImport() {
     stopPlayback(); stopDcSR();
     DC = null; VIEW = 'dictation-import';
+    const folders = dcFolders();
+    const preSub = SUBTOPICS.some(x => x.id === IMP_PRE.sub && x.id !== 'all') ? IMP_PRE.sub : 'daily';
     render(`<div class="dc-wrap">
       <header class="dc-top">
-        <a class="btn small ghost" href="#/practice">← Phòng Nghe Chép</a>
-        <div class="dc-top-meta"><b>＋ Tự nhập bài nghe chép</b></div>
+        <a class="btn small ghost" href="#/practice">← Phòng Luyện Nghe</a>
+        <div class="dc-top-meta"><b>＋ Tự nhập bài nghe / Video</b></div>
       </header>
       <div class="card dc-imp-card">
-        <h2>Tạo bài nghe từ Audio (MP3/SRT) hoặc Bilibili / YouTube</h2>
-        <p class="muted">Mọi file tải lên chạy <b>100% trên trình duyệt của bạn</b> (miễn phí, không gửi lên máy chủ).</p>
+        <h2>Thêm bài nghe Audio (MP3/SRT) hoặc Video (Bilibili · Douyin · YouTube)</h2>
+        <p class="muted">Mọi file MP3 tải lên được lưu bền trong <b>IndexedDB của trình duyệt</b> (không mất khi F5, hoàn toàn riêng tư).</p>
         <form id="dcImportForm" class="dc-imp-form">
           <label>Tên bài nghe
-            <input class="tool-input" name="title" required placeholder="Vd: Vlog Bilibili — Một ngày ở Thượng Hải">
+            <input class="tool-input" name="title" required placeholder="Vd: Vlog Bilibili / Clip Douyin — Một ngày ở Thượng Hải">
           </label>
+          <div class="dc-imp-row">
+            <label>Chủ đề (để lọc ở tab Audio / Video)
+              <select class="tool-input" name="subtopic">
+                <option value="daily" ${preSub === 'daily' ? 'selected' : ''}>💬 Hằng ngày</option>
+                <option value="work" ${preSub === 'work' ? 'selected' : ''}>💼 Công sở</option>
+                <option value="vlog" ${preSub === 'vlog' ? 'selected' : ''}>🎬 Vlog</option>
+                <option value="gaming" ${preSub === 'gaming' ? 'selected' : ''}>🎮 Gaming</option>
+              </select>
+            </label>
+            <label>Lưu vào thư mục của tôi
+              <select class="tool-input" name="folderId">
+                <option value="">Chưa phân loại</option>
+                ${folders.map(f => `<option value="${esc(f.id)}" ${IMP_PRE.folderId === f.id ? 'selected' : ''}>📁 ${esc(f.name)}</option>`).join('')}
+              </select>
+            </label>
+          </div>
           <div class="dc-imp-row">
             <label>Cấp độ
               <select class="tool-input" name="lv">
@@ -1610,11 +1873,14 @@
                 <option value="HSK 2" selected>HSK 2</option>
                 <option value="HSK 3">HSK 3</option>
                 <option value="HSK 4">HSK 4</option>
+                <option value="HSK 5">HSK 5</option>
+                <option value="HSK 6">HSK 6</option>
+                <option value="HSK 7–9">HSK 7–9</option>
                 <option value="Tự nhập">Khác</option>
               </select>
             </label>
-            <label>Link video YouTube / Bilibili (tùy chọn)
-              <input class="tool-input" name="videoUrl" placeholder="https://www.bilibili.com/video/BV... hoặc youtu.be/...">
+            <label>Link video Bilibili / Douyin / YouTube / MP4 (tùy chọn — sẽ hiện ở tab ▶️ Video)
+              <input class="tool-input" name="videoUrl" placeholder="https://www.bilibili.com/video/BV... · douyin.com/video/... · youtu.be/...">
             </label>
           </div>
           <div class="dc-imp-row">
@@ -1714,9 +1980,56 @@
       }
     }
 
+    const tabEl = e.target.closest('[data-hub-tab]');
+    if (tabEl) {
+      HUB_TAB = tabEl.dataset.hubTab || 'exam';
+      HUB_SUB = 'all';
+      viewDictationHub();
+      return;
+    }
+    const subEl = e.target.closest('[data-hub-sub]');
+    if (subEl) {
+      HUB_SUB = subEl.dataset.hubSub || 'all';
+      viewDictationHub();
+      return;
+    }
+
     const el = e.target.closest('[data-dc]');
     if (!el) return;
     const act = el.dataset.dc;
+    if (act === 'open-import') {
+      IMP_PRE = {
+        tab: el.dataset.impTab || 'custom',
+        sub: el.dataset.impSub || 'daily',
+        folderId: el.dataset.impFolder || '',
+      };
+      location.hash = '#/practice/import';
+      return;
+    }
+    if (act === 'new-folder') {
+      const name = prompt('Nhập tên thư mục mới (vd: Phim Cổ trang, Họp công ty, Stream Gaming):');
+      if (!name || !name.trim()) return;
+      const fid = 'f-' + Date.now().toString(36);
+      S.dcFolders = [...dcFolders(), { id: fid, name: name.trim().slice(0, 32) }];
+      HUB_TAB = 'custom';
+      HUB_SUB = fid;
+      save();
+      toast(`Đã tạo thư mục "${name.trim()}"`);
+      viewDictationHub();
+      return;
+    }
+    if (act === 'del-folder') {
+      const fid = el.dataset.fid;
+      const f = dcFolders().find(x => x.id === fid);
+      if (!f || !confirm(`Xóa thư mục "${f.name}"? Các bài bên trong vẫn được giữ lại ở mục Chưa phân loại.`)) return;
+      S.dcFolders = dcFolders().filter(x => x.id !== fid);
+      S.customDictations = customList().map(x => x.folderId === fid ? { ...x, folderId: '' } : x);
+      if (HUB_SUB === fid) HUB_SUB = 'all';
+      save();
+      toast('Đã xóa thư mục');
+      viewDictationHub();
+      return;
+    }
     if (act === 'del-custom') {
       const id = el.dataset.id;
       S.customDictations = customList().filter(x => x.id !== id);
@@ -1728,7 +2041,61 @@
       return;
     }
     if (!DC) return;
-    if (act === 'tab') { stopPlayback(); destroyYTPlayer(); DC.tab = el.dataset.t; drawDictationPlay(false); return; }
+    if (act === 'tab') {
+      stopPlayback();
+      const nextTab = el.dataset.t;
+      const keepSplit = (DC.tab === 'dict' || DC.tab === 'quiz') && (nextTab === 'dict' || nextTab === 'quiz');
+      if (!keepSplit) destroyYTPlayer();
+      DC.tab = nextTab;
+      drawDictationPlay(false);
+      return;
+    }
+    if (act === 'go-quiz') {
+      stopPlayback();
+      DC.finished = false;
+      DC.tab = 'quiz';
+      drawDictationPlay(false);
+      return;
+    }
+    if (act === 'quiz-pick' && !DC.quizSubmitted) {
+      DC.quizPicks[+el.dataset.qi] = +el.dataset.oi;
+      drawDictationPlay(false);
+      return;
+    }
+    if (act === 'quiz-retry') {
+      DC.quizPicks = {};
+      DC.quizSubmitted = false;
+      drawDictationPlay(false);
+      return;
+    }
+    if (act === 'quiz-submit') {
+      DC.quizSubmitted = true;
+      const qs = DC.lesson.qs || [];
+      const right = qs.filter((q, idx) => DC.quizPicks[idx] === q.ans).length;
+      const sc = Math.round(right / Math.max(1, qs.length) * 100);
+      const map = dcProgress();
+      const prev = map[DC.lesson.id] || { done: 0, idx: 0 };
+      prev.quizScore = Math.max(prev.quizScore || 0, sc);
+      map[DC.lesson.id] = prev;
+      study(Math.max(5, right * 4));
+      save();
+      toast(`Kết quả câu hỏi hiểu bài: ${right}/${qs.length} (${sc}%)`);
+      drawDictationPlay(false);
+      return;
+    }
+    if (act === 'quiz-seek' || act === 'quiz-play-part') {
+      const s = +el.dataset.s || 0, en = +el.dataset.e || null;
+      if (DC.lesson.video && DC.lesson.video.kind === 'yt') {
+        if (!ytSeekAndPlay(s, en, 1.0)) {
+          pendingYTPlay = { start: s, end: en, rate: 1.0, onEnd: null };
+          toast('Đang tua video tới đoạn đã chọn…');
+        }
+      } else {
+        const idx = Math.max(0, DC.lines.findIndex(l => typeof l.start === 'number' && l.end > s));
+        playLineAudio(DC.lesson, DC.lines[idx] || DC.lines[0], dcCfg().rate);
+      }
+      return;
+    }
     if (act === 'prev') { moveSentence(-1); return; }
     if (act === 'next') { moveSentence(1); return; }
     if (act === 'jump') { DC.i = +el.dataset.i; drawDictationPlay(true); return; }
@@ -1818,6 +2185,15 @@
   });
 
   document.addEventListener('change', e => {
+    const mvEl = e.target.closest('[data-dc-move]');
+    if (mvEl) {
+      const id = mvEl.dataset.dcMove, fid = mvEl.value || '';
+      S.customDictations = customList().map(x => x.id === id ? { ...x, folderId: fid } : x);
+      save();
+      toast('Đã chuyển thư mục');
+      if (VIEW === 'dictation-hub') viewDictationHub();
+      return;
+    }
     const cfgEl = e.target.closest('[data-dc-cfg]');
     if (!cfgEl) return;
     const k = cfgEl.dataset.dcCfg;
@@ -1845,6 +2221,8 @@
       const fd = new FormData(e.target);
       const title = String(fd.get('title') || '').trim();
       const lv = String(fd.get('lv') || 'Tự nhập');
+      const subtopic = String(fd.get('subtopic') || 'daily');
+      const folderId = String(fd.get('folderId') || '');
       const videoUrl = String(fd.get('videoUrl') || '').trim();
       const subText = String(fd.get('subText') || '').trim();
       const lines = parseSubtitleText(subText);
@@ -1859,14 +2237,16 @@
       }
       const video = parseVideoEmbed(videoUrl);
       const item = {
-        id, lv, cat: 'custom', hasLocalAudio: hasAudio,
-        src: hasAudio ? 'MP3 cục bộ (Đã lưu)' : video ? (video.kind === 'bili' ? 'Bilibili' : 'YouTube') : 'Tự nhập',
+        id, lv, cat: 'custom', subtopic, folderId, hasLocalAudio: hasAudio,
+        src: hasAudio ? 'MP3 cục bộ (Đã lưu)' : video ? (video.kind === 'bili' ? 'Bilibili' : video.kind === 'douyin' ? 'Douyin' : video.kind === 'mp4' ? 'Video MP4' : video.kind === 'yt' ? 'YouTube' : 'Video') : 'Tự nhập',
         title, zhTitle: lines[0].zh.slice(0, 24),
         summary: `${lines.length} câu tự nhập${hasAudio ? ' · Audio thật (IndexedDB)' : video ? ' · Video nhúng' : ''}`,
         mins: Math.max(1, Math.ceil(lines.length / 4)),
         video, lines,
       };
-      S.customDictations = [item, ...customList()].slice(0, 20);
+      S.customDictations = [item, ...customList()].slice(0, 40);
+      HUB_TAB = video ? 'youtube' : 'custom';
+      HUB_SUB = video ? subtopic : (folderId || 'all');
       save();
       toast('Đã tạo bài nghe chép!');
       location.hash = `#/practice/listen/${id}`;
@@ -1892,7 +2272,8 @@
   routes.unshift(
     [/^practice$/, viewDictationHub],
     [/^practice\/topic\/([\w-]+)$/, m => viewDictationTopic(m[1])],
-    [/^practice\/listen\/([\w-]+)$/, m => viewDictationPlay(m[1])],
+    [/^practice\/listen\/([\w-]+)$/, m => viewDictationPlay(m[1], 'dict')],
+    [/^practice\/listen-quiz\/([\w-]+)$/, m => viewDictationPlay(m[1], 'quiz')],
     [/^practice\/video-quiz\/([\w-]+)$/, m => viewVideoQuiz(m[1])],
     [/^practice\/import$/, viewDictationImport],
   );

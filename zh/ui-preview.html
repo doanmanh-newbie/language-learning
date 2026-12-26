@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Duyệt 3 Mẫu Giao Diện Mới · HánFlash</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --son: #A8322A;
+      --muc: #1F2A44;
+      --kim: #A88334;
+      --bg: #F6F3EC;
+      --bg-2: #ECE6D8;
+      --card: #FFFFFF;
+      --line: #E3DAC8;
+      --text: #1E1B17;
+      --muted: #6F6659;
+      --ok: #2E7D5B;
+      --shadow: 0 6px 22px -12px rgba(30, 27, 23, 0.18);
+    }
+    :root[data-theme="dark"] {
+      --son: #E06B59;
+      --muc: #8FA4D8;
+      --kim: #D8B467;
+      --bg: #111318;
+      --bg-2: #181B22;
+      --card: #1D212A;
+      --line: #2B313E;
+      --text: #EFE9DC;
+      --muted: #9E9688;
+      --ok: #5EC290;
+      --shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .hz { font-family: 'Noto Serif SC', serif; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ---- Thanh chọn 3 mẫu cố định trên cùng ---- */
+    .switcher-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 20px;
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1.5px solid var(--line);
+      box-shadow: 0 4px 16px rgba(0,0,0,.06);
+    }
+    .sw-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sw-title { font-weight: 800; font-size: .86rem; margin-right: 6px; display: flex; align-items: center; gap: 8px; }
+    .sw-badge { background: var(--son); color: #fff; font-size: .7rem; padding: 2px 8px; border-radius: 999px; font-weight: 800; }
+    .sw-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      font-size: .83rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all .15s;
+    }
+    .sw-btn:hover { border-color: var(--son); color: var(--text); }
+    .sw-btn.on { background: var(--son); border-color: var(--son); color: #fff; }
+    .sw-sub {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .sw-sub.on { border-color: var(--text); color: var(--text); background: var(--bg-2); }
+
+    /* ---- Khung mô phỏng App ---- */
+    .app-frame {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      min-height: calc(100vh - 55px);
+    }
+    .app-frame.compact-rail {
+      grid-template-columns: 76px minmax(0, 1fr);
+    }
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg-2) 55%, var(--card));
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 55px;
+      height: calc(100vh - 55px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+    .seal {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--son); color: #fff;
+      display: grid; place-items: center; font-weight: 900; font-size: 21px; flex: none;
+    }
+    .brand b { font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 11px;
+      color: var(--muted); font-weight: 600; font-size: .9rem; border: 0; background: transparent; text-align: left;
+    }
+    .nav-item:hover { background: var(--card); color: var(--text); }
+    .nav-item.on { background: var(--card); color: var(--text); font-weight: 800; box-shadow: var(--shadow); }
+    .nav-ic {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line);
+      display: grid; place-items: center; font-size: 15px; flex: none;
+    }
+    .nav-item.on .nav-ic { background: var(--son); border-color: var(--son); color: #fff; }
+    .rail-mini {
+      margin-top: auto; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+      font-size: .78rem; display: flex; flex-direction: column; gap: 6px;
+    }
+    .rail-mini-top { display: flex; justify-content: space-between; font-weight: 700; }
+    .mini-bar { height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; }
+    .mini-bar i { display: block; height: 100%; background: var(--son); width: 65%; }
+
+    .app-frame.compact-rail .brand b,
+    .app-frame.compact-rail .nav-item span:last-child,
+    .app-frame.compact-rail .rail-mini span { display: none; }
+    .app-frame.compact-rail .brand,
+    .app-frame.compact-rail .nav-item { justify-content: center; padding: 10px 0; }
+    .app-frame.compact-rail .rail-mini { align-items: center; padding: 8px 4px; }
+
+    .workspace { padding: 22px clamp(16px, 3vw, 38px) 60px; max-width: 1240px; width: 100%; margin: 0 auto; }
+
+    /* ---- Ghi chú điểm cải tiến của từng mẫu ---- */
+    .design-note {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 10px 16px; margin-bottom: 18px; border-radius: 12px;
+      background: color-mix(in srgb, var(--son) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--son) 28%, var(--line));
+      font-size: .82rem;
+    }
+    .design-note b { color: var(--son); }
+
+    /* =========================================================
+       MẪU 1: CINEMA GRID (Kiểu YouTube / Bilibili gọn sáng)
+       ========================================================= */
+    .m1-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .m1-top h1 { margin: 0; font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; }
+    .btn-primary {
+      background: var(--son); color: #fff; border: 0; padding: 8px 15px; border-radius: 10px;
+      font-weight: 700; font-size: .84rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-ghost {
+      background: var(--card); color: var(--text); border: 1.5px solid var(--line); padding: 7px 13px;
+      border-radius: 10px; font-weight: 700; font-size: .83rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .m1-cats {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
+    }
+    .m1-cat {
+      display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 14px;
+      background: var(--card); border: 1.5px solid var(--line); text-align: left; transition: all .15s;
+    }
+    .m1-cat:hover { border-color: var(--son); transform: translateY(-1px); }
+    .m1-cat.on {
+      border-color: var(--son);
+      background: color-mix(in srgb, var(--son) 9%, var(--card));
+      box-shadow: var(--shadow);
+    }
+    .m1-cat img { width: 58px; height: 42px; object-fit: cover; border-radius: 9px; flex: none; }
+    .m1-cat b { display: block; font-size: .9rem; line-height: 1.2; }
+    .m1-cat small { font-size: .74rem; color: var(--muted); font-weight: 600; }
+
+    .filter-pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; scrollbar-width: none; }
+    .pill {
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+      font-size: .8rem; font-weight: 700; color: var(--muted); white-space: nowrap;
+    }
+    .pill.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .m1-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 18px;
+    }
+    .m1-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+      transition: transform .16s, box-shadow .16s, border-color .16s; cursor: pointer; display: flex; flex-direction: column;
+    }
+    .m1-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--son); }
+    .thumb-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #16181d; overflow: hidden; }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+    .m1-card:hover .thumb-box img { transform: scale(1.04); }
+    .thumb-lv {
+      position: absolute; top: 9px; left: 9px; padding: 3px 9px; border-radius: 7px;
+      background: rgba(18, 20, 26, .82); color: #fff; font-size: .72rem; font-weight: 800; backdrop-filter: blur(4px);
+    }
+    .thumb-dur {
+      position: absolute; bottom: 9px; right: 9px; padding: 2px 7px; border-radius: 6px;
+      background: rgba(0, 0, 0, .82); color: #fff; font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .thumb-play {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      background: rgba(0, 0, 0, .18); opacity: 0; transition: opacity .18s;
+    }
+    .m1-card:hover .thumb-play { opacity: 1; }
+    .play-circle {
+      width: 46px; height: 46px; border-radius: 50%; background: var(--son); color: #fff;
+      display: grid; place-items: center; font-size: 1.05rem; box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    }
+    .thumb-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3.5px; background: rgba(255,255,255,.28); }
+    .thumb-prog i { display: block; height: 100%; background: var(--son); }
+    .m1-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .m1-title {
+      font-weight: 700; font-size: .95rem; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .m1-meta {
+      margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+      font-size: .77rem; color: var(--muted); font-weight: 600; pt: 4px;
+    }
+    .quiz-tag {
+      color: var(--son); background: color-mix(in srgb, var(--son) 11%, transparent);
+      padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: .73rem;
+    }
+
+    /* =========================================================
+       MẪU 2: SPOTLIGHT & POSTER (Kiểu Netflix / Apple Podcasts)
+       ========================================================= */
+    .m2-hero {
+      position: relative; border-radius: 22px; overflow: hidden; margin-bottom: 20px;
+      display: grid; grid-template-columns: 1.15fr 1fr; background: #161922; color: #fff;
+      min-height: 235px; box-shadow: var(--shadow);
+    }
+    .m2-hero-txt { padding: 24px 28px; display: flex; flex-direction: column; justify-content: center; gap: 10px; z-index: 2; }
+    .m2-kicker { font-size: .74rem; font-weight: 800; color: #ffb4a8; text-transform: uppercase; letter-spacing: .08em; }
+    .m2-hero-txt h2 { margin: 0; font-size: clamp(1.25rem, 2.2vw, 1.65rem); line-height: 1.25; }
+    .m2-hero-meta { font-size: .83rem; color: rgba(255,255,255,.76); }
+    .m2-hero-img { position: relative; min-height: 200px; }
+    .m2-hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .m2-hero-img::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, #161922 0%, rgba(22,25,34,.2) 45%, transparent 100%);
+    }
+    .m2-posters {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    .m2-poster {
+      position: relative; height: 92px; border-radius: 16px; overflow: hidden; border: 2px solid transparent;
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 11px 13px; text-align: left; color: #fff;
+    }
+    .m2-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; transition: transform .25s; }
+    .m2-poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.78)); z-index: 1; }
+    .m2-poster:hover img { transform: scale(1.06); }
+    .m2-poster.on { border-color: var(--son); box-shadow: 0 0 0 2px var(--son); }
+    .m2-poster b, .m2-poster small { position: relative; z-index: 2; }
+    .m2-poster b { font-size: .95rem; }
+    .m2-poster small { font-size: .74rem; opacity: .86; }
+
+    .m2-shelf-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px; }
+    .m2-shelf-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+    .m2-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px; margin-bottom: 20px; }
+
+    /* =========================================================
+       MẪU 3: SPLIT STUDIO (2 cột: Danh sách ảnh gọn + Xem thử Video ngay)
+       ========================================================= */
+    .m3-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line);
+    }
+    .m3-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 13px; background: var(--bg-2); }
+    .m3-seg button {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 9px;
+      border: 0; background: transparent; font-size: .83rem; font-weight: 700; color: var(--muted);
+    }
+    .m3-seg button img { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
+    .m3-seg button.on { background: var(--card); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+
+    .m3-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .95fr); gap: 20px; align-items: start; }
+    .m3-list { display: flex; flex-direction: column; gap: 9px; }
+    .m3-item {
+      display: flex; gap: 12px; align-items: center; padding: 9px; border-radius: 14px;
+      background: var(--card); border: 1.5px solid var(--line); cursor: pointer; transition: border-color .15s;
+    }
+    .m3-item:hover, .m3-item.on { border-color: var(--son); }
+    .m3-item.on { background: color-mix(in srgb, var(--son) 7%, var(--card)); }
+    .m3-thumb { position: relative; width: 136px; aspect-ratio: 16 / 9; border-radius: 9px; overflow: hidden; flex: none; background: #000; }
+    .m3-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .m3-info { flex: 1; min-width: 0; }
+    .m3-info h4 {
+      margin: 3px 0 4px; font-size: .92rem; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .m3-preview {
+      position: sticky; top: 75px; background: var(--card); border: 1.5px solid var(--line);
+      border-radius: 18px; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .m3-player-slot { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+    .m3-player-slot img, .m3-player-slot iframe { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
+    .m3-prev-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .m3-sample-line {
+      padding: 10px 12px; border-radius: 11px; background: var(--bg); border: 1px solid var(--line); font-size: .88rem;
+    }
+
+    /* ---- Màn hình Trình phát Video tối giản & Các trang khác đã dọn rườm rà ---- */
+    .clean-player { display: grid; grid-template-columns: 1.08fr 1fr; gap: 18px; align-items: start; }
+    .cp-box { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
+    .cp-input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line);
+      background: var(--bg); color: var(--text); font: inherit; font-size: 1.05rem; font-weight: 600; margin-top: 10px;
+    }
+    .other-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .clean-group { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+    .clean-chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .clean-chip {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px;
+      background: var(--bg); border: 1px solid var(--line); font-weight: 700; font-size: .86rem;
+    }
+
+    @media (max-width: 920px) {
+      .app-frame, .app-frame.compact-rail { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .m1-cats, .m2-posters { grid-template-columns: repeat(2, 1fr); }
+      .m2-hero, .m3-split, .clean-player, .other-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="switcher-bar">
+    <div class="sw-group">
+      <span class="sw-title"><span class="sw-badge">DUYỆT UI</span> Chọn 1 trong 3 mẫu:</span>
+      <button type="button" class="sw-btn on" data-design="1">Mẫu 1 · Cinema Grid (YouTube/Bilibili)</button>
+      <button type="button" class="sw-btn" data-design="2">Mẫu 2 · Spotlight & Poster (Netflix)</button>
+      <button type="button" class="sw-btn" data-design="3">Mẫu 3 · Split Studio (2 cột xem ngay)</button>
+    </div>
+    <div class="sw-group">
+      <button type="button" class="sw-sub on" data-screen="hub">📺 Phòng Luyện nghe</button>
+      <button type="button" class="sw-sub" data-screen="player">✍️ Trình xem Video gọn</button>
+      <button type="button" class="sw-sub" data-screen="other">🧹 Các trang khác (Đã lược gọn)</button>
+      <button type="button" class="sw-sub" id="themeBtn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="app-frame" id="appFrame">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="seal hz">汉</span>
+        <b>HánFlash</b>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-item" data-screen="other"><span class="nav-ic hz">路</span><span>Hành trình</span></button>
+        <button class="nav-item on" data-screen="hub"><span class="nav-ic hz">听</span><span>Luyện nghe</span></button>
+        <button class="nav-item" data-screen="other"><span class="nav-ic hz">温</span><span>Ôn tập</span></button>
+        <button class="nav-item" data-screen="other"><span class="nav-ic hz">典</span><span>Từ điển</span></button>
+        <button class="nav-item" data-screen="other"><span class="nav-ic hz">⋯</span><span>Thêm</span></button>
+      </nav>
+      <div class="rail-mini">
+        <div class="rail-mini-top"><span>🔥 3 ngày</span><span>40/60 XP</span></div>
+        <div class="mini-bar"><i></i></div>
+      </div>
+    </aside>
+
+    <main class="workspace" id="stage"></main>
+  </div>
+
+  <script>
+    const CATS = [
+      { id: 'video', label: 'Video', count: '9 video', img: 'img/listening/cat-video.jpg', subs: ['Tất cả', 'Vlog', 'Hằng ngày', 'Công sở', 'Gaming'] },
+      { id: 'exam', label: 'Thi cử', count: '10 đề HSK 1–9', img: 'img/listening/cat-exam.jpg', subs: ['Tất cả cấp', 'HSK 1–2', 'HSK 3–4', 'HSK 5–6', 'HSK 7–9', 'BCT'] },
+      { id: 'audio', label: 'Audio', count: '27 bài nghe', img: 'img/listening/cat-audio.jpg', subs: ['Tất cả', 'Hằng ngày', 'Công sở', 'Vlog', 'Gaming'] },
+      { id: 'custom', label: 'Tự tải', count: 'Thư mục riêng', img: 'img/listening/cat-custom.jpg', subs: ['Tất cả', '📁 Phim Trung', '📁 Họp công ty'] },
+    ];
+
+    const ITEMS = {
+      video: [
+        { id: 'yt-chengdu-p1', ytid: 'MnYyAdatuSM', start: 42, lv: 'HSK 3', sub: 'Vlog', dur: '08:45', lines: 61, qs: 7, pct: 35, img: 'img/listening/yt-MnYyAdatuSM.jpg', title: 'Vlog Thành Đô (Phần 1/2): Ngõ Rộng Hẹp, quà sáng & trà chiều', sampleZh: '这个地方呢，叫宽窄巷子，好多人呢，超热闹的。', sampleVi: 'Nơi này gọi là Ngõ Rộng Hẹp, đông người ghê, siêu nhộn nhịp.' },
+        { id: 'yt-chengdu-p2', ytid: 'MnYyAdatuSM', start: 545, lv: 'HSK 3', sub: 'Vlog', dur: '08:15', lines: 64, qs: 7, pct: 0, img: 'img/listening/yt-MnYyAdatuSM.jpg', title: 'Vlog Thành Đô (Phần 2/2): Gà xiên Bát Bát Kê, lẩu Hống Đường & xem chỉ tay', sampleZh: '来到成都呢，必吃排行榜第一名，就是吃火锅。', sampleVi: 'Đến Thành Đô thì món số 1 nhất định phải ăn chính là lẩu.' },
+        { id: 'yt-finals-vlog', ytid: 'jB6KNMGOqgc', start: 1, lv: 'HSK 3–4', sub: 'Vlog', dur: '10:33', lines: 68, qs: 8, pct: 0, img: 'img/listening/yt-jB6KNMGOqgc.jpg', title: 'Vlog nữ sinh cấp 3 TQ: Tuần ôn thi cuối kỳ, căng tin & mì gói KTX', sampleZh: '考前三天就开始背四十页的提纲！', sampleVi: 'Cách ngày thi 3 hôm mới bắt đầu học thuộc 40 trang đề cương!' },
+        { id: 'yt-campus-p1', ytid: 'X5zOXc6NjV4', start: 5, lv: 'HSK 4', sub: 'Hằng ngày', dur: '10:22', lines: 69, qs: 7, pct: 60, img: 'img/listening/yt-X5zOXc6NjV4.jpg', title: 'Đời sống học đường TQ (Phần 1/4): Đọc bài sáng 7:45 & thể dục theo đài', sampleZh: '每天早上七点四十五分就要开始早读。', sampleVi: 'Mỗi sáng 7 giờ 45 phút là phải bắt đầu tiết đọc bài buổi sáng.' },
+        { id: 'yt-campus-p2', ytid: 'X5zOXc6NjV4', start: 627, lv: 'HSK 4', sub: 'Hằng ngày', dur: '12:15', lines: 72, qs: 7, pct: 0, img: 'img/listening/yt-X5zOXc6NjV4.jpg', title: 'Đời sống học đường TQ (Phần 2/4): Tập mắt, chào cờ & cờ đỏ luân lưu', sampleZh: '如果一个班打扫得非常干净，就会拿到一面流动红旗。', sampleVi: 'Nếu một lớp dọn thật sạch sẽ nhận được một lá cờ đỏ luân lưu.' },
+        { id: 'yt-campus-p3', ytid: 'X5zOXc6NjV4', start: 1362, lv: 'HSK 4–5', sub: 'Hằng ngày', dur: '09:21', lines: 63, qs: 7, pct: 0, img: 'img/listening/yt-X5zOXc6NjV4.jpg', title: 'Đời sống học đường TQ (Phần 3/4): Hội thao, hợp xướng & vẽ báo bảng', sampleZh: '教室的后面会有一块非常大的黑板，叫做黑板报。', sampleVi: 'Cuối lớp học có một chiếc bảng đen rất lớn dành cho học sinh vẽ báo bảng.' },
+        { id: 'yt-campus-p4', ytid: 'X5zOXc6NjV4', start: 1923, lv: 'HSK 4–5', sub: 'Hằng ngày', dur: '07:53', lines: 53, qs: 6, pct: 0, img: 'img/listening/yt-X5zOXc6NjV4.jpg', title: 'Đời sống học đường TQ (Phần 4/4): Kỳ quân sự đầu năm & gấp chăn đậu phụ', sampleZh: '中国人还会经常这样形容：叠得像一个豆腐块一样。', sampleVi: 'Người Trung Quốc hay ví von: gấp chăn vuông vức như miếng đậu phụ.' },
+        { id: 'yt-work996-p1', ytid: 'NhtD-UpYZjQ', start: 0, lv: 'HSK 5', sub: 'Công sở', dur: '08:47', lines: 76, qs: 7, pct: 20, img: 'img/listening/yt-NhtD-UpYZjQ.jpg', title: 'Đi làm ở TQ thực sự thế nào? (Phần 1/2): Ngồi lì “mò cá” & tăng ca 996 / 007', sampleZh: '摸鱼就是在工作的时候刷刷手机、点点淘宝。', sampleVi: '“Mò cá” là trong giờ làm ngồi lướt điện thoại, xem Taobao.' },
+        { id: 'yt-work996-p2', ytid: 'NhtD-UpYZjQ', start: 527, lv: 'HSK 5', sub: 'Công sở', dur: '09:01', lines: 78, qs: 7, pct: 0, img: 'img/listening/yt-NhtD-UpYZjQ.jpg', title: 'Đi làm ở TQ thực sự thế nào? (Phần 2/2): Bè phái công sở & “bị tối ưu hóa”', sampleZh: '优化其实就是被裁了，只是一个更好听的词而已。', sampleVi: '“Tối ưu hóa” thực chất là bị sa thải, chỉ là từ nghe êm tai hơn thôi.' },
+      ],
+      exam: [
+        { id: 'ex-1', lv: 'HSK 1', sub: 'HSK 1–2', dur: '04:00', lines: 6, qs: 5, pct: 100, img: 'img/listening/exam-hsk12.jpg', title: 'Đề nghe HSK 1: Lịch trình một ngày & mua hoa quả', sampleZh: '苹果一斤六块钱，很甜。', sampleVi: 'Táo một cân 6 tệ, rất ngọt.' },
+        { id: 'ex-2', lv: 'HSK 2', sub: 'HSK 1–2', dur: '05:00', lines: 7, qs: 5, pct: 40, img: 'img/listening/exam-hsk12.jpg', title: 'Đề nghe HSK 2: Đặt phòng khách sạn & đổi chuyến bay', sampleZh: '我想订一间标准间，住三个晚上。', sampleVi: 'Tôi muốn đặt một phòng tiêu chuẩn, ở 3 đêm.' },
+        { id: 'ex-3', lv: 'HSK 3', sub: 'HSK 3–4', dur: '05:30', lines: 7, qs: 5, pct: 0, img: 'img/listening/exam-hsk34.jpg', title: 'Đề nghe HSK 3: Một ngày làm việc tại Thượng Hải', sampleZh: '我在上海一家科技公司做产品经理。', sampleVi: 'Mình làm quản lý sản phẩm ở một công ty công nghệ tại Thượng Hải.' },
+        { id: 'ex-4', lv: 'HSK 4', sub: 'HSK 3–4', dur: '06:00', lines: 6, qs: 5, pct: 0, img: 'img/listening/exam-hsk34.jpg', title: 'Đề nghe HSK 4: Cuộc họp xử lý đơn hàng gấp', sampleZh: '客户希望把这批货提前三天交。', sampleVi: 'Khách hàng muốn giao lô hàng này sớm hơn 3 ngày.' },
+        { id: 'ex-5', lv: 'HSK 5–6', sub: 'HSK 5–6', dur: '08:00', lines: 8, qs: 6, pct: 0, img: 'img/listening/exam-hsk56.jpg', title: 'Đề nghe HSK 5–6: Xu hướng làm việc từ xa & kinh tế số', sampleZh: '远程办公正在改变年轻人的生活方式。', sampleVi: 'Làm việc từ xa đang thay đổi lối sống của giới trẻ.' },
+        { id: 'ex-79', lv: 'HSK 7–9', sub: 'HSK 7–9', dur: '10:00', lines: 9, qs: 6, pct: 0, img: 'img/listening/exam-hsk79.jpg', title: 'Đề nghe Cao cấp HSK 7–9: Bảo tồn văn hóa & đô thị hiện đại', sampleZh: '在城市更新中保留历史记忆至关重要。', sampleVi: 'Giữ gìn ký ức lịch sử trong quá trình đổi mới đô thị là vô cùng quan trọng.' },
+        { id: 'ex-bct', lv: 'BCT', sub: 'BCT', dur: '07:00', lines: 8, qs: 5, pct: 0, img: 'img/listening/exam-bct.jpg', title: 'Đề nghe Thương mại BCT: Đàm phán chiết khấu & lịch giao hàng', sampleZh: '如果订货量超过五千件，我们可以给九折优惠。', sampleVi: 'Nếu lượng đặt vượt 5.000 chiếc, chúng tôi có thể ưu đãi giảm 10%.' },
+      ],
+      audio: [
+        { id: 'au-1', lv: 'HSK 1', sub: 'Vlog', dur: '02:30', lines: 5, qs: 0, pct: 80, img: 'img/listening/audio-vlog.jpg', title: 'Gọi trà sữa ít đường ít đá ở quầy', sampleZh: '我要一杯珍珠奶茶，少冰半糖。', sampleVi: 'Cho mình một ly trà sữa trân châu, ít đá nửa đường.' },
+        { id: 'au-2', lv: 'HSK 2', sub: 'Vlog', dur: '03:00', lines: 5, qs: 0, pct: 0, img: 'img/listening/audio-nightmarket.jpg', title: 'Dạo chợ đêm gọi xiên thịt cừu nướng', sampleZh: '老板，给我来五串羊肉串，不要太辣。', sampleVi: 'Ông chủ ơi, cho 5 xiên thịt cừu nướng, đừng cay quá.' },
+        { id: 'au-3', lv: 'HSK 3', sub: 'Hằng ngày', dur: '04:00', lines: 8, qs: 0, pct: 0, img: 'img/listening/audio-subway.jpg', title: 'Hỏi đường & chuyển tuyến tàu điện ngầm Bắc Kinh', sampleZh: '先坐二号线，然后在复兴门换乘一号线。', sampleVi: 'Đi tuyến số 2 trước, sau đó chuyển sang tuyến số 1 ở Phục Hưng Môn.' },
+        { id: 'au-4', lv: 'HSK 2–3', sub: 'Hằng ngày', dur: '03:30', lines: 8, qs: 0, pct: 0, img: 'img/listening/audio-daily.jpg', title: 'Trò chuyện thưởng trà & hẹn bạn cuối tuần', sampleZh: '周末有空我们一起去茶馆坐坐吧。', sampleVi: 'Cuối tuần rảnh tụi mình cùng ghé quán trà ngồi chơi nhé.' },
+        { id: 'au-5', lv: 'HSK 3–4', sub: 'Gaming', dur: '04:00', lines: 8, qs: 0, pct: 0, img: 'img/listening/audio-gaming.jpg', title: 'Giao tiếp leo Rank & gọi đồng đội giao tranh Esports', sampleZh: '别急着上，等我大招好了再开团！', sampleVi: 'Đừng vội lao lên, đợi chiêu cuối của mình hồi xong rồi mới mở giao tranh!' },
+        { id: 'au-6', lv: 'BCT', sub: 'Công sở', dur: '04:30', lines: 9, qs: 0, pct: 0, img: 'img/listening/audio-work.jpg', title: 'Họp đầu tuần chốt tiến độ dự án với đối tác', sampleZh: '请各部门在周五前提交最新进度表。', sampleVi: 'Đề nghị các bộ phận nộp bảng tiến độ mới nhất trước thứ Sáu.' },
+      ],
+      custom: [
+        { id: 'cu-1', lv: 'Cá nhân', sub: '📁 Phim Trung', dur: '06:20', lines: 28, qs: 0, pct: 50, img: 'img/listening/audio-story.jpg', title: 'Trích đoạn phim Đi Đến Nơi Có Gió — Tập 1 (MP3 + SRT)', sampleZh: '有时候慢下来，是为了走得更远。', sampleVi: 'Đôi khi chậm lại là để đi được xa hơn.' },
+        { id: 'cu-2', lv: 'Công việc', sub: '📁 Họp công ty', dur: '05:10', lines: 22, qs: 0, pct: 0, img: 'img/listening/cat-custom.jpg', title: 'File ghi âm họp nhà cung cấp Thâm Quyến', sampleZh: '样品我们已经寄出了，预计周三到越南。', sampleVi: 'Hàng mẫu chúng tôi đã gửi đi, dự kiến thứ Tư tới Việt Nam.' },
+      ],
+    };
+
+    const S = { design: '1', screen: 'hub', cat: 'video', sub: 'Tất cả', selectedIdx: 0, playEmbed: false };
+
+    function filteredList() {
+      const arr = ITEMS[S.cat] || ITEMS.video;
+      if (!S.sub || S.sub.startsWith('Tất cả')) return arr;
+      return arr.filter(x => x.sub === S.sub);
+    }
+
+    function renderCardGrid(list) {
+      return list.map((it, idx) => `
+        <article class="m1-card" data-open-idx="${idx}">
+          <div class="thumb-box">
+            <img src="${it.img}" alt="${it.title}" loading="lazy" />
+            <span class="thumb-lv">${it.lv}</span>
+            <span class="thumb-dur">${it.dur}</span>
+            <div class="thumb-play"><span class="play-circle">▶</span></div>
+            ${it.pct ? `<div class="thumb-prog"><i style="width:${it.pct}%"></i></div>` : ''}
+          </div>
+          <div class="m1-body">
+            <div class="m1-title">${it.title}</div>
+            <div class="m1-meta">
+              <span>${it.lines} câu · ${it.sub}</span>
+              ${it.qs ? `<span class="quiz-tag">📝 ${it.qs} câu hỏi</span>` : `<span>${it.pct ? it.pct + '%' : 'Mới'}</span>`}
+            </div>
+          </div>
+        </article>`).join('');
+    }
+
+    function renderDesign1() {
+      const curCat = CATS.find(c => c.id === S.cat);
+      const list = filteredList();
+      return `
+        <div class="design-note">
+          <span><b>Mẫu 1 · Cinema Grid:</b> Bỏ toàn bộ banner chữ dài dòng. 4 mục lớn có ảnh minh họa; danh sách bài hiển thị dạng <b>Lưới thẻ ảnh/video 16:9</b> chuẩn YouTube/Bilibili — thấy hình bấm vào học ngay.</span>
+        </div>
+        <div class="m1-top">
+          <h1>Luyện nghe</h1>
+          <div style="display:flex;gap:8px">
+            <button class="btn-ghost" data-screen="other">🎯 15 kỹ năng</button>
+            <button class="btn-primary">＋ Thêm Video / MP3</button>
+          </div>
+        </div>
+        <div class="m1-cats">
+          ${CATS.map(c => `
+            <button type="button" class="m1-cat ${S.cat === c.id ? 'on' : ''}" data-cat="${c.id}">
+              <img src="${c.img}" alt="${c.label}" />
+              <span><b>${c.label}</b><small>${c.count}</small></span>
+            </button>`).join('')}
+        </div>
+        <div class="filter-pills">
+          ${curCat.subs.map(sb => `<button type="button" class="pill ${S.sub === sb ? 'on' : ''}" data-sub="${sb}">${sb}</button>`).join('')}
+        </div>
+        <div class="m1-grid">${renderCardGrid(list)}</div>
+      `;
+    }
+
+    function renderDesign2() {
+      const curCat = CATS.find(c => c.id === S.cat);
+      const list = filteredList();
+      const feat = list[0] || ITEMS.video[0];
+      return `
+        <div class="design-note">
+          <span><b>Mẫu 2 · Spotlight & Poster:</b> Thanh bên thu gọn thành <b>Icon 76px</b> mở rộng không gian; đầu trang có <b>Banner Video đang học dở</b> + 4 thẻ Poster ảnh nền phủ chữ sang trọng.</span>
+        </div>
+        <section class="m2-hero">
+          <div class="m2-hero-txt">
+            <span class="m2-kicker">▶ Đang học dở · ${feat.lv}</span>
+            <h2>${feat.title}</h2>
+            <div class="m2-hero-meta">${feat.lines} câu thoại khớp video · ${feat.qs ? feat.qs + ' câu hỏi sau video · ' : ''}Thời lượng ${feat.dur}</div>
+            <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap">
+              <button class="btn-primary" data-screen="player">▶ Tiếp tục xem & chép</button>
+              <button class="btn-ghost" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.22)">＋ Thêm bài mới</button>
+            </div>
+          </div>
+          <div class="m2-hero-img"><img src="${feat.img}" alt="${feat.title}" /></div>
+        </section>
+
+        <div class="m2-posters">
+          ${CATS.map(c => `
+            <button type="button" class="m2-poster ${S.cat === c.id ? 'on' : ''}" data-cat="${c.id}">
+              <img src="${c.img}" alt="${c.label}" />
+              <b>${c.label}</b>
+              <small>${c.count}</small>
+            </button>`).join('')}
+        </div>
+
+        <div class="m2-shelf-head">
+          <h3>${curCat.label} · Chọn nhanh chủ đề</h3>
+          <div class="filter-pills" style="margin:0">
+            ${curCat.subs.map(sb => `<button type="button" class="pill ${S.sub === sb ? 'on' : ''}" data-sub="${sb}">${sb}</button>`).join('')}
+          </div>
+        </div>
+        <div class="m2-row">${renderCardGrid(list)}</div>
+      `;
+    }
+
+    function renderDesign3() {
+      const curCat = CATS.find(c => c.id === S.cat);
+      const list = filteredList();
+      const sel = list[Math.min(S.selectedIdx, list.length - 1)] || list[0];
+      return `
+        <div class="design-note">
+          <span><b>Mẫu 3 · Split Studio (2 cột):</b> Cột trái là danh sách kèm ảnh thu nhỏ quét cực nhanh; <b>Cột phải phát thử Video YouTube thật + xem câu mẫu</b> ngay tại chỗ trước khi bấm vào học!</span>
+        </div>
+        <div class="m3-bar">
+          <div class="m3-seg">
+            ${CATS.map(c => `
+              <button type="button" class="${S.cat === c.id ? 'on' : ''}" data-cat="${c.id}">
+                <img src="${c.img}" alt="" />
+                <span>${c.label}</span>
+              </button>`).join('')}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${curCat.subs.map(sb => `<button type="button" class="pill ${S.sub === sb ? 'on' : ''}" data-sub="${sb}">${sb}</button>`).join('')}
+            <button class="btn-primary">＋ Thêm bài</button>
+          </div>
+        </div>
+
+        <div class="m3-split">
+          <div class="m3-list">
+            ${list.map((it, idx) => `
+              <div class="m3-item ${ it.id === sel.id ? 'on' : '' }" data-sel-idx="${idx}">
+                <div class="m3-thumb">
+                  <img src="${it.img}" alt="${it.title}" />
+                  <span class="thumb-dur">${it.dur}</span>
+                </div>
+                <div class="m3-info">
+                  <div style="display:flex;gap:6px;align-items:center">
+                    <span class="quiz-tag">${it.lv}</span>
+                    <small style="color:var(--muted);font-weight:700;font-size:.75rem">${it.sub} · ${it.lines} câu</small>
+                  </div>
+                  <h4>${it.title}</h4>
+                  ${it.qs ? `<small style="color:var(--son);font-weight:700;font-size:.75rem">📝 Có ${it.qs} câu hỏi hiểu bài sau video</small>` : ''}
+                </div>
+              </div>`).join('')}
+          </div>
+
+          <aside class="m3-preview">
+            <div class="m3-player-slot">
+              ${S.playEmbed && sel.ytid
+                ? `<iframe src="https://www.youtube.com/embed/${sel.ytid}?autoplay=1&start=${sel.start || 0}&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
+                : `<img src="${sel.img}" alt="${sel.title}" />
+                   <button type="button" data-play-embed="1" style="position:absolute;inset:0;border:0;background:rgba(0,0,0,.32);display:grid;place-items:center">
+                     <span class="play-circle" style="width:58px;height:58px;font-size:1.25rem">▶</span>
+                   </button>`}
+            </div>
+            <div class="m3-prev-body">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="quiz-tag">${sel.lv} · ${sel.dur}</span>
+                <small style="color:var(--muted);font-weight:700">${sel.lines} câu thoại${sel.qs ? ` · ${sel.qs} câu hỏi` : ''}</small>
+              </div>
+              <h3 style="margin:0;font-size:1.05rem;line-height:1.35">${sel.title}</h3>
+              <div class="m3-sample-line">
+                <div class="hz" style="font-weight:700;font-size:1.02rem">${sel.sampleZh}</div>
+                <div style="color:var(--muted);font-size:.82rem;margin-top:3px">${sel.sampleVi}</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn-primary" style="flex:1;justify-content:center" data-screen="player">🎧 Vào Nghe chép</button>
+                ${sel.qs ? `<button class="btn-ghost" data-screen="player">📝 ${sel.qs} câu hỏi</button>` : ''}
+              </div>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderCleanPlayer() {
+      const it = ITEMS.video[0];
+      return `
+        <div class="design-note">
+          <span><b>Trình xem Video & Nghe chép đã lược gọn:</b> Gộp 4 hàng nút rối mắt cũ thành <b>1 thanh điều khiển duy nhất</b>, giấu mẹo phím tắt dài dòng vào biểu tượng ⚙, chuyển mượt giữa <b>Nghe chép · Lời thoại · 7 Câu hỏi</b>.</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+          <button class="btn-ghost" data-screen="hub">← Video</button>
+          <b style="font-size:.98rem;flex:1">${it.title}</b>
+          <div class="m3-seg">
+            <button class="on">🎧 Chép câu (9/61)</button>
+            <button>📄 Lời thoại</button>
+            <button>📝 Câu hỏi (7)</button>
+          </div>
+        </div>
+        <div class="clean-player">
+          <div class="cp-box" style="padding:10px">
+            <div class="thumb-box" style="border-radius:12px">
+              <iframe src="https://www.youtube.com/embed/${it.ytid}?start=99&rel=0" allowfullscreen style="width:100%;height:100%;border:0"></iframe>
+            </div>
+          </div>
+          <div class="cp-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <button class="btn-ghost" style="padding:5px 10px">←</button>
+                <b>Câu 9 / 61</b>
+                <button class="btn-ghost" style="padding:5px 10px">→</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="pill on" style="padding:4px 10px;font-size:.75rem">0.85×</span>
+                <span class="pill" style="padding:4px 10px;font-size:.75rem">Điền từ</span>
+                <button class="btn-ghost" style="padding:4px 9px" title="Cài đặt phím tắt">⚙</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)">
+              <span class="play-circle" style="width:36px;height:36px;font-size:.9rem">▶</span>
+              <div style="flex:1;height:7px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;width:45%;height:100%;background:var(--son)"></i></div>
+              <small style="font-weight:700;color:var(--muted)">1:40 / 1:46</small>
+            </div>
+            <textarea class="cp-input" rows="2" placeholder="Gõ chữ Hán hoặc Pinyin (Enter để kiểm tra)…">这个地方叫宽窄巷子</textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+              <small style="color:var(--muted)">Ctrl: nghe lại · Enter: kiểm tra</small>
+              <div style="display:flex;gap:8px">
+                <button class="btn-ghost">Bỏ qua</button>
+                <button class="btn-primary">Kiểm tra</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOtherClean() {
+      return `
+        <div class="design-note">
+          <span><b>Dọn dẹp toàn bộ các trang khác:</b> Bỏ chữ in hoa <code>EYEBROW</code>, bỏ đoạn giới thiệu dài dòng đầu trang ở <b>Ôn tập · Từ điển · Thêm</b>, và bỏ hộp chữ 6 dòng ở chân Sidebar.</span>
+        </div>
+        <div class="other-grid">
+          <section class="clean-group">
+            <h3 style="margin:0 0 10px;font-size:1.1rem">典 Từ điển (Mở vào thẳng ô tra cứu)</h3>
+            <input class="cp-input" style="margin-top:0" value="宽窄巷子" />
+            <div class="m3-sample-line" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <b class="hz" style="font-size:1.3rem">宽窄巷子</b>
+                <span style="color:var(--son);font-weight:700;margin-left:8px">Kuānzhǎi Xiàngzi</span>
+                <div style="color:var(--muted);font-size:.84rem;margin-top:2px">Ngõ Rộng Hẹp — phố cổ nổi tiếng tại Thành Đô</div>
+              </div>
+              <button class="btn-ghost">＋ Lưu SRS</button>
+            </div>
+          </section>
+
+          <section class="clean-group">
+            <h3 style="margin:0 0 4px;font-size:1.1rem">⋯ Mục Thêm (Gom 14 thẻ chữ dài → 6 ô gọn)</h3>
+            <small style="color:var(--muted)">Bỏ mô tả phụ 2 dòng dưới mỗi thẻ để nhìn thoáng trong 1 khung màn hình</small>
+            <div class="clean-chips">
+              <div class="clean-chip"><span class="nav-ic hz">练</span>15 Kỹ năng</div>
+              <div class="clean-chip"><span class="nav-ic hz">声</span>Đo thanh điệu</div>
+              <div class="clean-chip"><span class="nav-ic hz">法</span>Ngữ pháp HSK</div>
+              <div class="clean-chip"><span class="nav-ic hz">拼</span>Bảng Pinyin</div>
+              <div class="clean-chip"><span class="nav-ic hz">工</span>Tiếng Trung công sở</div>
+              <div class="clean-chip"><span class="nav-ic hz">设</span>Cài đặt & Đồng bộ</div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function draw() {
+      const frame = document.getElementById('appFrame');
+      frame.classList.toggle('compact-rail', S.design === '2');
+      document.querySelectorAll('[data-design]').forEach(b => b.classList.toggle('on', b.dataset.design === S.design));
+      document.querySelectorAll('.switcher-bar [data-screen]').forEach(b => b.classList.toggle('on', b.dataset.screen === S.screen));
+      const st = document.getElementById('stage');
+      if (S.screen === 'player') { st.innerHTML = renderCleanPlayer(); return; }
+      if (S.screen === 'other') { st.innerHTML = renderOtherClean(); return; }
+      st.innerHTML = S.design === '1' ? renderDesign1() : S.design === '2' ? renderDesign2() : renderDesign3();
+    }
+
+    document.addEventListener('click', e => {
+      const d = e.target.closest('[data-design]');
+      if (d) { S.design = d.dataset.design; S.screen = 'hub'; S.playEmbed = false; draw(); return; }
+      const sc = e.target.closest('[data-screen]');
+      if (sc) { S.screen = sc.dataset.screen; draw(); return; }
+      const c = e.target.closest('[data-cat]');
+      if (c) { S.cat = c.dataset.cat; S.sub = CATS.find(x => x.id === S.cat).subs[0]; S.selectedIdx = 0; S.playEmbed = false; draw(); return; }
+      const sb = e.target.closest('[data-sub]');
+      if (sb) { S.sub = sb.dataset.sub; S.selectedIdx = 0; S.playEmbed = false; draw(); return; }
+      const si = e.target.closest('[data-sel-idx]');
+      if (si) { S.selectedIdx = +si.dataset.selIdx; S.playEmbed = false; draw(); return; }
+      const pe = e.target.closest('[data-play-embed]');
+      if (pe) { S.playEmbed = true; draw(); return; }
+      const oi = e.target.closest('[data-open-idx]');
+      if (oi) { S.screen = 'player'; draw(); return; }
+      if (e.target.id === 'themeBtn') {
+        const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = cur;
+        e.target.textContent = cur === 'dark' ? '☀️ Sáng' : '🌙 Tối';
+      }
+    });
+
+    draw();
+  </script>
+</body>
+</html>

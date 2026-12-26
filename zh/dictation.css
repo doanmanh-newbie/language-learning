@@ -35,7 +35,7 @@
 .dc-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .dc-top-meta{display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap}
 .dc-top-meta b{font-size:1.05rem;line-height:1.3}
-.dc-view-tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:1.5px solid var(--line);padding-bottom:8px}
+.dc-view-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1.5px solid var(--line);padding-bottom:8px}
 .dc-vtab{font:inherit;font-size:.88rem;font-weight:800;padding:8px 16px;border-radius:12px;border:1.5px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
 .dc-vtab.on{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.05)}
 
@@ -218,6 +218,7 @@
 .dc-summary{text-align:center;padding:28px 20px;max-width:620px;margin:16px auto}
 .dc-sum-ic{font-size:2.8rem;margin-bottom:6px}
 .dc-summary h1{margin:0 0 6px}
+.dc-postquiz-cta{margin:16px 0;padding:16px 18px;border-radius:16px;background:color-mix(in srgb,var(--son, #A8322A) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--son, #A8322A) 38%,var(--line))}
 .dc-missed-box{margin:16px 0 8px;padding:16px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line)}
 .dc-missed-box h3{margin:0;font-size:1rem}
 .dc-missed-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -231,4 +232,22 @@
   .dc-lact{width:100%;justify-content:flex-end}
   .dc-audio-player{flex-wrap:wrap;gap:8px}
   .dc-scrub{min-width:100px}
+}
+
+/* ---- 4 mảng lớn Luyện nghe (Thi cử · Audio · YouTube · Thư mục của tôi) ---- */
+.dc-pillar-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 12px}
+.dc-pillar-btn{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s,border-color .15s,background .15s,box-shadow .15s}
+.dc-pillar-btn:hover{border-color:var(--son, #A8322A);transform:translateY(-1px)}
+.dc-pillar-btn.on{border-color:var(--son, #A8322A);background:color-mix(in srgb,var(--son, #A8322A) 11%,var(--card));box-shadow:0 4px 14px rgba(168,50,42,.12)}
+.dc-pillar-ic{width:38px;height:38px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:1.25rem;flex:none}
+.dc-pillar-btn.on .dc-pillar-ic{background:var(--son, #A8322A);color:#fff}
+.dc-pillar-btn b{display:block;font-size:.94rem;line-height:1.2}
+.dc-pillar-btn small{display:block;font-size:.74rem;color:var(--muted);font-weight:700;margin-top:2px}
+.dc-folder-chip{display:inline-flex;align-items:center;flex:none;gap:2px}
+.dc-folder-del{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.7rem;cursor:pointer;display:grid;place-items:center}
+.dc-folder-del:hover{color:var(--bad, #c0392b);border-color:var(--bad, #c0392b)}
+.dc-tab-add{border-style:dashed;color:var(--son, #A8322A)}
+@media (max-width:720px){
+  .dc-pillar-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .dc-pillar-btn{padding:10px 11px}
 }

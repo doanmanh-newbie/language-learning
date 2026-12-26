@@ -1,9 +1,9 @@
 /* HánFlash service worker — lưu đệm để dùng ngoại tuyến.
    Đổi VERSION mỗi khi phát hành để người dùng nhận bản mới. */
 /* Mỗi ứng dụng chỉ dọn bộ đệm mang tiền tố của chính nó, để không xóa bộ đệm ngoại tuyến của hai ứng dụng còn lại (cùng tên miền). */
-const VERSION = 'hanflash-zh-v62';
+const VERSION = 'hanflash-zh-v64';
 const CORE = [
-  './', './index.html', '../shared/style.css?v=10', './learn.css?v=3', '../shared/journey/journey.css?v=r2', './journey-play.css?v=s24', './dictation.css?v=7', './js/data.js?v=5', './js/learn-data.js?v=2', './js/app.js?v=18', './js/sync.js?v=r7', './js/learn.js?v=r10', './js/ai-tutor.js?v=3', '../shared/journey/journey-art.js?v=1', './js/journey-icons.js?v=a1', './js/saga-assets.js?v=4', './js/journey.js?v=s24', './js/journey-play.js?v=s16', './js/journey-test.js?v=s4', './js/readers.js?v=1', './js/dictation.js?v=6', './js/pitch-viz.js?v=1', './js/dev-tools.js?v=7', './data/saga.json?v=s7', './data/readers.json?v=1', './data/dict/meta.json', './img/worlds/w1.webp', './img/worlds/w2.webp', './img/worlds/w3.webp', './img/worlds/w4.webp',
+  './', './index.html', '../shared/style.css?v=10', './learn.css?v=3', '../shared/journey/journey.css?v=r2', './journey-play.css?v=s24', './dictation.css?v=9', './js/data.js?v=5', './js/learn-data.js?v=2', './js/app.js?v=18', './js/sync.js?v=r7', './js/learn.js?v=r10', './js/ai-tutor.js?v=3', '../shared/journey/journey-art.js?v=1', './js/journey-icons.js?v=a1', './js/saga-assets.js?v=4', './js/journey.js?v=s24', './js/journey-play.js?v=s16', './js/journey-test.js?v=s4', './js/readers.js?v=1', './js/listening-data.js?v=1', './js/dictation.js?v=8', './js/pitch-viz.js?v=1', './js/dev-tools.js?v=7', './data/saga.json?v=s7', './data/readers.json?v=1', './data/yt-lessons.json?v=1', './data/dict/meta.json', './img/worlds/w1.webp', './img/worlds/w2.webp', './img/worlds/w3.webp', './img/worlds/w4.webp',
   './vendor/hanzi-writer.min.js', './data/hsk.json', './data/work.json', './data/chars.json',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
 ];
