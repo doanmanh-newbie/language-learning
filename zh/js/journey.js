@@ -383,7 +383,7 @@
 
   /* ---------- Chia danh sách màn thành các Chặng ~10 màn theo chủ đề ---------- */
   const LATER_LEVELS = [
-    { lvKey: 'H5', tag: 'HSK 5', name: 'Trung cấp 2 · Đọc báo & Công việc', sub: '1.059 từ HSK 5 · kho thẻ & ngữ pháp có sẵn', theme: 'office', go: '#/roadmap/hsk/5', goLabel: 'Mở bộ từ HSK 5 →', bctName: 'BCT (B) · Đàm phán thương mại', bctGo: '#/practice/bct', bctGoLabel: 'Luyện đề BCT →' },
+    { lvKey: 'H5', tag: 'HSK 5', name: 'Trung cấp 2 · Đọc báo & Công việc', sub: '1.059 từ HSK 5 · kho thẻ & ngữ pháp có sẵn', theme: 'office', go: '#/roadmap/hsk/5', goLabel: 'Mở bộ từ HSK 5 →', bctName: 'BCT (B) · Đàm phán thương mại', bctGo: '#/practice/topic/work', bctGoLabel: 'Luyện đề BCT →' },
     { lvKey: 'H6', tag: 'HSK 6', name: 'Thành thạo công việc', sub: '1.123 từ HSK 6 · thảo luận chuyên sâu', theme: 'bamboo', go: '#/roadmap/hsk/6', goLabel: 'Mở bộ từ HSK 6 →', bctName: 'Hội thoại thương mại nâng cao', bctGo: '#/work/scenes', bctGoLabel: 'Mở 10 tình huống →' },
     { lvKey: 'H7+', tag: 'HSK 7–9', name: 'Đỉnh cao Học thuật & Chuyên ngành', sub: '5.606 từ HSK 7–9', theme: 'peak', go: '#/roadmap/hsk/7', goLabel: 'Mở kho từ HSK 7–9 →' },
   ];
@@ -679,7 +679,41 @@
       </section>`;
     }).join('');
 
+    const hasSagaProg = !!(S.saga && (S.saga.intro?.m || Object.values(S.saga.pos || {}).some(x => x && (x.m > 0 || x.sub > 1 || x.b > 0))));
+    const hasOtherProg = !!(S.xp || S.streak || Object.keys(S.dictationDone || {}).length || Object.keys(S.dcProgress || {}).length || Object.keys(S.wordMemory || {}).length);
+    const showOnboard = !S.onboarded && !hasSagaProg && !hasOtherProg;
+    const onboardHTML = showOnboard ? `<div class="hj-onboard-backdrop" id="hjOnboard" role="dialog" aria-modal="true" aria-labelledby="hjObTitle">
+      <div class="hj-onboard-scrim" data-jh-onboard="dismiss"></div>
+      <section class="hj-onboard">
+        <div class="hj-onboard-head">
+          <div>
+            <span class="hj-onboard-kicker">Chào mừng tới HánFlash</span>
+            <h2 id="hjObTitle">Bạn muốn bắt đầu từ đâu?</h2>
+          </div>
+          <button type="button" class="hj-onboard-close" data-jh-onboard="dismiss" aria-label="Đóng">✕</button>
+        </div>
+        <div class="hj-onboard-grid">
+          <a class="hj-onboard-opt" href="#/nhapmon/1" data-jh-onboard="zero">
+            <span class="hj-ob-ic hz">零</span>
+            <span><b>Mới bắt đầu từ con số 0</b><small>4 màn Pinyin, 4 thanh điệu &amp; nét chữ cơ bản</small></span>
+            <span class="hj-ob-go" aria-hidden="true">→</span>
+          </a>
+          <a class="hj-onboard-opt" href="#/dauvao" data-jh-onboard="placement">
+            <span class="hj-ob-ic hz">级</span>
+            <span><b>Đã biết sơ HSK 1–3 (Xếp lớp 3 phút)</b><small>Kiểm tra nhanh để mở thẳng đúng chặng của bạn</small></span>
+            <span class="hj-ob-go" aria-hidden="true">→</span>
+          </a>
+          <a class="hj-onboard-opt" href="#/practice/topic/youtube" data-jh-onboard="video">
+            <span class="hj-ob-ic">▶</span>
+            <span><b>Xem Video &amp; Nghe chép ngay</b><small>Luyện tai qua clip thực tế HSK 1–5 có phụ đề</small></span>
+            <span class="hj-ob-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+    </div>` : '';
+
     render(`<div class="hj" data-region="${inIntro ? 'truong' : (lv.isBct ? 'vanphong' : ['truong', 'daihoc', 'vanphong', 'tre'][lv.code - 1] || 'truong')}">
+      ${onboardHTML}
       <header class="hj-top">
         <div class="hj-brand">
           <span class="hj-seal" id="hjTopSeal" aria-hidden="true">${esc(activeChap.lvKey)}</span>
@@ -796,27 +830,41 @@
 
   function viewMore() {
     const items = [
-      ['#/tools', '练', 'Phòng luyện 15 kỹ năng', 'Cặp thanh điệu, zh/z, chữ dễ nhầm, viết trí nhớ, đặt câu, BCT'],
-      ['#/tools/pitch', '声', 'Biểu đồ đường cong thanh điệu', 'Thu âm & soi cao độ giọng nói so với 4 thanh chuẩn'],
-      ['#/doc', '藏', 'Tàng Kinh Các · Bài đọc ngắn', '10 truyện & đoạn chat WeChat HSK 1–4, BCT (chạm tra từ)'],
-      ['#/thithu', '考', 'Kiểm tra đầu vào & Đề thi thử', 'Xếp lớp thích ứng 3 phút · Thi thử Nghe – Đọc – Viết'],
+      ['#/tools', '练', 'Phòng luyện 15 kỹ năng', 'Thanh điệu, zh/z, chữ dễ nhầm, viết trí nhớ, BCT'],
+      ['#/tools/pitch', '声', 'Đường cong thanh điệu', 'Thu âm & soi cao độ so với 4 thanh chuẩn'],
+      ['#/doc', '藏', 'Tàng Kinh Các · Bài đọc', 'Truyện & đoạn chat WeChat HSK 1–4, chạm tra từ'],
+      ['#/thithu', '考', 'Xếp lớp & Thi thử', 'Xếp lớp 3 phút · Thi thử Nghe – Đọc – Viết'],
       ['#/nhapmon/1', '拼', 'Nhập môn Pinyin & Nét chữ', '4 thanh, ü, bật hơi, zh/ch/sh, biến điệu'],
-      ['#/alphabet', '表', 'Bảng ghép âm Pinyin', 'Thanh mẫu × vận mẫu bấm để nghe 4 thanh'],
-      ['#/roadmap/grammar/1', '法', 'Ngữ pháp HSK 1–6', 'Giải thích cấu trúc, ví dụ và bài tập 3 mức'],
+      ['#/alphabet', '表', 'Bảng ghép âm Pinyin', 'Thanh mẫu × vận mẫu bấm nghe 4 thanh'],
+      ['#/roadmap/grammar/1', '法', 'Ngữ pháp HSK 1–6', 'Cấu trúc ngắn gọn, ví dụ & bài tập 3 mức'],
       ['#/work', '工', 'Tiếng Trung công việc', '156 từ công sở & 10 tình huống hội thoại'],
       ['#/folders', '夹', 'Thư mục từ riêng', 'Tạo bộ từ theo công việc, dán danh sách'],
-      ['#/chars', '字', '100 chữ Hán nền tảng', 'Học cấu tạo hình thanh & viết từng chữ'],
-      ['#/tutor', '聊', 'Gia sư hội thoại AI', 'Luyện hội thoại theo tình huống HSK 1–3'],
+      ['#/chars', '字', '100 chữ Hán nền tảng', 'Cấu tạo hình thanh & tập viết từng chữ'],
       ['#/guide', '道', 'Cách học & ghi nhớ', '7 nguyên tắc nhớ lâu cho người Việt'],
-      ['#/settings', '设', 'Cài đặt & Đồng bộ', 'Tài khoản, giao diện sáng/tối, xuất tiến độ'],
-      ['#/about', '信', 'Giới thiệu & Phím tắt', 'Về HánFlash'],
+      ['#/settings', '设', 'Cài đặt & Đồng bộ', 'Tài khoản, sáng/tối, xuất tiến độ'],
+      ['#/about', '信', 'Giới thiệu & Phím tắt', 'Về HánFlash & quyền riêng tư'],
     ];
-    render(`<div class="jm"><h1>Học liệu & Mở rộng</h1><p class="muted">Ngữ pháp, tiếng Trung công sở, bảng Pinyin, kho từ riêng và cài đặt.</p>
+    render(`<div class="jm"><h1>Học liệu &amp; Mở rộng</h1>
       <div class="jm-grid">${items.map(([h, hz, t, s]) => `<a class="card jm-item" href="${h}"><span class="hz">${hz}</span><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div></div>`);
   }
 
   document.addEventListener('click', e => {
     if (!e.target.closest('.hj') || !DATA) return;
+    const ob = e.target.closest('[data-jh-onboard]');
+    if (ob) {
+      const path = ob.dataset.jhOnboard || 'dismiss';
+      S.onboarded = true;
+      save();
+      if (window.HF_TRACK) window.HF_TRACK('onboarding_pick', { path });
+      const box = document.getElementById('hjOnboard');
+      if (path === 'dismiss') {
+        e.preventDefault();
+        if (box) box.remove();
+      } else if (box) {
+        box.hidden = true;
+      }
+      return;
+    }
     if (e.target.closest('#hjBackNow')) return scrollToCurrent('smooth');
     const goBar = e.target.closest('#hjGoBar.compact');
     if (goBar && !e.target.closest('a, button')) { goBar.classList.remove('compact'); return; }
@@ -905,7 +953,17 @@
     const sh = document.querySelector('.hj-sheet');
     if (sh && (e.target === sh || e.target.closest('.hj-sheet-x') || e.target.closest('.hj-sheet a'))) closeSheet();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeSheet();
+      const ob = document.getElementById('hjOnboard');
+      if (ob) {
+        S.onboarded = true; save();
+        if (window.HF_TRACK) window.HF_TRACK('onboarding_pick', { path: 'dismiss' });
+        ob.remove();
+      }
+    }
+  });
   window.addEventListener('hashchange', () => { closeSheet(); cleanupObservers(); });
 
   load().catch(() => {});

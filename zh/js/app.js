@@ -799,14 +799,13 @@ function viewNotFound() {
 }
 
 function renderRailFoot() {
-  const st = stageOf(S.xp), next = STAGES[st + 1];
-  const pct = Math.min(100, Math.round(dailyXp() / dailyGoal() * 100));
-  $('#railFoot').innerHTML = `<div class="row"><span class="hz" style="font-size:1.3rem;color:var(--c3)">竹</span><b>${STAGES[st][1]}</b><span class="spacer"></span><span>${S.xp} XP</span></div>
-    <div style="margin-top:10px">Mục tiêu hôm nay: <b>${dailyXp()}/${dailyGoal()}</b> XP</div>
-    <div class="meter"><i style="width:${pct}%"></i></div>
-    ${next ? `<div style="margin-top:8px;font-size:.76rem">Còn ${next[0] - S.xp} XP tới “${next[1]}”</div>` : ''}
-    ${window.HF_SYNC ? window.HF_SYNC.footHTML() : ''}
-    <a href="#/about" style="display:block;margin-top:10px;font-size:.76rem;color:var(--c1)">Giới thiệu & hướng dẫn →</a>`;
+  const streak = currentStreak();
+  const dXp = dailyXp(), goal = dailyGoal();
+  const pct = Math.min(100, Math.round(dXp / Math.max(1, goal) * 100));
+  const syncEl = window.HF_SYNC ? window.HF_SYNC.footHTML() : '';
+  $('#railFoot').innerHTML = `<div class="rail-mini-top"><span>🔥 ${streak} ngày</span><span><b>${dXp}</b>/${goal} XP</span></div>
+    <div class="meter" style="margin-top:6px"><i style="width:${pct}%"></i></div>
+    ${syncEl ? `<div class="rail-mini-sync">${syncEl}</div>` : ''}`;
 }
 
 /* =========================================================
@@ -946,8 +945,9 @@ function viewAbout() {
         <tr><td><kbd>S</kbd></td><td>Nghe phát âm thẻ hiện tại</td></tr>
         <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Quên / Khó / Nhớ khi ôn tập</td></tr>
       </tbody></table></div>
-      <div class="card"><h3>Quyền riêng tư</h3><p class="muted">HánFlash không có tài khoản và không gửi dữ liệu học tập đi đâu. Toàn bộ XP, sao, lịch ôn và sổ tay nằm trong bộ nhớ trình duyệt của bạn (localStorage). Bạn có thể xuất hoặc xóa chúng trong <a href="#/settings">Cài đặt</a>.</p>
-        <p class="muted">Để hiển thị đẹp và tập viết, trình duyệt sẽ tải phông chữ từ Google Fonts và dữ liệu nét chữ từ jsDelivr. Phát âm dùng giọng đọc có sẵn trên thiết bị.</p></div>
+      <div class="card"><h3>Quyền riêng tư</h3><p class="muted">Mặc định, tiến độ học tập (XP, sao, lịch ôn SRS, từ đã lưu và file MP3 tự tải) được lưu cục bộ trên trình duyệt của bạn (<code>localStorage</code> &amp; <code>IndexedDB</code>). Nếu bạn tự chọn đăng nhập trong <a href="#/settings">Cài đặt</a>, tiến độ sẽ được đồng bộ qua tài khoản Firebase / Supabase của riêng bạn để học trên nhiều thiết bị.</p>
+        <p class="muted">Để cải thiện trải nghiệm, HánFlash ghi nhận 5 sự kiện sử dụng ẩn danh (mở ứng dụng, chọn lộ trình khởi đầu, mở bài nghe, hoàn thành bài nghe/câu hỏi và quay lại sau 24 giờ) gắn với một mã ngẫu nhiên trên máy — không thu thập tên, email hay nội dung cá nhân. Bạn có thể xuất hoặc xóa toàn bộ dữ liệu bất cứ lúc nào trong <a href="#/settings">Cài đặt</a>.</p>
+        <p class="muted">Trình duyệt tải phông chữ từ Google Fonts, dữ liệu nét chữ từ jsDelivr và phát video nhúng từ YouTube khi bạn mở bài Video.</p></div>
       <div class="card"><h3>Nguồn & ghi công</h3><ul class="points mt">
         <li><span>Hoạt ảnh và chấm nét chữ: thư viện <b>Hanzi Writer</b> (giấy phép MIT), dữ liệu nét từ dự án <b>Make Me a Hanzi</b>.</span></li>
         <li><span>Phông chữ: Be Vietnam Pro, Cormorant Garamond, Noto Serif SC (SIL Open Font License).</span></li>
@@ -2055,11 +2055,111 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('hashchange', router);
 
+/* ---------- 5 sự kiện phễu ẩn danh (Hướng A) + Banner WebView di động ---------- */
+(function initFunnelTracker() {
+  const FUNNEL_KEY = 'hanflash_funnel_v1';
+  const ALLOWED = new Set(['app_open', 'onboarding_pick', 'video_open', 'dictation_complete', 'return_24h']);
+  let sessionOpened = false;
+
+  function loadStore() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FUNNEL_KEY) || 'null');
+      if (raw && typeof raw === 'object' && raw.anonId) return raw;
+    } catch {}
+    const rnd = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID().slice(0, 12)
+      : Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    return { anonId: 'hf_' + rnd, firstSeenAt: Date.now(), lastReturnDay: '', counts: {}, recent: [] };
+  }
+  function saveStore(st) {
+    try { localStorage.setItem(FUNNEL_KEY, JSON.stringify(st)); } catch {}
+  }
+  function mirrorRemote(payload) {
+    try {
+      const cfg = window.HF_AI_CONFIG || {};
+      if (cfg.funnelEndpoint && /^https?:\/\//i.test(cfg.funnelEndpoint)) {
+        const body = JSON.stringify(payload);
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon(cfg.funnelEndpoint, new Blob([body], { type: 'application/json' }));
+        } else {
+          fetch(cfg.funnelEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+        }
+        return;
+      }
+      if (cfg.funnelEnabled && cfg.supabase && cfg.supabase.url && cfg.supabase.anonKey) {
+        const table = cfg.funnelTable || 'funnel_events';
+        const url = String(cfg.supabase.url).replace(/\/+$/, '') + '/rest/v1/' + table;
+        fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: cfg.supabase.anonKey,
+            Authorization: 'Bearer ' + cfg.supabase.anonKey,
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify(payload),
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch {}
+  }
+
+  window.HF_TRACK = function HF_TRACK(event, meta) {
+    if (!ALLOWED.has(event)) return;
+    if (event === 'app_open') {
+      if (sessionOpened) return;
+      sessionOpened = true;
+    }
+    const st = loadStore();
+    const now = Date.now();
+    st.counts[event] = (st.counts[event] || 0) + 1;
+    const entry = { e: event, at: now, ...(meta && typeof meta === 'object' ? { m: meta } : {}) };
+    st.recent = [...(Array.isArray(st.recent) ? st.recent : []).slice(-19), entry];
+    saveStore(st);
+    mirrorRemote({ anon_id: st.anonId, event, meta: meta || {}, ts: now });
+
+    // Tự động ghi nhận return_24h một lần mỗi ngày khi người dùng quay lại sau >= 24h kể từ lần đầu
+    if (event === 'app_open' && st.firstSeenAt && (now - st.firstSeenAt) >= 86400e3) {
+      const day = today();
+      if (st.lastReturnDay !== day) {
+        st.lastReturnDay = day;
+        st.counts.return_24h = (st.counts.return_24h || 0) + 1;
+        st.recent = [...st.recent.slice(-19), { e: 'return_24h', at: now, m: { day } }];
+        saveStore(st);
+        mirrorRemote({ anon_id: st.anonId, event: 'return_24h', meta: { day }, ts: now });
+      }
+    }
+  };
+})();
+
+function initWebViewBanner() {
+  try {
+    const ua = navigator.userAgent || '';
+    const isWV = /Zalo|FBAN|FBAV|FB_IAB|Messenger|MicroMessenger|TikTok|Bytedance|musical_ly|Instagram|Line\//i.test(ua);
+    if (!isWV || sessionStorage.getItem('hf_wv_dismissed')) return;
+    if (document.getElementById('hfWvBanner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'hfWvBanner';
+    bar.className = 'hf-wv-banner';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Thông báo trình duyệt');
+    bar.innerHTML = `<span>Bạn đang mở trong trình duyệt ứng dụng — bấm <b>⋯ → Mở bằng Safari / Chrome</b> để không mất tiến độ và bật micro.</span>
+      <button type="button" class="hf-wv-close" aria-label="Đóng thông báo">✕</button>`;
+    bar.querySelector('.hf-wv-close').addEventListener('click', () => {
+      try { sessionStorage.setItem('hf_wv_dismissed', '1'); } catch {}
+      bar.remove();
+    });
+    document.body.insertBefore(bar, document.body.firstChild);
+  } catch {}
+}
+
 /* ---------- Khởi động (gọi từ learn.js sau khi nạp dữ liệu) ---------- */
 function bootApp() {
+  initWebViewBanner();
   applySettings();
   renderRailFoot();
   router();
+  if (window.HF_TRACK) window.HF_TRACK('app_open');
 }
 
 /* Ứng dụng cài được & dùng ngoại tuyến (chỉ khi chạy qua http/https) */
