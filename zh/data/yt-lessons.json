@@ -1,5 +1,5167 @@
 [
   {
+    "id": "yt-hsk1-vlog-p1",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · jiayouchinese · Phần 1/7",
+    "title": "Vlog chậm HSK 1 (Phần 1/7): Tự giới thiệu & sở thích",
+    "zhTitle": "超慢中文Vlog：HSK 1 词汇日常",
+    "summary": "Theo chân Gia Gia giới thiệu bản thân bằng 100% từ vựng HSK 1: tên, quốc tịch, nơi ở, công việc và sở thích.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "QsIZAfU4ysw",
+      "url": "https://www.youtube.com/watch?v=QsIZAfU4ysw",
+      "embed": "https://www.youtube.com/embed/QsIZAfU4ysw?rel=0",
+      "partStart": 0.0,
+      "partEnd": 90.2,
+      "dur": 637
+    },
+    "lines": [
+      {
+        "start": 0.0,
+        "end": 6.4,
+        "zh": "你好, 我是佳佳，今天我想试一下",
+        "py": "Nǐ hǎo, wǒ shì jiā jiā, jīn tiān wǒ xiǎng shì yī xià",
+        "vi": "Xin chào, mình là Gia Gia, hôm nay mình muốn thử một chút",
+        "segs": [
+          "你",
+          "好",
+          ",",
+          " ",
+          "我",
+          "是",
+          "佳",
+          "佳",
+          "，",
+          "今天",
+          "我",
+          "想",
+          "试",
+          "一",
+          "下"
+        ]
+      },
+      {
+        "start": 6.4,
+        "end": 13.9,
+        "zh": "只用HSK1的词汇拍整个视频",
+        "py": "Zhī yòng HSK1de cí huì pāi zhěng gè shì pín",
+        "vi": "chỉ dùng từ vựng HSK 1 để quay cả video này.",
+        "segs": [
+          "只",
+          "用",
+          "H",
+          "S",
+          "K",
+          "1",
+          "的",
+          "词汇",
+          "拍",
+          "整个",
+          "视频"
+        ]
+      },
+      {
+        "start": 14.47,
+        "end": 20.07,
+        "zh": "我尽量啊，那我们开始吧",
+        "py": "Wǒ jǐn liàng a, nà wǒ men kāi shǐ ba",
+        "vi": "Mình sẽ cố gắng nhé, vậy chúng ta bắt đầu nào!",
+        "segs": [
+          "我",
+          "尽量",
+          "啊",
+          "，",
+          "那",
+          "我们",
+          "开始",
+          "吧"
+        ]
+      },
+      {
+        "start": 20.07,
+        "end": 25.77,
+        "zh": "你好可能你还不认识我",
+        "py": "Nǐ hǎo kě néng nǐ hái bù rèn shi wǒ",
+        "vi": "Xin chào, có thể bạn chưa biết mình.",
+        "segs": [
+          "你",
+          "好",
+          "可能",
+          "你",
+          "还",
+          "不",
+          "认识",
+          "我"
+        ]
+      },
+      {
+        "start": 25.8,
+        "end": 31.7,
+        "zh": "我叫佳佳，我是中国人",
+        "py": "Wǒ jiào jiā jiā, wǒ shì zhōng guó rén",
+        "vi": "Mình tên là Gia Gia, mình là người Trung Quốc.",
+        "segs": [
+          "我",
+          "叫",
+          "佳",
+          "佳",
+          "，",
+          "我",
+          "是",
+          "中国",
+          "人"
+        ]
+      },
+      {
+        "start": 31.9,
+        "end": 36.83,
+        "zh": "我住在德国柏林",
+        "py": "Wǒ zhù zài dé guó bǎi lín",
+        "vi": "Mình sống ở Berlin, Đức.",
+        "segs": [
+          "我",
+          "住",
+          "在",
+          "德",
+          "国",
+          "柏",
+          "林"
+        ]
+      },
+      {
+        "start": 37.3,
+        "end": 41.6,
+        "zh": "我是一个中文老师",
+        "py": "Wǒ shì yī gè zhōng wén lǎo shī",
+        "vi": "Mình là một giáo viên tiếng Trung,",
+        "segs": [
+          "我",
+          "是",
+          "一",
+          "个",
+          "中文",
+          "老师"
+        ]
+      },
+      {
+        "start": 41.8,
+        "end": 45.97,
+        "zh": "也是一个德语学生",
+        "py": "Yě shì yī gè dé yǔ xué sheng",
+        "vi": "và cũng là một sinh viên học tiếng Đức.",
+        "segs": [
+          "也",
+          "是",
+          "一",
+          "个",
+          "德",
+          "语",
+          "学生"
+        ]
+      },
+      {
+        "start": 46.5,
+        "end": 53.83,
+        "zh": "我在学习德语，很高兴认识你",
+        "py": "Wǒ zài xué xí dé yǔ, hěn gāo xìng rèn shi nǐ",
+        "vi": "Mình đang học tiếng Đức, rất vui được làm quen với bạn.",
+        "segs": [
+          "我",
+          "在",
+          "学习",
+          "德",
+          "语",
+          "，",
+          "很",
+          "高兴",
+          "认识",
+          "你"
+        ]
+      },
+      {
+        "start": 54.7,
+        "end": 59.13,
+        "zh": "现在我想问问你",
+        "py": "Xiàn zài wǒ xiǎng wèn wèn nǐ",
+        "vi": "Bây giờ mình muốn hỏi bạn một chút.",
+        "segs": [
+          "现在",
+          "我",
+          "想",
+          "问",
+          "问",
+          "你"
+        ]
+      },
+      {
+        "start": 59.43,
+        "end": 63.5,
+        "zh": "你叫什么名字？",
+        "py": "Nǐ jiào shén me míng zi?",
+        "vi": "Bạn tên là gì?",
+        "segs": [
+          "你",
+          "叫",
+          "什么",
+          "名字",
+          "？"
+        ]
+      },
+      {
+        "start": 64.13,
+        "end": 67.86,
+        "zh": "你是哪国人？",
+        "py": "Nǐ shì nǎ guó rén?",
+        "vi": "Bạn là người nước nào?",
+        "segs": [
+          "你",
+          "是",
+          "哪",
+          "国",
+          "人",
+          "？"
+        ]
+      },
+      {
+        "start": 68.93,
+        "end": 71.86,
+        "zh": "你住在哪里？",
+        "py": "Nǐ zhù zài nǎ lǐ?",
+        "vi": "Bạn sống ở đâu?",
+        "segs": [
+          "你",
+          "住",
+          "在",
+          "哪里",
+          "？"
+        ]
+      },
+      {
+        "start": 72.67,
+        "end": 78.5,
+        "zh": "最后一个问题，你做什么工作？",
+        "py": "Zuì hòu yī gè wèn tí, nǐ zuò shén me gōng zuò?",
+        "vi": "Câu hỏi cuối cùng, bạn làm nghề gì?",
+        "segs": [
+          "最后",
+          "一",
+          "个",
+          "问题",
+          "，",
+          "你",
+          "做",
+          "什么",
+          "工作",
+          "？"
+        ]
+      },
+      {
+        "start": 78.87,
+        "end": 85.9,
+        "zh": "我的爱好是看电影和做饭",
+        "py": "Wǒ de ài hào shì kàn diàn yǐng hé zuò fàn",
+        "vi": "Sở thích của mình là xem phim và nấu ăn.",
+        "segs": [
+          "我",
+          "的",
+          "爱好",
+          "是",
+          "看",
+          "电影",
+          "和",
+          "做饭"
+        ]
+      },
+      {
+        "start": 86.27,
+        "end": 90.17,
+        "zh": "我不喜欢看电视",
+        "py": "Wǒ bù xǐ huan kàn diàn shì",
+        "vi": "Mình không thích xem tivi.",
+        "segs": [
+          "我",
+          "不",
+          "喜欢",
+          "看",
+          "电视"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk1-vlog-p2",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · jiayouchinese · Phần 2/7",
+    "title": "Vlog chậm HSK 1 (Phần 2/7): Gia đình & tuổi tác",
+    "zhTitle": "超慢中文Vlog：HSK 1 词汇日常",
+    "summary": "Xem ảnh gia đình 3 người của Gia Gia, luyện hỏi số thành viên trong nhà, năm quen nhau và tuổi tác.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "QsIZAfU4ysw",
+      "url": "https://www.youtube.com/watch?v=QsIZAfU4ysw",
+      "embed": "https://www.youtube.com/embed/QsIZAfU4ysw?rel=0",
+      "partStart": 90.6,
+      "partEnd": 182.5,
+      "dur": 637
+    },
+    "lines": [
+      {
+        "start": 90.6,
+        "end": 94.87,
+        "zh": "我有时候看书",
+        "py": "Wǒ yǒu shí hou kàn shū",
+        "vi": "Thỉnh thoảng mình có đọc sách.",
+        "segs": [
+          "我",
+          "有时候",
+          "看",
+          "书"
+        ]
+      },
+      {
+        "start": 94.9,
+        "end": 98.7,
+        "zh": "我还很喜欢买东西",
+        "py": "Wǒ hái hěn xǐ huan mǎi dōng xi",
+        "vi": "Mình cũng rất thích đi mua sắm.",
+        "segs": [
+          "我",
+          "还",
+          "很",
+          "喜欢",
+          "买",
+          "东西"
+        ]
+      },
+      {
+        "start": 99.1,
+        "end": 104.8,
+        "zh": "我买了不少漂亮的衣服",
+        "py": "Wǒ mǎi le bù shǎo piào liang de yī fu",
+        "vi": "Mình đã mua không ít quần áo đẹp.",
+        "segs": [
+          "我",
+          "买",
+          "了",
+          "不少",
+          "漂亮",
+          "的",
+          "衣服"
+        ]
+      },
+      {
+        "start": 105.3,
+        "end": 112.27,
+        "zh": "但是这可不是一个好爱好",
+        "py": "Dàn shì zhè kě bu shì yī gè hǎo ài hào",
+        "vi": "Nhưng đây không phải là một sở thích tốt lắm đâu.",
+        "segs": [
+          "但是",
+          "这",
+          "可不是",
+          "一",
+          "个",
+          "好",
+          "爱好"
+        ]
+      },
+      {
+        "start": 113.13,
+        "end": 117.33,
+        "zh": "那你的爱好是什么呢？",
+        "py": "Nà nǐ de ài hào shì shén me ne?",
+        "vi": "Vậy sở thích của bạn là gì?",
+        "segs": [
+          "那",
+          "你",
+          "的",
+          "爱好",
+          "是",
+          "什么",
+          "呢",
+          "？"
+        ]
+      },
+      {
+        "start": 117.5,
+        "end": 122.53,
+        "zh": "看这里有一张照片",
+        "py": "Kàn zhè lǐ yǒu yī zhāng zhào piàn",
+        "vi": "Nhìn này, ở đây có một tấm ảnh.",
+        "segs": [
+          "看",
+          "这里",
+          "有",
+          "一",
+          "张",
+          "照片"
+        ]
+      },
+      {
+        "start": 122.9,
+        "end": 127.0,
+        "zh": "他们是我的家人",
+        "py": "Tā men shì wǒ de jiā rén",
+        "vi": "Họ là người nhà của mình.",
+        "segs": [
+          "他们",
+          "是",
+          "我",
+          "的",
+          "家人"
+        ]
+      },
+      {
+        "start": 127.67,
+        "end": 131.67,
+        "zh": "我家有三口人",
+        "py": "Wǒ jiā yǒu sān kǒu rén",
+        "vi": "Nhà mình có 3 người.",
+        "segs": [
+          "我",
+          "家",
+          "有",
+          "三",
+          "口",
+          "人"
+        ]
+      },
+      {
+        "start": 131.93,
+        "end": 139.26,
+        "zh": "我、我的丈夫和我的女儿",
+        "py": "Wǒ, wǒ de zhàng fu hé wǒ de nǚ ér",
+        "vi": "Mình, chồng mình và con gái mình.",
+        "segs": [
+          "我",
+          "、",
+          "我",
+          "的",
+          "丈夫",
+          "和",
+          "我",
+          "的",
+          "女儿"
+        ]
+      },
+      {
+        "start": 140.0,
+        "end": 147.13,
+        "zh": "我丈夫叫Simon，他是德国人",
+        "py": "Wǒ zhàng fu jiào Simon, tā shì dé guó rén",
+        "vi": "Chồng mình tên là Simon, anh ấy là người Đức.",
+        "segs": [
+          "我",
+          "丈夫",
+          "叫",
+          "S",
+          "i",
+          "m",
+          "o",
+          "n",
+          "，",
+          "他",
+          "是",
+          "德",
+          "国",
+          "人"
+        ]
+      },
+      {
+        "start": 147.8,
+        "end": 153.3,
+        "zh": "我们是2021年认识的",
+        "py": "Wǒ men shì 2021nián rèn shi de",
+        "vi": "Tụi mình quen nhau năm 2021.",
+        "segs": [
+          "我们",
+          "是",
+          "2",
+          "0",
+          "2",
+          "1",
+          "年",
+          "认识",
+          "的"
+        ]
+      },
+      {
+        "start": 153.9,
+        "end": 158.73,
+        "zh": "我们是在成都认识的",
+        "py": "Wǒ men shì zài chéng dōu rèn shi de",
+        "vi": "Tụi mình quen nhau ở Thành Đô.",
+        "segs": [
+          "我们",
+          "是",
+          "在",
+          "成",
+          "都",
+          "认识",
+          "的"
+        ]
+      },
+      {
+        "start": 159.83,
+        "end": 167.23,
+        "zh": "我的女儿叫Lina，她今年三岁了",
+        "py": "Wǒ de nǚ ér jiào Lina, tā jīn nián sān suì le",
+        "vi": "Con gái mình tên là Lina, năm nay bé 3 tuổi rồi.",
+        "segs": [
+          "我",
+          "的",
+          "女儿",
+          "叫",
+          "L",
+          "i",
+          "n",
+          "a",
+          "，",
+          "她",
+          "今年",
+          "三",
+          "岁",
+          "了"
+        ]
+      },
+      {
+        "start": 167.23,
+        "end": 172.0,
+        "zh": "那请问，你家有几口人？",
+        "py": "Nà qǐng wèn, nǐ jiā yǒu jǐ kǒu rén?",
+        "vi": "Vậy cho hỏi, nhà bạn có mấy người?",
+        "segs": [
+          "那",
+          "请问",
+          "，",
+          "你",
+          "家",
+          "有",
+          "几",
+          "口",
+          "人",
+          "？"
+        ]
+      },
+      {
+        "start": 172.47,
+        "end": 175.77,
+        "zh": "你今年多大了？",
+        "py": "Nǐ jīn nián duō dà le?",
+        "vi": "Năm nay bạn bao nhiêu tuổi rồi?",
+        "segs": [
+          "你",
+          "今年",
+          "多",
+          "大",
+          "了",
+          "？"
+        ]
+      },
+      {
+        "start": 176.0,
+        "end": 182.53,
+        "zh": "我的女儿会说德语和汉语",
+        "py": "Wǒ de nǚ ér huì shuō dé yǔ hé hàn yǔ",
+        "vi": "Con gái mình biết nói tiếng Đức và tiếng Trung.",
+        "segs": [
+          "我",
+          "的",
+          "女儿",
+          "会",
+          "说",
+          "德",
+          "语",
+          "和",
+          "汉语"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk1-vlog-p3",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · jiayouchinese · Phần 3/7",
+    "title": "Vlog chậm HSK 1 (Phần 3/7): Ngôn ngữ & đồ vật trên bàn",
+    "zhTitle": "超慢中文Vlog：HSK 1 词汇日常",
+    "summary": "Luyện nói về ngoại ngữ, vị trí ở nhà/công ty/trường mẫu giáo và tìm điện thoại trên bàn.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "QsIZAfU4ysw",
+      "url": "https://www.youtube.com/watch?v=QsIZAfU4ysw",
+      "embed": "https://www.youtube.com/embed/QsIZAfU4ysw?rel=0",
+      "partStart": 182.5,
+      "partEnd": 279.1,
+      "dur": 637
+    },
+    "lines": [
+      {
+        "start": 182.53,
+        "end": 187.63,
+        "zh": "但是她不会说英语",
+        "py": "Dàn shì tā bù huì shuō yīng yǔ",
+        "vi": "Nhưng bé chưa biết nói tiếng Anh.",
+        "segs": [
+          "但是",
+          "她",
+          "不",
+          "会",
+          "说",
+          "英语"
+        ]
+      },
+      {
+        "start": 188.1,
+        "end": 195.4,
+        "zh": "她也还不会读，也不会写",
+        "py": "Tā yě hái bù huì dú, yě bù huì xiě",
+        "vi": "Bé cũng chưa biết đọc, chưa biết viết.",
+        "segs": [
+          "她",
+          "也",
+          "还",
+          "不",
+          "会",
+          "读",
+          "，",
+          "也",
+          "不",
+          "会",
+          "写"
+        ]
+      },
+      {
+        "start": 196.5,
+        "end": 200.63,
+        "zh": "你会说什么语言？",
+        "py": "Nǐ huì shuō shén me yǔ yán?",
+        "vi": "Bạn biết nói những ngôn ngữ nào?",
+        "segs": [
+          "你",
+          "会",
+          "说",
+          "什么",
+          "语言",
+          "？"
+        ]
+      },
+      {
+        "start": 201.2,
+        "end": 207.53,
+        "zh": "你能读汉字和写汉字吗？",
+        "py": "Nǐ néng dú hàn zì hé xiě hàn zì ma?",
+        "vi": "Bạn có thể đọc và viết chữ Hán không?",
+        "segs": [
+          "你",
+          "能",
+          "读",
+          "汉字",
+          "和",
+          "写",
+          "汉字",
+          "吗",
+          "？"
+        ]
+      },
+      {
+        "start": 207.93,
+        "end": 213.7,
+        "zh": "你知道我现在在哪里吗？",
+        "py": "Nǐ zhī dào wǒ xiàn zài zài nǎ lǐ ma?",
+        "vi": "Bạn biết bây giờ mình đang ở đâu không?",
+        "segs": [
+          "你",
+          "知道",
+          "我",
+          "现在",
+          "在",
+          "哪里",
+          "吗",
+          "？"
+        ]
+      },
+      {
+        "start": 214.47,
+        "end": 219.94,
+        "zh": "对我现在在家里",
+        "py": "Duì wǒ xiàn zài zài jiā lǐ",
+        "vi": "Đúng rồi, bây giờ mình đang ở nhà.",
+        "segs": [
+          "对",
+          "我",
+          "现在",
+          "在家",
+          "里"
+        ]
+      },
+      {
+        "start": 221.13,
+        "end": 225.76,
+        "zh": "我丈夫不在家里",
+        "py": "Wǒ zhàng fu bù zài jiā lǐ",
+        "vi": "Chồng mình không có ở nhà.",
+        "segs": [
+          "我",
+          "丈夫",
+          "不",
+          "在家",
+          "里"
+        ]
+      },
+      {
+        "start": 226.13,
+        "end": 229.13,
+        "zh": "他在公司",
+        "py": "Tā zài gōng sī",
+        "vi": "Anh ấy đang ở công ty.",
+        "segs": [
+          "他",
+          "在",
+          "公司"
+        ]
+      },
+      {
+        "start": 229.13,
+        "end": 233.93,
+        "zh": "他在他的办公室工作",
+        "py": "Tā zài tā de bàn gōng shì gōng zuò",
+        "vi": "Anh ấy làm việc trong văn phòng của mình.",
+        "segs": [
+          "他",
+          "在",
+          "他",
+          "的",
+          "办公室",
+          "工作"
+        ]
+      },
+      {
+        "start": 234.3,
+        "end": 238.57,
+        "zh": "我的女儿在幼儿园",
+        "py": "Wǒ de nǚ ér zài yòu ér yuán",
+        "vi": "Con gái mình đang ở trường mẫu giáo.",
+        "segs": [
+          "我",
+          "的",
+          "女儿",
+          "在",
+          "幼儿园"
+        ]
+      },
+      {
+        "start": 239.03,
+        "end": 246.13,
+        "zh": "她不去学校，她还太小了",
+        "py": "Tā bù qù xué xiào, tā hái tài xiǎo le",
+        "vi": "Bé chưa đi học tiểu học, bé còn nhỏ quá.",
+        "segs": [
+          "她",
+          "不",
+          "去",
+          "学校",
+          "，",
+          "她",
+          "还",
+          "太",
+          "小",
+          "了"
+        ]
+      },
+      {
+        "start": 247.33,
+        "end": 252.5,
+        "zh": "我的手机在哪儿呢？",
+        "py": "Wǒ de shǒu jī zài nǎ r ne?",
+        "vi": "Điện thoại của mình đâu rồi nhỉ?",
+        "segs": [
+          "我",
+          "的",
+          "手机",
+          "在",
+          "哪儿",
+          "呢",
+          "？"
+        ]
+      },
+      {
+        "start": 255.2,
+        "end": 260.77,
+        "zh": "我的手机在桌子上",
+        "py": "Wǒ de shǒu jī zài zhuō zi shàng",
+        "vi": "Điện thoại của mình ở trên bàn.",
+        "segs": [
+          "我",
+          "的",
+          "手机",
+          "在",
+          "桌子",
+          "上"
+        ]
+      },
+      {
+        "start": 261.03,
+        "end": 268.9,
+        "zh": "现在我们看一下桌子上面有什么",
+        "py": "Xiàn zài wǒ men kàn yī xià zhuō zi shàng miàn yǒu shén me",
+        "vi": "Bây giờ chúng ta xem trên bàn có gì nhé.",
+        "segs": [
+          "现在",
+          "我们",
+          "看",
+          "一",
+          "下",
+          "桌子",
+          "上面",
+          "有",
+          "什么"
+        ]
+      },
+      {
+        "start": 269.67,
+        "end": 275.6,
+        "zh": "桌子上面有一个手机",
+        "py": "Zhuō zi shàng miàn yǒu yī gè shǒu jī",
+        "vi": "Trên bàn có một chiếc điện thoại,",
+        "segs": [
+          "桌子",
+          "上面",
+          "有",
+          "一",
+          "个",
+          "手机"
+        ]
+      },
+      {
+        "start": 276.47,
+        "end": 279.07,
+        "zh": "一个杯子",
+        "py": "Yī gè bēi zi",
+        "vi": "một cái cốc,",
+        "segs": [
+          "一",
+          "个",
+          "杯子"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk1-vlog-p4",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · jiayouchinese · Phần 4/7",
+    "title": "Vlog chậm HSK 1 (Phần 4/7): Phương vị & thời tiết hôm nay",
+    "zhTitle": "超慢中文Vlog：HSK 1 词汇日常",
+    "summary": "Phân biệt trên/dưới, trước/sau, trong/ngoài và miêu tả thời tiết mưa, nhiều mây, lạnh hay nóng.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "QsIZAfU4ysw",
+      "url": "https://www.youtube.com/watch?v=QsIZAfU4ysw",
+      "embed": "https://www.youtube.com/embed/QsIZAfU4ysw?rel=0",
+      "partStart": 279.5,
+      "partEnd": 373.8,
+      "dur": 637
+    },
+    "lines": [
+      {
+        "start": 279.53,
+        "end": 285.76,
+        "zh": "一台电脑和一本书",
+        "py": "Yī tái diàn nǎo hé yī běn shū",
+        "vi": "một chiếc máy tính và một quyển sách.",
+        "segs": [
+          "一",
+          "台",
+          "电脑",
+          "和",
+          "一",
+          "本",
+          "书"
+        ]
+      },
+      {
+        "start": 286.7,
+        "end": 290.87,
+        "zh": "这本书你认识吧?",
+        "py": "Zhè běn shū nǐ rèn shi ba?",
+        "vi": "Quyển sách này bạn biết đúng không?",
+        "segs": [
+          "这",
+          "本",
+          "书",
+          "你",
+          "认识",
+          "吧",
+          "?"
+        ]
+      },
+      {
+        "start": 290.87,
+        "end": 293.94,
+        "zh": "这本书多少钱？",
+        "py": "Zhè běn shū duō shǎo qián?",
+        "vi": "Quyển sách này bao nhiêu tiền?",
+        "segs": [
+          "这",
+          "本",
+          "书",
+          "多少",
+          "钱",
+          "？"
+        ]
+      },
+      {
+        "start": 293.94,
+        "end": 301.34,
+        "zh": "我看一下，这本书78块钱",
+        "py": "Wǒ kàn yī xià, zhè běn shū 78kuài qián",
+        "vi": "Để mình xem, quyển sách này 78 tệ.",
+        "segs": [
+          "我",
+          "看",
+          "一",
+          "下",
+          "，",
+          "这",
+          "本",
+          "书",
+          "7",
+          "8",
+          "块",
+          "钱"
+        ]
+      },
+      {
+        "start": 302.7,
+        "end": 306.67,
+        "zh": "我的鞋子在哪呢?",
+        "py": "Wǒ de xié zi zài nǎ ne?",
+        "vi": "Giày của mình ở đâu nhỉ?",
+        "segs": [
+          "我",
+          "的",
+          "鞋",
+          "子",
+          "在",
+          "哪",
+          "呢",
+          "?"
+        ]
+      },
+      {
+        "start": 308.83,
+        "end": 315.26,
+        "zh": "我的鞋子在桌子下面",
+        "py": "Wǒ de xié zi zài zhuō zi xià miàn",
+        "vi": "Giày của mình ở dưới bàn.",
+        "segs": [
+          "我",
+          "的",
+          "鞋",
+          "子",
+          "在",
+          "桌子",
+          "下面"
+        ]
+      },
+      {
+        "start": 315.93,
+        "end": 321.4,
+        "zh": "这是上面，这是下面",
+        "py": "Zhè shì shàng miàn, zhè shì xià miàn",
+        "vi": "Đây là bên trên, đây là bên dưới.",
+        "segs": [
+          "这",
+          "是",
+          "上面",
+          "，",
+          "这",
+          "是",
+          "下面"
+        ]
+      },
+      {
+        "start": 322.6,
+        "end": 327.43,
+        "zh": "我在桌子前面",
+        "py": "Wǒ zài zhuō zi qián miàn",
+        "vi": "Mình đang ở phía trước bàn.",
+        "segs": [
+          "我",
+          "在",
+          "桌子",
+          "前面"
+        ]
+      },
+      {
+        "start": 329.27,
+        "end": 334.4,
+        "zh": "我在椅子后面",
+        "py": "Wǒ zài yǐ zi hòu mian",
+        "vi": "Mình đang ở phía sau ghế.",
+        "segs": [
+          "我",
+          "在",
+          "椅子",
+          "后面"
+        ]
+      },
+      {
+        "start": 335.83,
+        "end": 341.53,
+        "zh": "这是里面，那是外面",
+        "py": "Zhè shì lǐ miàn, nà shì wài miàn",
+        "vi": "Đây là bên trong, kia là bên ngoài.",
+        "segs": [
+          "这",
+          "是",
+          "里面",
+          "，",
+          "那",
+          "是",
+          "外面"
+        ]
+      },
+      {
+        "start": 342.13,
+        "end": 345.46,
+        "zh": "现在我在外面",
+        "py": "Xiàn zài wǒ zài wài miàn",
+        "vi": "Bây giờ mình đang ở bên ngoài.",
+        "segs": [
+          "现在",
+          "我",
+          "在",
+          "外面"
+        ]
+      },
+      {
+        "start": 347.43,
+        "end": 353.03,
+        "zh": "看今天天气不太好",
+        "py": "Kàn jīn tiān tiān qì bù tài hǎo",
+        "vi": "Xem này, hôm nay thời tiết không đẹp lắm.",
+        "segs": [
+          "看",
+          "今天",
+          "天气",
+          "不太",
+          "好"
+        ]
+      },
+      {
+        "start": 353.4,
+        "end": 359.43,
+        "zh": "早上下了雨，现在很多云",
+        "py": "Zǎo shang xià le yǔ, xiàn zài hěn duō yún",
+        "vi": "Buổi sáng đã có mưa, giờ trời nhiều mây.",
+        "segs": [
+          "早上",
+          "下",
+          "了",
+          "雨",
+          "，",
+          "现在",
+          "很",
+          "多云"
+        ]
+      },
+      {
+        "start": 359.73,
+        "end": 363.76,
+        "zh": "今天天气有点冷",
+        "py": "Jīn tiān tiān qì yǒu diǎn lěng",
+        "vi": "Hôm nay trời hơi lạnh.",
+        "segs": [
+          "今天",
+          "天气",
+          "有",
+          "点",
+          "冷"
+        ]
+      },
+      {
+        "start": 364.27,
+        "end": 368.87,
+        "zh": "我不喜欢冷的天气",
+        "py": "Wǒ bù xǐ huan lěng de tiān qì",
+        "vi": "Mình không thích thời tiết lạnh.",
+        "segs": [
+          "我",
+          "不",
+          "喜欢",
+          "冷",
+          "的",
+          "天气"
+        ]
+      },
+      {
+        "start": 369.13,
+        "end": 373.8,
+        "zh": "我喜欢热的天气",
+        "py": "Wǒ xǐ huan rè de tiān qì",
+        "vi": "Mình thích thời tiết nóng.",
+        "segs": [
+          "我",
+          "喜欢",
+          "热",
+          "的",
+          "天气"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk1-vlog-p5",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · jiayouchinese · Phần 5/7",
+    "title": "Vlog chậm HSK 1 (Phần 5/7): Đồ uống, nấu ăn & hoa quả",
+    "zhTitle": "超慢中文Vlog：HSK 1 词汇日常",
+    "summary": "Hội thoại ngắn về cà phê, trà, cơm, mì sợi và thói quen nấu món Trung mỗi ngày.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "QsIZAfU4ysw",
+      "url": "https://www.youtube.com/watch?v=QsIZAfU4ysw",
+      "embed": "https://www.youtube.com/embed/QsIZAfU4ysw?rel=0",
+      "partStart": 374.5,
+      "partEnd": 479.6,
+      "dur": 637
+    },
+    "lines": [
+      {
+        "start": 374.5,
+        "end": 378.47,
+        "zh": "你那里天气怎么样?",
+        "py": "Nǐ nà li tiān qì zěn me yàng?",
+        "vi": "Thời tiết chỗ bạn thế nào?",
+        "segs": [
+          "你",
+          "那里",
+          "天气",
+          "怎么样",
+          "?"
+        ]
+      },
+      {
+        "start": 379.27,
+        "end": 385.33,
+        "zh": "我要进去了，我有点儿口渴",
+        "py": "Wǒ yào jìn qù le, wǒ yǒu diǎn r kǒu kě",
+        "vi": "Mình vào trong thôi, mình hơi khát nước rồi.",
+        "segs": [
+          "我",
+          "要",
+          "进去",
+          "了",
+          "，",
+          "我",
+          "有点儿",
+          "口",
+          "渴"
+        ]
+      },
+      {
+        "start": 385.33,
+        "end": 387.9,
+        "zh": "我要喝水",
+        "py": "Wǒ yào hē shuǐ",
+        "vi": "Mình muốn uống nước.",
+        "segs": [
+          "我",
+          "要",
+          "喝",
+          "水"
+        ]
+      },
+      {
+        "start": 391.33,
+        "end": 395.46,
+        "zh": "我喜欢喝咖啡",
+        "py": "Wǒ xǐ huan hē kā fēi",
+        "vi": "Mình thích uống cà phê.",
+        "segs": [
+          "我",
+          "喜欢",
+          "喝",
+          "咖啡"
+        ]
+      },
+      {
+        "start": 395.63,
+        "end": 401.2,
+        "zh": "但是我丈夫喜欢喝茶",
+        "py": "Dàn shì wǒ zhàng fu xǐ huan hē chá",
+        "vi": "Nhưng chồng mình thích uống trà.",
+        "segs": [
+          "但是",
+          "我",
+          "丈夫",
+          "喜欢",
+          "喝",
+          "茶"
+        ]
+      },
+      {
+        "start": 401.93,
+        "end": 407.9,
+        "zh": "你喜欢喝咖啡还是喝茶呢？",
+        "py": "Nǐ xǐ huan hē kā fēi hái shi hē chá ne?",
+        "vi": "Bạn thích uống cà phê hay uống trà?",
+        "segs": [
+          "你",
+          "喜欢",
+          "喝",
+          "咖啡",
+          "还是",
+          "喝",
+          "茶",
+          "呢",
+          "？"
+        ]
+      },
+      {
+        "start": 408.4,
+        "end": 412.67,
+        "zh": "我每天都要做饭",
+        "py": "Wǒ měi tiān dōu yào zuò fàn",
+        "vi": "Ngày nào mình cũng phải nấu cơm.",
+        "segs": [
+          "我",
+          "每",
+          "天",
+          "都",
+          "要",
+          "做饭"
+        ]
+      },
+      {
+        "start": 412.87,
+        "end": 416.07,
+        "zh": "我喜欢做中餐",
+        "py": "Wǒ xǐ huan zuò zhōng cān",
+        "vi": "Mình thích nấu món Trung.",
+        "segs": [
+          "我",
+          "喜欢",
+          "做",
+          "中餐"
+        ]
+      },
+      {
+        "start": 416.7,
+        "end": 421.33,
+        "zh": "中餐就是中国菜的意思",
+        "py": "Zhōng cān jiù shì zhōng guó cài de yì si",
+        "vi": "中餐 có nghĩa là món ăn Trung Quốc.",
+        "segs": [
+          "中餐",
+          "就是",
+          "中国",
+          "菜",
+          "的",
+          "意思"
+        ]
+      },
+      {
+        "start": 421.63,
+        "end": 425.73,
+        "zh": "我喜欢吃米饭",
+        "py": "Wǒ xǐ huan chī mǐ fàn",
+        "vi": "Mình thích ăn cơm.",
+        "segs": [
+          "我",
+          "喜欢",
+          "吃",
+          "米饭"
+        ]
+      },
+      {
+        "start": 426.1,
+        "end": 431.77,
+        "zh": "但是我更喜欢吃面条",
+        "py": "Dàn shì wǒ gèng xǐ huan chī miàn tiáo",
+        "vi": "Nhưng mình thích ăn mì hơn.",
+        "segs": [
+          "但是",
+          "我",
+          "更",
+          "喜欢",
+          "吃",
+          "面",
+          "条"
+        ]
+      },
+      {
+        "start": 433.07,
+        "end": 436.47,
+        "zh": "你喜欢吃什么呢？",
+        "py": "Nǐ xǐ huan chī shén me ne?",
+        "vi": "Bạn thích ăn gì?",
+        "segs": [
+          "你",
+          "喜欢",
+          "吃",
+          "什么",
+          "呢",
+          "？"
+        ]
+      },
+      {
+        "start": 437.0,
+        "end": 440.17,
+        "zh": "你每天做饭吗？",
+        "py": "Nǐ měi tiān zuò fàn ma?",
+        "vi": "Bạn có nấu ăn mỗi ngày không?",
+        "segs": [
+          "你",
+          "每",
+          "天",
+          "做饭",
+          "吗",
+          "？"
+        ]
+      },
+      {
+        "start": 441.47,
+        "end": 444.87,
+        "zh": "现在我要做一杯咖啡",
+        "py": "Xiàn zài wǒ yào zuò yī bēi kā fēi",
+        "vi": "Bây giờ mình đi pha một ly cà phê.",
+        "segs": [
+          "现在",
+          "我",
+          "要",
+          "做",
+          "一",
+          "杯",
+          "咖啡"
+        ]
+      },
+      {
+        "start": 471.03,
+        "end": 474.43,
+        "zh": "我做了一杯咖啡",
+        "py": "Wǒ zuò le yī bēi kā fēi",
+        "vi": "Mình pha xong một ly cà phê rồi,",
+        "segs": [
+          "我",
+          "做",
+          "了",
+          "一",
+          "杯",
+          "咖啡"
+        ]
+      },
+      {
+        "start": 474.93,
+        "end": 479.56,
+        "zh": "还准备了一点水果",
+        "py": "Hái zhǔn bèi le yī diǎn shuǐ guǒ",
+        "vi": "và chuẩn bị thêm một ít hoa quả nữa.",
+        "segs": [
+          "还",
+          "准备",
+          "了",
+          "一",
+          "点",
+          "水果"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk1-vlog-p6",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · jiayouchinese · Phần 6/7",
+    "title": "Vlog chậm HSK 1 (Phần 6/7): Giờ giấc, ngày tháng & đi khám",
+    "zhTitle": "超慢中文Vlog：HSK 1 词汇日常",
+    "summary": "Luyện nói giờ, ngày/tháng/thứ, gọi điện hẹn bác sĩ và kế hoạch đi siêu thị.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "QsIZAfU4ysw",
+      "url": "https://www.youtube.com/watch?v=QsIZAfU4ysw",
+      "embed": "https://www.youtube.com/embed/QsIZAfU4ysw?rel=0",
+      "partStart": 480.2,
+      "partEnd": 561.0,
+      "dur": 637
+    },
+    "lines": [
+      {
+        "start": 480.2,
+        "end": 485.7,
+        "zh": "现在我要学习德语",
+        "py": "Xiàn zài wǒ yào xué xí dé yǔ",
+        "vi": "Bây giờ mình sẽ học tiếng Đức.",
+        "segs": [
+          "现在",
+          "我",
+          "要",
+          "学习",
+          "德",
+          "语"
+        ]
+      },
+      {
+        "start": 488.03,
+        "end": 494.1,
+        "zh": "我打开书，我写字",
+        "py": "Wǒ dǎ kāi shū, wǒ xiě zì",
+        "vi": "Mình mở sách ra, mình tập viết chữ.",
+        "segs": [
+          "我",
+          "打开",
+          "书",
+          "，",
+          "我",
+          "写",
+          "字"
+        ]
+      },
+      {
+        "start": 499.9,
+        "end": 504.6,
+        "zh": "我不是一个好学生",
+        "py": "Wǒ bù shì yī gè hào xué shēng",
+        "vi": "Mình không phải một học sinh giỏi đâu.",
+        "segs": [
+          "我",
+          "不",
+          "是",
+          "一",
+          "个",
+          "好学",
+          "生"
+        ]
+      },
+      {
+        "start": 505.1,
+        "end": 511.1,
+        "zh": "我学习的时候总是想睡觉",
+        "py": "Wǒ xué xí de shí hou zǒng shì xiǎng shuì jiào",
+        "vi": "Mỗi lúc học mình lúc nào cũng buồn ngủ.",
+        "segs": [
+          "我",
+          "学习",
+          "的",
+          "时候",
+          "总是",
+          "想",
+          "睡觉"
+        ]
+      },
+      {
+        "start": 511.43,
+        "end": 516.26,
+        "zh": "我看一下现在几点了",
+        "py": "Wǒ kàn yī xià xiàn zài jǐ diǎn le",
+        "vi": "Để mình xem bây giờ mấy giờ rồi.",
+        "segs": [
+          "我",
+          "看",
+          "一",
+          "下",
+          "现在",
+          "几",
+          "点",
+          "了"
+        ]
+      },
+      {
+        "start": 518.23,
+        "end": 522.5,
+        "zh": "现在是下午两点",
+        "py": "Xiàn zài shì xià wǔ liǎng diǎn",
+        "vi": "Bây giờ là 2 giờ chiều.",
+        "segs": [
+          "现在",
+          "是",
+          "下午",
+          "两",
+          "点"
+        ]
+      },
+      {
+        "start": 523.0,
+        "end": 530.5,
+        "zh": "今天是9月25号星期五",
+        "py": "Jīn tiān shì 9yuè 25hào xīng qī wǔ",
+        "vi": "Hôm nay là thứ Sáu, ngày 25 tháng 9.",
+        "segs": [
+          "今天",
+          "是",
+          "9",
+          "月",
+          "2",
+          "5",
+          "号",
+          "星期",
+          "五"
+        ]
+      },
+      {
+        "start": 531.4,
+        "end": 537.53,
+        "zh": "昨天我和医生打了电话",
+        "py": "Zuó tiān wǒ hé yī shēng dǎ le diàn huà",
+        "vi": "Hôm qua mình đã gọi điện cho bác sĩ.",
+        "segs": [
+          "昨天",
+          "我",
+          "和",
+          "医生",
+          "打",
+          "了",
+          "电话"
+        ]
+      },
+      {
+        "start": 537.53,
+        "end": 540.06,
+        "zh": "我们约好了",
+        "py": "Wǒ men yuē hǎo le",
+        "vi": "Tụi mình đã hẹn xong rồi.",
+        "segs": [
+          "我们",
+          "约",
+          "好",
+          "了"
+        ]
+      },
+      {
+        "start": 540.07,
+        "end": 547.6,
+        "zh": "今天下午两点半我去看医生",
+        "py": "Jīn tiān xià wǔ liǎng diǎn bàn wǒ qù kàn yī shēng",
+        "vi": "2 giờ rưỡi chiều nay mình đi khám bác sĩ,",
+        "segs": [
+          "今天",
+          "下午",
+          "两",
+          "点",
+          "半",
+          "我",
+          "去",
+          "看",
+          "医生"
+        ]
+      },
+      {
+        "start": 548.23,
+        "end": 553.43,
+        "zh": "因为我的身体不太好",
+        "py": "Yīn wèi wǒ de shēn tǐ bù tài hǎo",
+        "vi": "vì sức khỏe của mình không tốt lắm.",
+        "segs": [
+          "因为",
+          "我",
+          "的",
+          "身体",
+          "不太",
+          "好"
+        ]
+      },
+      {
+        "start": 553.43,
+        "end": 560.96,
+        "zh": "然后我要去超市买点儿东西",
+        "py": "Rán hòu wǒ yào qù chāo shì mǎi diǎn ér dōng xi",
+        "vi": "Sau đó mình sẽ đi siêu thị mua một ít đồ.",
+        "segs": [
+          "然后",
+          "我",
+          "要",
+          "去",
+          "超市",
+          "买",
+          "点",
+          "儿",
+          "东西"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk1-vlog-p7",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · jiayouchinese · Phần 7/7",
+    "title": "Vlog chậm HSK 1 (Phần 7/7): Đi siêu thị & phương tiện",
+    "zhTitle": "超慢中文Vlog：HSK 1 词汇日常",
+    "summary": "So sánh cửa hàng nhỏ với siêu thị, đi bộ hay bắt xe và lời chào kết video.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "QsIZAfU4ysw",
+      "url": "https://www.youtube.com/watch?v=QsIZAfU4ysw",
+      "embed": "https://www.youtube.com/embed/QsIZAfU4ysw?rel=0",
+      "partStart": 561.2,
+      "partEnd": 635.7,
+      "dur": 637
+    },
+    "lines": [
+      {
+        "start": 561.2,
+        "end": 566.87,
+        "zh": "蔬菜、水果、米等等",
+        "py": "Shū cài, shuǐ guǒ, mǐ děng děng",
+        "vi": "Rau củ, trái cây, gạo, vân vân.",
+        "segs": [
+          "蔬菜",
+          "、",
+          "水果",
+          "、",
+          "米",
+          "等",
+          "等"
+        ]
+      },
+      {
+        "start": 567.23,
+        "end": 573.43,
+        "zh": "我不去商店，我去超市",
+        "py": "Wǒ bù qù shāng diàn, wǒ qù chāo shì",
+        "vi": "Mình không đi cửa hàng nhỏ, mình đi siêu thị.",
+        "segs": [
+          "我",
+          "不",
+          "去",
+          "商店",
+          "，",
+          "我",
+          "去",
+          "超市"
+        ]
+      },
+      {
+        "start": 573.93,
+        "end": 578.43,
+        "zh": "商店没有很多东西",
+        "py": "Shāng diàn méi yǒu hěn duō dōng xi",
+        "vi": "Cửa hàng nhỏ không có nhiều đồ.",
+        "segs": [
+          "商店",
+          "没有",
+          "很",
+          "多",
+          "东西"
+        ]
+      },
+      {
+        "start": 578.43,
+        "end": 582.86,
+        "zh": "超市有很多东西",
+        "py": "Chāo shì yǒu hěn duō dōng xi",
+        "vi": "Siêu thị có rất nhiều đồ.",
+        "segs": [
+          "超市",
+          "有",
+          "很",
+          "多",
+          "东西"
+        ]
+      },
+      {
+        "start": 583.7,
+        "end": 588.53,
+        "zh": "我走路去超市",
+        "py": "Wǒ zǒu lù qù chāo shì",
+        "vi": "Mình đi bộ tới siêu thị.",
+        "segs": [
+          "我",
+          "走路",
+          "去",
+          "超市"
+        ]
+      },
+      {
+        "start": 588.53,
+        "end": 592.46,
+        "zh": "我不开车",
+        "py": "Wǒ bù kāi chē",
+        "vi": "Mình không lái xe.",
+        "segs": [
+          "我",
+          "不",
+          "开车"
+        ]
+      },
+      {
+        "start": 592.47,
+        "end": 597.27,
+        "zh": "我也不坐出租车",
+        "py": "Wǒ yě bù zuò chū zū chē",
+        "vi": "Mình cũng không đi taxi.",
+        "segs": [
+          "我",
+          "也",
+          "不",
+          "坐",
+          "出租车"
+        ]
+      },
+      {
+        "start": 597.27,
+        "end": 604.26,
+        "zh": "不坐公交车，因为超市很近",
+        "py": "Bù zuò gōng jiāo chē, yīn wèi chāo shì hěn jìn",
+        "vi": "Không đi xe buýt, vì siêu thị rất gần.",
+        "segs": [
+          "不",
+          "坐",
+          "公交车",
+          "，",
+          "因为",
+          "超市",
+          "很",
+          "近"
+        ]
+      },
+      {
+        "start": 604.43,
+        "end": 610.43,
+        "zh": "那么我要准备出门了",
+        "py": "Nà me wǒ yào zhǔn bèi chū mén le",
+        "vi": "Vậy mình chuẩn bị ra ngoài đây.",
+        "segs": [
+          "那么",
+          "我",
+          "要",
+          "准备",
+          "出门",
+          "了"
+        ]
+      },
+      {
+        "start": 610.93,
+        "end": 615.93,
+        "zh": "我穿好了衣服",
+        "py": "Wǒ chuān hǎo le yī fu",
+        "vi": "Mình mặc xong áo quần rồi.",
+        "segs": [
+          "我",
+          "穿",
+          "好",
+          "了",
+          "衣服"
+        ]
+      },
+      {
+        "start": 617.53,
+        "end": 623.03,
+        "zh": "那我们下个视频再见",
+        "py": "Nà wǒ men xià gè shì pín zài jiàn",
+        "vi": "Vậy chúng ta hẹn gặp lại ở video sau nhé.",
+        "segs": [
+          "那",
+          "我们",
+          "下",
+          "个",
+          "视频",
+          "再见"
+        ]
+      },
+      {
+        "start": 623.03,
+        "end": 628.56,
+        "zh": "希望我没有忘记什么词汇",
+        "py": "Xī wàng wǒ méi yǒu wàng jì shén me cí huì",
+        "vi": "Hy vọng mình không quên từ vựng nào.",
+        "segs": [
+          "希望",
+          "我",
+          "没有",
+          "忘记",
+          "什么",
+          "词汇"
+        ]
+      },
+      {
+        "start": 629.07,
+        "end": 635.7,
+        "zh": "再见！谢谢你观看我的视频，爱你 ❤️",
+        "py": "Zài jiàn! xiè xie nǐ guān kàn wǒ de shì pín, ài nǐ ❤️",
+        "vi": "Tạm biệt! Cảm ơn bạn đã xem video của mình!",
+        "segs": [
+          "再见",
+          "！",
+          "谢谢",
+          "你",
+          "观看",
+          "我",
+          "的",
+          "视频",
+          "，",
+          "爱",
+          "你",
+          " ",
+          "❤",
+          "️"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk1-daily-p1",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "daily",
+    "topic": "youtube",
+    "src": "YouTube · Chinese Daily Podcast · Phần 1/4",
+    "title": "Một ngày của tôi (Phần 1/4): Chào hỏi & mở đầu buổi trò chuyện",
+    "zhTitle": "我的一天 · HSK 1–2 日常对话",
+    "summary": "Lý Minh và Vương Vũ chào nhau, hỏi thăm tâm trạng và mở đầu chủ đề một ngày bình thường.",
+    "mins": 1,
+    "video": {
+      "kind": "yt",
+      "id": "MYQrQvbR8Vk",
+      "url": "https://www.youtube.com/watch?v=MYQrQvbR8Vk",
+      "embed": "https://www.youtube.com/embed/MYQrQvbR8Vk?rel=0",
+      "partStart": 6.0,
+      "partEnd": 59.1,
+      "dur": 547
+    },
+    "lines": [
+      {
+        "start": 6.0,
+        "end": 10.63,
+        "zh": "大家好！欢迎收听新一期的《每天中文》。我是李明。",
+        "py": "Dà jiā hǎo! huān yíng shōu tīng xīn yī qī de 《měi tiān zhōng wén 》. wǒ shì lǐ míng.",
+        "vi": "Chào mọi người! Chào mừng đến với số mới của \"Tiếng Trung mỗi ngày\". Mình là Lý Minh.",
+        "segs": [
+          "大家",
+          "好",
+          "！",
+          "欢迎",
+          "收听",
+          "新",
+          "一",
+          "期",
+          "的",
+          "《",
+          "每",
+          "天",
+          "中文",
+          "》",
+          "。",
+          "我",
+          "是",
+          "李",
+          "明",
+          "。"
+        ]
+      },
+      {
+        "start": 11.27,
+        "end": 14.87,
+        "zh": "大家好！我是王雨。很高兴又和大家见面了！",
+        "py": "Dà jiā hǎo! wǒ shì wáng yǔ. hěn gāo xìng yòu hé dà jiā jiàn miàn le!",
+        "vi": "Chào mọi người! Mình là Vương Vũ. Rất vui lại được gặp mọi người!",
+        "segs": [
+          "大家",
+          "好",
+          "！",
+          "我",
+          "是",
+          "王",
+          "雨",
+          "。",
+          "很",
+          "高兴",
+          "又",
+          "和",
+          "大家",
+          "见面",
+          "了",
+          "！"
+        ]
+      },
+      {
+        "start": 15.43,
+        "end": 16.43,
+        "zh": "王雨，你好！",
+        "py": "Wáng yǔ, nǐ hǎo!",
+        "vi": "Chào Vương Vũ!",
+        "segs": [
+          "王",
+          "雨",
+          "，",
+          "你",
+          "好",
+          "！"
+        ]
+      },
+      {
+        "start": 16.93,
+        "end": 17.93,
+        "zh": "李明，你好！",
+        "py": "Lǐ míng, nǐ hǎo!",
+        "vi": "Chào Lý Minh!",
+        "segs": [
+          "李",
+          "明",
+          "，",
+          "你",
+          "好",
+          "！"
+        ]
+      },
+      {
+        "start": 18.3,
+        "end": 20.83,
+        "zh": "你今天看起来很高兴，有什么好事吗？",
+        "py": "Nǐ jīn tiān kàn qǐ lai hěn gāo xìng, yǒu shén me hǎo shì ma?",
+        "vi": "Hôm nay trông bạn vui lắm, có chuyện gì tốt à?",
+        "segs": [
+          "你",
+          "今天",
+          "看起来",
+          "很",
+          "高兴",
+          "，",
+          "有",
+          "什么",
+          "好事",
+          "吗",
+          "？"
+        ]
+      },
+      {
+        "start": 21.43,
+        "end": 23.23,
+        "zh": "哈哈，没什么特别的。",
+        "py": "Hā hā, méi shén me tè bié de.",
+        "vi": "Haha, không có gì đặc biệt đâu.",
+        "segs": [
+          "哈哈",
+          "，",
+          "没什么",
+          "特别",
+          "的",
+          "。"
+        ]
+      },
+      {
+        "start": 23.23,
+        "end": 26.16,
+        "zh": "就是今天工作很顺利，所以心情不错。",
+        "py": "Jiù shì jīn tiān gōng zuò hěn shùn lì, suǒ yǐ xīn qíng bù cuò.",
+        "vi": "Chỉ là hôm nay công việc suôn sẻ nên tâm trạng khá tốt.",
+        "segs": [
+          "就是",
+          "今天",
+          "工作",
+          "很",
+          "顺利",
+          "，",
+          "所以",
+          "心情",
+          "不错",
+          "。"
+        ]
+      },
+      {
+        "start": 26.33,
+        "end": 28.36,
+        "zh": "你呢？今天过得怎么样？",
+        "py": "Nǐ ne? jīn tiān guò dé zěn me yàng?",
+        "vi": "Còn bạn? Hôm nay thế nào?",
+        "segs": [
+          "你",
+          "呢",
+          "？",
+          "今天",
+          "过",
+          "得",
+          "怎么样",
+          "？"
+        ]
+      },
+      {
+        "start": 29.03,
+        "end": 32.26,
+        "zh": "我今天非常忙，感觉时间过得特别快。",
+        "py": "Wǒ jīn tiān fēi cháng máng, gǎn jué shí jiān guò dé tè bié kuài.",
+        "vi": "Hôm nay mình rất bận, cảm giác thời gian trôi cực nhanh.",
+        "segs": [
+          "我",
+          "今天",
+          "非常",
+          "忙",
+          "，",
+          "感觉",
+          "时间",
+          "过",
+          "得",
+          "特别",
+          "快",
+          "。"
+        ]
+      },
+      {
+        "start": 32.27,
+        "end": 37.94,
+        "zh": "我早上出门的时候天还没很亮，晚上下班回家天已经黑了。",
+        "py": "Wǒ zǎo shang chū mén de shí hou tiān hái méi hěn liàng, wǎn shang xià bān huí jiā tiān yǐ jīng hēi le.",
+        "vi": "Sáng lúc ra khỏi nhà trời chưa sáng hẳn, tối tan làm về trời đã tối rồi.",
+        "segs": [
+          "我",
+          "早上",
+          "出门",
+          "的",
+          "时候",
+          "天",
+          "还",
+          "没",
+          "很",
+          "亮",
+          "，",
+          "晚上",
+          "下班",
+          "回家",
+          "天",
+          "已经",
+          "黑",
+          "了",
+          "。"
+        ]
+      },
+      {
+        "start": 38.2,
+        "end": 41.03,
+        "zh": "是啊，很多人的一天都是这样的。",
+        "py": "Shì a, hěn duō rén de yī tiān dōu shì zhè yàng de.",
+        "vi": "Đúng vậy, một ngày của nhiều người đều như thế.",
+        "segs": [
+          "是",
+          "啊",
+          "，",
+          "很",
+          "多",
+          "人",
+          "的",
+          "一",
+          "天",
+          "都",
+          "是",
+          "这样",
+          "的",
+          "。"
+        ]
+      },
+      {
+        "start": 41.2,
+        "end": 47.0,
+        "zh": "这让我想到，我们每天都在说“今天很忙”或者“今天很累”，",
+        "py": "Zhè ràng wǒ xiǎng dào, wǒ men měi tiān dōu zài shuō “jīn tiān hěn máng ”huò zhě “jīn tiān hěn lèi ”,",
+        "vi": "Điều này khiến mình nghĩ, ngày nào tụi mình cũng nói \"hôm nay bận quá\" hay \"mệt quá\",",
+        "segs": [
+          "这",
+          "让",
+          "我",
+          "想到",
+          "，",
+          "我们",
+          "每",
+          "天",
+          "都",
+          "在",
+          "说",
+          "“",
+          "今天",
+          "很",
+          "忙",
+          "”",
+          "或者",
+          "“",
+          "今天",
+          "很",
+          "累",
+          "”",
+          "，"
+        ]
+      },
+      {
+        "start": 47.27,
+        "end": 50.64,
+        "zh": "但是我们的一天具体是什么样的呢？",
+        "py": "Dàn shì wǒ men de yī tiān jù tǐ shì shén me yàng de ne?",
+        "vi": "nhưng cụ thể một ngày của tụi mình diễn ra thế nào nhỉ?",
+        "segs": [
+          "但是",
+          "我们",
+          "的",
+          "一",
+          "天",
+          "具体",
+          "是",
+          "什么样",
+          "的",
+          "呢",
+          "？"
+        ]
+      },
+      {
+        "start": 50.83,
+        "end": 53.5,
+        "zh": "我们的听众朋友们可能也很好奇。",
+        "py": "Wǒ men de tīng zhòng péng you men kě néng yě hěn hào qí.",
+        "vi": "Có thể các bạn thính giả cũng rất tò mò đấy.",
+        "segs": [
+          "我们",
+          "的",
+          "听众",
+          "朋友",
+          "们",
+          "可能",
+          "也",
+          "很",
+          "好奇",
+          "。"
+        ]
+      },
+      {
+        "start": 53.67,
+        "end": 55.7,
+        "zh": "嗯，这个主意不错！",
+        "py": "èn, zhè gè zhǔ yi bù cuò!",
+        "vi": "Ừm, ý tưởng này hay lắm!",
+        "segs": [
+          "嗯",
+          "，",
+          "这",
+          "个",
+          "主意",
+          "不错",
+          "！"
+        ]
+      },
+      {
+        "start": 55.9,
+        "end": 59.1,
+        "zh": "我们今天就来聊一聊“我的一天”吧！",
+        "py": "Wǒ men jīn tiān jiù lái liáo yī liáo “wǒ de yī tiān ”ba!",
+        "vi": "Hôm nay chúng ta cùng trò chuyện về chủ đề \"Một ngày của tôi\" nhé!",
+        "segs": [
+          "我们",
+          "今天",
+          "就",
+          "来",
+          "聊",
+          "一",
+          "聊",
+          "“",
+          "我",
+          "的",
+          "一",
+          "天",
+          "”",
+          "吧",
+          "！"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk1-daily-p2",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "daily",
+    "topic": "youtube",
+    "src": "YouTube · Chinese Daily Podcast · Phần 2/4",
+    "title": "Một ngày của tôi (Phần 2/4): Thức dậy sớm hay ngủ nướng?",
+    "zhTitle": "我的一天 · HSK 1–2 日常对话",
+    "summary": "Thói quen buổi sáng: giờ thức dậy, rửa mặt đánh răng, ăn sáng vội và tập thể dục.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "MYQrQvbR8Vk",
+      "url": "https://www.youtube.com/watch?v=MYQrQvbR8Vk",
+      "embed": "https://www.youtube.com/embed/MYQrQvbR8Vk?rel=0",
+      "partStart": 59.1,
+      "partEnd": 141.5,
+      "dur": 547
+    },
+    "lines": [
+      {
+        "start": 59.13,
+        "end": 63.5,
+        "zh": "我们可以分享一下，我们普通的一天是怎么过的。",
+        "py": "Wǒ men kě yǐ fēn xiǎng yī xià, wǒ men pǔ tōng de yī tiān shì zěn me guò de.",
+        "vi": "Chúng ta có thể chia sẻ một ngày bình thường của mình trôi qua ra sao.",
+        "segs": [
+          "我们",
+          "可以",
+          "分享",
+          "一",
+          "下",
+          "，",
+          "我们",
+          "普通",
+          "的",
+          "一",
+          "天",
+          "是",
+          "怎么",
+          "过",
+          "的",
+          "。"
+        ]
+      },
+      {
+        "start": 63.5,
+        "end": 70.33,
+        "zh": "好的，没问题。这样大家也可以学习一些关于日常生活的中文词语和句子。",
+        "py": "Hǎo de, méi wèn tí. zhè yàng dà jiā yě kě yǐ xué xí yī xiē guān yú rì cháng shēng huó de zhōng wén cí yǔ hé jù zi.",
+        "vi": "Được, không vấn đề gì. Như vậy mọi người cũng học được từ và câu giao tiếp hằng ngày.",
+        "segs": [
+          "好",
+          "的",
+          "，",
+          "没",
+          "问题",
+          "。",
+          "这样",
+          "大家",
+          "也",
+          "可以",
+          "学习",
+          "一些",
+          "关于",
+          "日常",
+          "生活",
+          "的",
+          "中文",
+          "词语",
+          "和",
+          "句子",
+          "。"
+        ]
+      },
+      {
+        "start": 70.33,
+        "end": 75.83,
+        "zh": "好，那我们从早上开始说吧。王雨，你一般早上几点起床？",
+        "py": "Hǎo, nà wǒ men cóng zǎo shang kāi shǐ shuō ba. wáng yǔ, nǐ yī bān zǎo shang jǐ diǎn qǐ chuáng?",
+        "vi": "Vậy bắt đầu từ buổi sáng nhé. Vương Vũ, bình thường sáng mấy giờ bạn dậy?",
+        "segs": [
+          "好",
+          "，",
+          "那",
+          "我们",
+          "从",
+          "早上",
+          "开始",
+          "说",
+          "吧",
+          "。",
+          "王",
+          "雨",
+          "，",
+          "你",
+          "一般",
+          "早上",
+          "几",
+          "点",
+          "起床",
+          "？"
+        ]
+      },
+      {
+        "start": 76.07,
+        "end": 79.07,
+        "zh": "嗯……这个问题有点难回答。",
+        "py": "èn ……zhè gè wèn tí yǒu diǎn nán huí dá.",
+        "vi": "Ừm… câu hỏi này hơi khó trả lời.",
+        "segs": [
+          "嗯",
+          "…",
+          "…",
+          "这",
+          "个",
+          "问题",
+          "有",
+          "点",
+          "难",
+          "回答",
+          "。"
+        ]
+      },
+      {
+        "start": 79.07,
+        "end": 86.6,
+        "zh": "我希望我每天七点起床，但是……哈哈，我有时候会睡到七点半，甚至八点。",
+        "py": "Wǒ xī wàng wǒ měi tiān qī diǎn qǐ chuáng, dàn shì ……hā hā, wǒ yǒu shí hou huì shuì dào qī diǎn bàn, shèn zhì bā diǎn.",
+        "vi": "Mình mong mỗi ngày dậy lúc 7 giờ, nhưng… haha, đôi khi ngủ tới 7 giờ rưỡi, thậm chí 8 giờ.",
+        "segs": [
+          "我",
+          "希望",
+          "我",
+          "每",
+          "天",
+          "七",
+          "点",
+          "起床",
+          "，",
+          "但是",
+          "…",
+          "…",
+          "哈哈",
+          "，",
+          "我",
+          "有时候",
+          "会",
+          "睡",
+          "到",
+          "七",
+          "点",
+          "半",
+          "，",
+          "甚至",
+          "八",
+          "点",
+          "。"
+        ]
+      },
+      {
+        "start": 86.8,
+        "end": 90.07,
+        "zh": "哦？睡到八点？那上班来得及吗？",
+        "py": "Ó? shuì dào bā diǎn? nà shàng bān lái de jí ma?",
+        "vi": "Ồ? Ngủ tới 8 giờ? Thế đi làm có kịp không?",
+        "segs": [
+          "哦",
+          "？",
+          "睡",
+          "到",
+          "八",
+          "点",
+          "？",
+          "那",
+          "上班",
+          "来得及",
+          "吗",
+          "？"
+        ]
+      },
+      {
+        "start": 90.3,
+        "end": 97.53,
+        "zh": "所以很着急！我起床以后，要很快地洗脸、刷牙，然后找穿的衣服。",
+        "py": "Suǒ yǐ hěn zháo jí! wǒ qǐ chuáng yǐ hòu, yào hěn kuài de xǐ liǎn, shuā yá, rán hòu zhǎo chuān de yī fu.",
+        "vi": "Nên rất vội! Dậy xong phải nhanh chóng rửa mặt, đánh răng rồi tìm đồ mặc.",
+        "segs": [
+          "所以",
+          "很",
+          "着急",
+          "！",
+          "我",
+          "起床",
+          "以后",
+          "，",
+          "要",
+          "很",
+          "快",
+          "地",
+          "洗",
+          "脸",
+          "、",
+          "刷牙",
+          "，",
+          "然后",
+          "找",
+          "穿",
+          "的",
+          "衣服",
+          "。"
+        ]
+      },
+      {
+        "start": 97.53,
+        "end": 99.96,
+        "zh": "我常常没有时间吃早饭。",
+        "py": "Wǒ cháng cháng méi yǒu shí jiān chī zǎo fàn.",
+        "vi": "Mình thường không có thời gian ăn sáng.",
+        "segs": [
+          "我",
+          "常常",
+          "没有",
+          "时间",
+          "吃",
+          "早饭",
+          "。"
+        ]
+      },
+      {
+        "start": 100.17,
+        "end": 102.44,
+        "zh": "不吃早饭对身体不太好啊。",
+        "py": "Bù chī zǎo fàn duì shēn tǐ bù tài hǎo a.",
+        "vi": "Không ăn sáng không tốt cho sức khỏe đâu nha.",
+        "segs": [
+          "不",
+          "吃",
+          "早饭",
+          "对",
+          "身体",
+          "不太",
+          "好",
+          "啊",
+          "。"
+        ]
+      },
+      {
+        "start": 103.03,
+        "end": 111.66,
+        "zh": "我知道，我知道。所以我会在去公司的路上买一点吃的，比如一个包子，或者一杯豆浆。",
+        "py": "Wǒ zhī dào, wǒ zhī dào. suǒ yǐ wǒ huì zài qù gōng sī de lù shang mǎi yī diǎn chī de, bǐ rú yī gè bāo zi, huò zhě yī bēi dòu jiāng.",
+        "vi": "Mình biết mà. Nên trên đường đến công ty mình hay mua chút gì đó ăn, như bánh bao hay ly sữa đậu nành.",
+        "segs": [
+          "我",
+          "知道",
+          "，",
+          "我",
+          "知道",
+          "。",
+          "所以",
+          "我",
+          "会",
+          "在",
+          "去",
+          "公司",
+          "的",
+          "路上",
+          "买",
+          "一",
+          "点",
+          "吃",
+          "的",
+          "，",
+          "比如",
+          "一",
+          "个",
+          "包子",
+          "，",
+          "或者",
+          "一",
+          "杯",
+          "豆浆",
+          "。"
+        ]
+      },
+      {
+        "start": 111.93,
+        "end": 115.66,
+        "zh": "你呢，李明？你一看就是那种起得很早的人。",
+        "py": "Nǐ ne, lǐ míng? nǐ yī kàn jiù shì nà zhǒng qǐ dé hěn zǎo de rén.",
+        "vi": "Còn bạn, Lý Minh? Nhìn là biết bạn là kiểu người hay dậy sớm rồi.",
+        "segs": [
+          "你",
+          "呢",
+          "，",
+          "李",
+          "明",
+          "？",
+          "你",
+          "一",
+          "看",
+          "就是",
+          "那",
+          "种",
+          "起",
+          "得",
+          "很",
+          "早",
+          "的",
+          "人",
+          "。"
+        ]
+      },
+      {
+        "start": 116.03,
+        "end": 121.5,
+        "zh": "哈哈，你猜对了。我比较习惯早起。我一般早上六点半就起床了。",
+        "py": "Hā hā, nǐ cāi duì le. wǒ bǐ jiào xí guàn zǎo qǐ. wǒ yī bān zǎo shang liù diǎn bàn jiù qǐ chuáng le.",
+        "vi": "Haha, đoán đúng rồi. Mình quen dậy sớm, bình thường 6 giờ rưỡi sáng là dậy.",
+        "segs": [
+          "哈哈",
+          "，",
+          "你",
+          "猜",
+          "对",
+          "了",
+          "。",
+          "我",
+          "比较",
+          "习惯",
+          "早",
+          "起",
+          "。",
+          "我",
+          "一般",
+          "早上",
+          "六",
+          "点",
+          "半",
+          "就",
+          "起床",
+          "了",
+          "。"
+        ]
+      },
+      {
+        "start": 122.07,
+        "end": 125.54,
+        "zh": "六点半？那么早！起床以后你做什么？",
+        "py": "Liù diǎn bàn? nà me zǎo! qǐ chuáng yǐ hòu nǐ zuò shén me?",
+        "vi": "6 giờ rưỡi? Sớm vậy! Dậy xong bạn làm gì?",
+        "segs": [
+          "六",
+          "点",
+          "半",
+          "？",
+          "那么",
+          "早",
+          "！",
+          "起床",
+          "以后",
+          "你",
+          "做",
+          "什么",
+          "？"
+        ]
+      },
+      {
+        "start": 125.57,
+        "end": 131.5,
+        "zh": "我会先喝一杯水，然后在家做一点简单的运动，大概二十分钟。",
+        "py": "Wǒ huì xiān hē yī bēi shuǐ, rán hòu zài jiā zuò yī diǎn jiǎn dān de yùn dòng, dà gài èr shí fēn zhōng.",
+        "vi": "Mình uống một cốc nước trước, rồi ở nhà tập vài động tác thể dục đơn giản khoảng 20 phút.",
+        "segs": [
+          "我",
+          "会",
+          "先",
+          "喝",
+          "一",
+          "杯",
+          "水",
+          "，",
+          "然后",
+          "在家",
+          "做",
+          "一",
+          "点",
+          "简单",
+          "的",
+          "运动",
+          "，",
+          "大概",
+          "二",
+          "十分",
+          "钟",
+          "。"
+        ]
+      },
+      {
+        "start": 131.5,
+        "end": 135.27,
+        "zh": "运动以后，身体会很舒服，一天都会有精神。",
+        "py": "Yùn dòng yǐ hòu, shēn tǐ huì hěn shū fu, yī tiān dū huì yǒu jīng shén.",
+        "vi": "Tập xong cơ thể thoải mái lắm, cả ngày đều tràn đầy tinh thần.",
+        "segs": [
+          "运动",
+          "以后",
+          "，",
+          "身体",
+          "会",
+          "很",
+          "舒服",
+          "，",
+          "一",
+          "天",
+          "都会",
+          "有",
+          "精神",
+          "。"
+        ]
+      },
+      {
+        "start": 135.47,
+        "end": 141.5,
+        "zh": "哇，真健康！我很想向你学习，但是我早上真的起不来。",
+        "py": "Wa, zhēn jiàn kāng! wǒ hěn xiǎng xiàng nǐ xué xí, dàn shì wǒ zǎo shang zhēn de qǐ bù lái.",
+        "vi": "Oa, lành mạnh quá! Mình cũng muốn học theo bạn lắm, nhưng sáng thật sự không dậy nổi.",
+        "segs": [
+          "哇",
+          "，",
+          "真",
+          "健康",
+          "！",
+          "我",
+          "很",
+          "想",
+          "向",
+          "你",
+          "学习",
+          "，",
+          "但是",
+          "我",
+          "早上",
+          "真的",
+          "起",
+          "不",
+          "来",
+          "。"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk1-daily-p3",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "daily",
+    "topic": "youtube",
+    "src": "YouTube · Chinese Daily Podcast · Phần 3/4",
+    "title": "Một ngày của tôi (Phần 3/4): Bữa sáng & đi làm tàu điện ngầm",
+    "zhTitle": "我的一天 · HSK 1–2 日常对话",
+    "summary": "So sánh bữa sáng đơn giản, lái xe đi làm và cảnh chen chúc trên tàu điện ngầm Bắc Kinh.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "MYQrQvbR8Vk",
+      "url": "https://www.youtube.com/watch?v=MYQrQvbR8Vk",
+      "embed": "https://www.youtube.com/embed/MYQrQvbR8Vk?rel=0",
+      "partStart": 141.5,
+      "partEnd": 205.9,
+      "dur": 547
+    },
+    "lines": [
+      {
+        "start": 141.5,
+        "end": 143.3,
+        "zh": "那你自己做早饭吗？",
+        "py": "Nà nǐ zì jǐ zuò zǎo fàn ma?",
+        "vi": "Vậy bạn tự làm bữa sáng à?",
+        "segs": [
+          "那",
+          "你",
+          "自己",
+          "做",
+          "早饭",
+          "吗",
+          "？"
+        ]
+      },
+      {
+        "start": 143.5,
+        "end": 145.5,
+        "zh": "是的，我的早饭很简单。",
+        "py": "Shì de, wǒ de zǎo fàn hěn jiǎn dān.",
+        "vi": "Đúng rồi, bữa sáng của mình rất đơn giản.",
+        "segs": [
+          "是",
+          "的",
+          "，",
+          "我",
+          "的",
+          "早饭",
+          "很",
+          "简单",
+          "。"
+        ]
+      },
+      {
+        "start": 145.5,
+        "end": 149.07,
+        "zh": "一般是一个鸡蛋，一杯牛奶，再加一片面包。",
+        "py": "Yī bān shì yī gè jī dàn, yī bēi niú nǎi, zài jiā yī piàn miàn bāo.",
+        "vi": "Thường là một quả trứng, một ly sữa và thêm một lát bánh mì.",
+        "segs": [
+          "一般",
+          "是",
+          "一",
+          "个",
+          "鸡蛋",
+          "，",
+          "一",
+          "杯",
+          "牛奶",
+          "，",
+          "再",
+          "加",
+          "一",
+          "片面",
+          "包",
+          "。"
+        ]
+      },
+      {
+        "start": 149.33,
+        "end": 151.96,
+        "zh": "准备起来很快，五分钟就好了。",
+        "py": "Zhǔn bèi qi lai hěn kuài, wǔ fēn zhōng jiù hǎo le.",
+        "vi": "Chuẩn bị nhanh lắm, 5 phút là xong.",
+        "segs": [
+          "准备",
+          "起来",
+          "很",
+          "快",
+          "，",
+          "五",
+          "分钟",
+          "就",
+          "好",
+          "了",
+          "。"
+        ]
+      },
+      {
+        "start": 152.17,
+        "end": 155.67,
+        "zh": "真好。吃完早饭，你们怎么去公司？",
+        "py": "Zhēn hǎo. chī wán zǎo fàn, nǐ men zěn me qù gōng sī?",
+        "vi": "Thích thật. Ăn sáng xong hai bạn đi làm bằng gì?",
+        "segs": [
+          "真",
+          "好",
+          "。",
+          "吃",
+          "完",
+          "早饭",
+          "，",
+          "你们",
+          "怎么",
+          "去",
+          "公司",
+          "？"
+        ]
+      },
+      {
+        "start": 156.1,
+        "end": 162.17,
+        "zh": "我开车上班。我的家离公司有一点远，开车大概要四十分钟。你呢？",
+        "py": "Wǒ kāi chē shàng bān. wǒ de jiā lí gōng sī yǒu yī diǎn yuǎn, kāi chē dà gài yào sì shí fēn zhōng. nǐ ne?",
+        "vi": "Mình lái xe đi làm. Nhà mình hơi xa công ty, lái xe khoảng 40 phút. Còn bạn?",
+        "segs": [
+          "我",
+          "开车",
+          "上班",
+          "。",
+          "我",
+          "的",
+          "家",
+          "离",
+          "公司",
+          "有",
+          "一",
+          "点",
+          "远",
+          "，",
+          "开车",
+          "大概",
+          "要",
+          "四",
+          "十分",
+          "钟",
+          "。",
+          "你",
+          "呢",
+          "？"
+        ]
+      },
+      {
+        "start": 162.77,
+        "end": 167.13,
+        "zh": "我坐地铁。我们家楼下就是地铁站，很方便。",
+        "py": "Wǒ zuò dì tiě. wǒ men jiā lóu xià jiù shì dì tiě zhàn, hěn fāng biàn.",
+        "vi": "Mình đi tàu điện ngầm. Dưới nhà mình là ga tàu điện luôn, rất tiện.",
+        "segs": [
+          "我",
+          "坐",
+          "地铁",
+          "。",
+          "我们",
+          "家",
+          "楼下",
+          "就是",
+          "地铁站",
+          "，",
+          "很",
+          "方便",
+          "。"
+        ]
+      },
+      {
+        "start": 167.13,
+        "end": 171.33,
+        "zh": "但是早上人非常多，地铁里特别挤。",
+        "py": "Dàn shì zǎo shang rén fēi cháng duō, dì tiě lǐ tè bié jǐ.",
+        "vi": "Nhưng buổi sáng đông người lắm, trong tàu chen chúc vô cùng.",
+        "segs": [
+          "但是",
+          "早上",
+          "人",
+          "非常",
+          "多",
+          "，",
+          "地铁",
+          "里",
+          "特别",
+          "挤",
+          "。"
+        ]
+      },
+      {
+        "start": 171.57,
+        "end": 177.3,
+        "zh": "是的，北京的地铁，早上和晚上人都很多。上班的路也很辛苦。",
+        "py": "Shì de, běi jīng de dì tiě, zǎo shang hé wǎn shang rén dōu hěn duō. shàng bān de lù yě hěn xīn kǔ.",
+        "vi": "Đúng thế, tàu điện ngầm Bắc Kinh sáng tối đều rất đông. Đường đi làm cũng vất vả.",
+        "segs": [
+          "是",
+          "的",
+          "，",
+          "北京",
+          "的",
+          "地铁",
+          "，",
+          "早上",
+          "和",
+          "晚上",
+          "人",
+          "都",
+          "很",
+          "多",
+          "。",
+          "上班",
+          "的",
+          "路",
+          "也",
+          "很",
+          "辛苦",
+          "。"
+        ]
+      },
+      {
+        "start": 177.63,
+        "end": 180.66,
+        "zh": "对，每天早上都像一场“战斗”。",
+        "py": "Duì, měi tiān zǎo shang dōu xiàng yī chǎng “zhàn dòu ”.",
+        "vi": "Đúng, sáng nào cũng như một \"trận chiến\".",
+        "segs": [
+          "对",
+          "，",
+          "每",
+          "天",
+          "早上",
+          "都",
+          "像",
+          "一",
+          "场",
+          "“",
+          "战斗",
+          "”",
+          "。"
+        ]
+      },
+      {
+        "start": 180.67,
+        "end": 184.6,
+        "zh": "到了公司，我常常觉得已经有点累了。",
+        "py": "Dào le gōng sī, wǒ cháng cháng jué de yǐ jīng yǒu diǎn lèi le.",
+        "vi": "Tới công ty là mình thường thấy hơi mệt rồi.",
+        "segs": [
+          "到",
+          "了",
+          "公司",
+          "，",
+          "我",
+          "常常",
+          "觉得",
+          "已经",
+          "有",
+          "点",
+          "累",
+          "了",
+          "。"
+        ]
+      },
+      {
+        "start": 184.6,
+        "end": 191.53,
+        "zh": "哈哈，可以理解。那我们的一天中，最长的时间可能就是在公司工作了。",
+        "py": "Hā hā, kě yǐ lǐ jiě. nà wǒ men de yī tiān zhōng, zuì zhǎng de shí jiān kě néng jiù shì zài gōng sī gōng zuò le.",
+        "vi": "Haha, hiểu được mà. Vậy trong một ngày, thời gian dài nhất chắc là ở công ty làm việc.",
+        "segs": [
+          "哈哈",
+          "，",
+          "可以",
+          "理解",
+          "。",
+          "那",
+          "我们",
+          "的",
+          "一",
+          "天",
+          "中",
+          "，",
+          "最",
+          "长",
+          "的",
+          "时间",
+          "可能",
+          "就是",
+          "在",
+          "公司",
+          "工作",
+          "了",
+          "。"
+        ]
+      },
+      {
+        "start": 191.53,
+        "end": 193.7,
+        "zh": "上午你一般都做什么？",
+        "py": "Shàng wǔ nǐ yī bān dōu zuò shén me?",
+        "vi": "Buổi sáng bạn thường làm gì?",
+        "segs": [
+          "上午",
+          "你",
+          "一般",
+          "都",
+          "做",
+          "什么",
+          "？"
+        ]
+      },
+      {
+        "start": 193.97,
+        "end": 196.1,
+        "zh": "我的工作需要用电脑。",
+        "py": "Wǒ de gōng zuò xū yào yòng diàn nǎo.",
+        "vi": "Công việc của mình cần dùng máy tính.",
+        "segs": [
+          "我",
+          "的",
+          "工作",
+          "需要",
+          "用",
+          "电脑",
+          "。"
+        ]
+      },
+      {
+        "start": 196.1,
+        "end": 202.27,
+        "zh": "所以我到了公司，第一件事就是打开电脑，然后开始工作。",
+        "py": "Suǒ yǐ wǒ dào le gōng sī, dì yī jiàn shì jiù shì dǎ kāi diàn nǎo, rán hòu kāi shǐ gōng zuò.",
+        "vi": "Nên tới công ty việc đầu tiên là mở máy tính rồi bắt đầu làm việc.",
+        "segs": [
+          "所以",
+          "我",
+          "到",
+          "了",
+          "公司",
+          "，",
+          "第",
+          "一",
+          "件",
+          "事",
+          "就是",
+          "打开",
+          "电脑",
+          "，",
+          "然后",
+          "开始",
+          "工作",
+          "。"
+        ]
+      },
+      {
+        "start": 202.27,
+        "end": 205.94,
+        "zh": "我要看很多东西，也要写很多东西。",
+        "py": "Wǒ yào kàn hěn duō dōng xi, yě yào xiě hěn duō dōng xi.",
+        "vi": "Mình phải xem rất nhiều thứ, cũng phải viết rất nhiều thứ.",
+        "segs": [
+          "我",
+          "要",
+          "看",
+          "很",
+          "多",
+          "东西",
+          "，",
+          "也",
+          "要",
+          "写",
+          "很",
+          "多",
+          "东西",
+          "。"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk1-daily-p4",
+    "lv": "HSK 1",
+    "section": "youtube",
+    "subtopic": "daily",
+    "topic": "youtube",
+    "src": "YouTube · Chinese Daily Podcast · Phần 4/4",
+    "title": "Một ngày của tôi (Phần 4/4): Họp sáng & trưa nay ăn gì?",
+    "zhTitle": "我的一天 · HSK 1–2 日常对话",
+    "summary": "Họp cùng đồng nghiệp, trả lời email và thói quen gọi đồ ăn ngoài (外卖) hay ăn quán dưới tầng.",
+    "mins": 1,
+    "video": {
+      "kind": "yt",
+      "id": "MYQrQvbR8Vk",
+      "url": "https://www.youtube.com/watch?v=MYQrQvbR8Vk",
+      "embed": "https://www.youtube.com/embed/MYQrQvbR8Vk?rel=0",
+      "partStart": 205.9,
+      "partEnd": 265.4,
+      "dur": 547
+    },
+    "lines": [
+      {
+        "start": 205.94,
+        "end": 208.86,
+        "zh": "有时候，还要和同事一起开会。",
+        "py": "Yǒu shí hou, hái yào hé tóng shì yī qǐ kāi huì.",
+        "vi": "Đôi khi còn phải họp cùng đồng nghiệp.",
+        "segs": [
+          "有时候",
+          "，",
+          "还",
+          "要",
+          "和",
+          "同事",
+          "一起",
+          "开会",
+          "。"
+        ]
+      },
+      {
+        "start": 208.87,
+        "end": 215.2,
+        "zh": "我的工作也差不多。大部分时间都在看电脑，回复邮件，还有打电话。",
+        "py": "Wǒ de gōng zuò yě chà bu duō. dà bù fen shí jiān dōu zài kàn diàn nǎo, huí fù yóu jiàn, hái yǒu dǎ diàn huà.",
+        "vi": "Công việc của mình cũng gần giống vậy. Phần lớn thời gian là nhìn máy tính, trả lời email và gọi điện.",
+        "segs": [
+          "我",
+          "的",
+          "工作",
+          "也",
+          "差不多",
+          "。",
+          "大部分",
+          "时间",
+          "都",
+          "在",
+          "看",
+          "电脑",
+          "，",
+          "回复",
+          "邮件",
+          "，",
+          "还有",
+          "打电话",
+          "。"
+        ]
+      },
+      {
+        "start": 215.2,
+        "end": 218.23,
+        "zh": "时间过得很快，一转眼就到中午了。",
+        "py": "Shí jiān guò dé hěn kuài, yī zhuǎn yǎn jiù dào zhōng wǔ le.",
+        "vi": "Thời gian trôi nhanh quá, chớp mắt đã đến buổi trưa rồi.",
+        "segs": [
+          "时间",
+          "过",
+          "得",
+          "很",
+          "快",
+          "，",
+          "一",
+          "转眼",
+          "就",
+          "到",
+          "中午",
+          "了",
+          "。"
+        ]
+      },
+      {
+        "start": 218.53,
+        "end": 224.26,
+        "zh": "对！说到中午，我最关心的问题来了：今天中午吃什么？",
+        "py": "Duì! shuō dào zhōng wǔ, wǒ zuì guān xīn de wèn tí lái le: jīn tiān zhōng wǔ chī shén me?",
+        "vi": "Đúng! Nhắc đến buổi trưa, câu hỏi mình quan tâm nhất đến rồi: trưa nay ăn gì?",
+        "segs": [
+          "对",
+          "！",
+          "说",
+          "到",
+          "中午",
+          "，",
+          "我",
+          "最",
+          "关心",
+          "的",
+          "问题",
+          "来",
+          "了",
+          "：",
+          "今天",
+          "中午",
+          "吃",
+          "什么",
+          "？"
+        ]
+      },
+      {
+        "start": 224.57,
+        "end": 230.0,
+        "zh": "哈哈，这是每天最重要的一个问题。你们中午怎么吃饭？是在公司吃吗？",
+        "py": "Hā hā, zhè shì měi tiān zuì zhòng yào de yī gè wèn tí. nǐ men zhōng wǔ zěn me chī fàn? shì zài gōng sī chī ma?",
+        "vi": "Haha, đây là câu hỏi quan trọng nhất mỗi ngày. Trưa các bạn ăn thế nào? Ăn ở công ty à?",
+        "segs": [
+          "哈哈",
+          "，",
+          "这",
+          "是",
+          "每",
+          "天",
+          "最",
+          "重要",
+          "的",
+          "一",
+          "个",
+          "问题",
+          "。",
+          "你们",
+          "中午",
+          "怎么",
+          "吃饭",
+          "？",
+          "是",
+          "在",
+          "公司",
+          "吃",
+          "吗",
+          "？"
+        ]
+      },
+      {
+        "start": 230.77,
+        "end": 233.0,
+        "zh": "我们公司没有食堂。",
+        "py": "Wǒ men gōng sī méi yǒu shí táng.",
+        "vi": "Công ty mình không có căng tin.",
+        "segs": [
+          "我们",
+          "公司",
+          "没有",
+          "食堂",
+          "。"
+        ]
+      },
+      {
+        "start": 233.0,
+        "end": 236.57,
+        "zh": "所以我们一般和同事们一起点外卖。",
+        "py": "Suǒ yǐ wǒ men yī bān hé tóng shì men yī qǐ diǎn wài mài.",
+        "vi": "Nên tụi mình thường cùng đồng nghiệp gọi đồ ăn ngoài (外卖).",
+        "segs": [
+          "所以",
+          "我们",
+          "一般",
+          "和",
+          "同事",
+          "们",
+          "一起",
+          "点",
+          "外卖",
+          "。"
+        ]
+      },
+      {
+        "start": 236.57,
+        "end": 241.07,
+        "zh": "现在用手机点外卖非常方便，想吃什么都可以。",
+        "py": "Xiàn zài yòng shǒu jī diǎn wài mài fēi cháng fāng biàn, xiǎng chī shén me dōu kě yǐ.",
+        "vi": "Bây giờ dùng điện thoại đặt đồ ăn ngoài tiện lắm, muốn ăn gì cũng có.",
+        "segs": [
+          "现在",
+          "用",
+          "手机",
+          "点",
+          "外卖",
+          "非常",
+          "方便",
+          "，",
+          "想",
+          "吃",
+          "什么",
+          "都",
+          "可以",
+          "。"
+        ]
+      },
+      {
+        "start": 241.07,
+        "end": 243.24,
+        "zh": "是的，点外卖很流行。",
+        "py": "Shì de, diǎn wài mài hěn liú xíng.",
+        "vi": "Đúng rồi, đặt đồ ăn ngoài rất thịnh hành.",
+        "segs": [
+          "是",
+          "的",
+          "，",
+          "点",
+          "外卖",
+          "很",
+          "流行",
+          "。"
+        ]
+      },
+      {
+        "start": 243.24,
+        "end": 247.76,
+        "zh": "我们可以吃到中国菜、日本菜，还有很多别的国家的菜。",
+        "py": "Wǒ men kě yǐ chī dào zhōng guó cài, rì běn cài, hái yǒu hěn duō bié de guó jiā de cài.",
+        "vi": "Tụi mình ăn được món Trung, món Nhật và nhiều món nước khác nữa.",
+        "segs": [
+          "我们",
+          "可以",
+          "吃",
+          "到",
+          "中国",
+          "菜",
+          "、",
+          "日",
+          "本",
+          "菜",
+          "，",
+          "还有",
+          "很",
+          "多",
+          "别的",
+          "国家",
+          "的",
+          "菜",
+          "。"
+        ]
+      },
+      {
+        "start": 247.77,
+        "end": 249.63,
+        "zh": "你喜欢吃什么？",
+        "py": "Nǐ xǐ huan chī shén me?",
+        "vi": "Bạn thích ăn gì?",
+        "segs": [
+          "你",
+          "喜欢",
+          "吃",
+          "什么",
+          "？"
+        ]
+      },
+      {
+        "start": 249.63,
+        "end": 251.83,
+        "zh": "我喜欢吃米饭和菜。",
+        "py": "Wǒ xǐ huan chī mǐ fàn hé cài.",
+        "vi": "Mình thích ăn cơm với đồ mặn.",
+        "segs": [
+          "我",
+          "喜欢",
+          "吃",
+          "米饭",
+          "和",
+          "菜",
+          "。"
+        ]
+      },
+      {
+        "start": 251.83,
+        "end": 255.43,
+        "zh": "比如西红柿炒鸡蛋，还有一个鱼。",
+        "py": "Bǐ rú xī hóng shì chǎo jī dàn, hái yǒu yī gè yú.",
+        "vi": "Ví dụ cà chua xào trứng, và thêm một món cá.",
+        "segs": [
+          "比如",
+          "西红柿",
+          "炒",
+          "鸡蛋",
+          "，",
+          "还有",
+          "一",
+          "个",
+          "鱼",
+          "。"
+        ]
+      },
+      {
+        "start": 255.43,
+        "end": 258.36,
+        "zh": "李明，你呢？你也点外卖吗？",
+        "py": "Lǐ míng, nǐ ne? nǐ yě diǎn wài mài ma?",
+        "vi": "Lý Minh, còn bạn? Bạn cũng gọi đồ ăn ngoài à?",
+        "segs": [
+          "李",
+          "明",
+          "，",
+          "你",
+          "呢",
+          "？",
+          "你",
+          "也",
+          "点",
+          "外卖",
+          "吗",
+          "？"
+        ]
+      },
+      {
+        "start": 258.37,
+        "end": 259.83,
+        "zh": "我有时候点外卖。",
+        "py": "Wǒ yǒu shí hou diǎn wài mài.",
+        "vi": "Thỉnh thoảng mình cũng gọi đồ ăn ngoài.",
+        "segs": [
+          "我",
+          "有时候",
+          "点",
+          "外卖",
+          "。"
+        ]
+      },
+      {
+        "start": 259.83,
+        "end": 265.36,
+        "zh": "但我们公司楼下有一些小饭馆，味道很好，价格也不贵。",
+        "py": "Dàn wǒ men gōng sī lóu xià yǒu yī xiē xiǎo fàn guǎn, wèi dao hěn hǎo, jià gé yě bù guì.",
+        "vi": "Nhưng dưới công ty mình có vài quán cơm nhỏ, vị ngon lắm mà giá cũng không đắt.",
+        "segs": [
+          "但",
+          "我们",
+          "公司",
+          "楼下",
+          "有一些",
+          "小",
+          "饭馆",
+          "，",
+          "味道",
+          "很",
+          "好",
+          "，",
+          "价格",
+          "也",
+          "不",
+          "贵",
+          "。"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk2-nomoney-p1",
+    "lv": "HSK 2",
+    "section": "youtube",
+    "subtopic": "daily",
+    "topic": "youtube",
+    "src": "YouTube · Storytime in Chinese · Phần 1/2",
+    "title": "Quên mang tiền rồi! (Phần 1/2 · Chậm): Lòng tốt trên xe buýt",
+    "zhTitle": "我忘带钱了 · HSK 1–2 慢速故事",
+    "summary": "Câu chuyện cảm động của cô bé Tiểu Vũ đi xe buýt quên tiền và được một chị gái giúp đỡ.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "GbDCWkTeOgA",
+      "url": "https://www.youtube.com/watch?v=GbDCWkTeOgA",
+      "embed": "https://www.youtube.com/embed/GbDCWkTeOgA?rel=0",
+      "partStart": 0.1,
+      "partEnd": 84.2,
+      "dur": 322
+    },
+    "lines": [
+      {
+        "start": 0.13,
+        "end": 3.5,
+        "zh": "哎呀！忘带钱了",
+        "py": "Āi yā! wàng dài qián le",
+        "vi": "Ôi trời ơi! Quên mang tiền rồi!",
+        "segs": [
+          "哎呀",
+          "！",
+          "忘",
+          "带",
+          "钱",
+          "了"
+        ]
+      },
+      {
+        "start": 5.03,
+        "end": 12.23,
+        "zh": "小雨是小学生，她每天都走路上学",
+        "py": "Xiǎo yǔ shì xiǎo xué shēng, tā měi tiān dōu zǒu lù shàng xué",
+        "vi": "Tiểu Vũ là học sinh tiểu học, ngày nào bé cũng đi bộ tới trường.",
+        "segs": [
+          "小",
+          "雨",
+          "是",
+          "小学生",
+          "，",
+          "她",
+          "每",
+          "天",
+          "都",
+          "走路",
+          "上学"
+        ]
+      },
+      {
+        "start": 12.23,
+        "end": 16.3,
+        "zh": "一天，她出门晚了",
+        "py": "Yī tiān, tā chū mén wǎn le",
+        "vi": "Một hôm, bé ra khỏi nhà muộn,",
+        "segs": [
+          "一",
+          "天",
+          "，",
+          "她",
+          "出门",
+          "晚",
+          "了"
+        ]
+      },
+      {
+        "start": 16.3,
+        "end": 23.47,
+        "zh": "所以决定坐公交车去学校，她上车后",
+        "py": "Suǒ yǐ jué dìng zuò gōng jiāo chē qù xué xiào, tā shàng chē hòu",
+        "vi": "nên quyết định đi xe buýt tới trường. Sau khi lên xe,",
+        "segs": [
+          "所以",
+          "决定",
+          "坐",
+          "公交车",
+          "去",
+          "学校",
+          "，",
+          "她",
+          "上车",
+          "后"
+        ]
+      },
+      {
+        "start": 23.47,
+        "end": 29.1,
+        "zh": "发现没带钱，她很着急",
+        "py": "Fā xiàn méi dài qián, tā hěn zháo jí",
+        "vi": "bé phát hiện quên mang tiền, bé rất lo lắng.",
+        "segs": [
+          "发现",
+          "没",
+          "带",
+          "钱",
+          "，",
+          "她",
+          "很",
+          "着急"
+        ]
+      },
+      {
+        "start": 29.1,
+        "end": 35.76,
+        "zh": "这个时候，后面有一个小姐姐说",
+        "py": "Zhè gè shí hou, hòu mian yǒu yī gè xiǎo jie jiě shuō",
+        "vi": "Lúc này, phía sau có một chị gái nói:",
+        "segs": [
+          "这",
+          "个",
+          "时候",
+          "，",
+          "后面",
+          "有",
+          "一",
+          "个",
+          "小姐",
+          "姐",
+          "说"
+        ]
+      },
+      {
+        "start": 35.77,
+        "end": 45.4,
+        "zh": "我帮你付钱吧，小雨非常不好意思，她说",
+        "py": "Wǒ bāng nǐ fù qián ba, xiǎo yǔ fēi cháng bù hǎo yì si, tā shuō",
+        "vi": "Chị trả tiền giúp em nhé. Tiểu Vũ rất ngại, bé nói:",
+        "segs": [
+          "我",
+          "帮",
+          "你",
+          "付",
+          "钱",
+          "吧",
+          "，",
+          "小",
+          "雨",
+          "非常",
+          "不好意思",
+          "，",
+          "她",
+          "说"
+        ]
+      },
+      {
+        "start": 45.4,
+        "end": 48.53,
+        "zh": "谢谢姐姐！",
+        "py": "Xiè xie jiě jie!",
+        "vi": "Em cảm ơn chị ạ!",
+        "segs": [
+          "谢谢",
+          "姐姐",
+          "！"
+        ]
+      },
+      {
+        "start": 48.53,
+        "end": 53.63,
+        "zh": "明天我一定还你钱！",
+        "py": "Míng tiān wǒ yī dìng hái nǐ qián!",
+        "vi": "Ngày mai em nhất định trả tiền chị!",
+        "segs": [
+          "明天",
+          "我",
+          "一定",
+          "还",
+          "你",
+          "钱",
+          "！"
+        ]
+      },
+      {
+        "start": 53.63,
+        "end": 57.36,
+        "zh": "小姐姐笑着说",
+        "py": "Xiǎo jie jiě xiào zhe shuō",
+        "vi": "Chị gái mỉm cười nói:",
+        "segs": [
+          "小姐",
+          "姐",
+          "笑",
+          "着",
+          "说"
+        ]
+      },
+      {
+        "start": 57.37,
+        "end": 63.2,
+        "zh": "没关系，不用还啦，第二天",
+        "py": "Méi guān xi, bù yòng hái la, dì èr tiān",
+        "vi": "Không sao đâu, không cần trả đâu. Ngày hôm sau,",
+        "segs": [
+          "没关系",
+          "，",
+          "不用",
+          "还",
+          "啦",
+          "，",
+          "第二",
+          "天"
+        ]
+      },
+      {
+        "start": 63.2,
+        "end": 68.6,
+        "zh": "小雨专门坐同一班公交车",
+        "py": "Xiǎo yǔ zhuān mén zuò tóng yī bān gōng jiāo chē",
+        "vi": "Tiểu Vũ cố tình đi cùng chuyến xe buýt đó.",
+        "segs": [
+          "小",
+          "雨",
+          "专门",
+          "坐",
+          "同一",
+          "班",
+          "公交车"
+        ]
+      },
+      {
+        "start": 68.6,
+        "end": 72.87,
+        "zh": "她又看见了那个小姐姐",
+        "py": "Tā yòu kàn jiàn le nà gè xiǎo jie jiě",
+        "vi": "Bé lại nhìn thấy chị gái hôm qua.",
+        "segs": [
+          "她",
+          "又",
+          "看见",
+          "了",
+          "那",
+          "个",
+          "小姐",
+          "姐"
+        ]
+      },
+      {
+        "start": 72.87,
+        "end": 80.1,
+        "zh": "小雨拿出一张可爱的卡片，交给小姐姐",
+        "py": "Xiǎo yǔ ná chū yī zhāng kě ài de kǎ piàn, jiāo gěi xiǎo jie jiě",
+        "vi": "Tiểu Vũ lấy ra một tấm thiệp dễ thương, đưa cho chị gái.",
+        "segs": [
+          "小",
+          "雨",
+          "拿出",
+          "一",
+          "张",
+          "可爱",
+          "的",
+          "卡片",
+          "，",
+          "交给",
+          "小姐",
+          "姐"
+        ]
+      },
+      {
+        "start": 80.1,
+        "end": 84.2,
+        "zh": "卡片上贴着一枚硬币",
+        "py": "Kǎ piàn shàng tiē zhe yī méi yìng bì",
+        "vi": "Trên tấm thiệp có dán một đồng xu.",
+        "segs": [
+          "卡片",
+          "上",
+          "贴",
+          "着",
+          "一",
+          "枚",
+          "硬币"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk2-nomoney-p2",
+    "lv": "HSK 2",
+    "section": "youtube",
+    "subtopic": "daily",
+    "topic": "youtube",
+    "src": "YouTube · Storytime in Chinese · Phần 2/2",
+    "title": "Quên mang tiền rồi! (Phần 2/2 · Tốc độ gốc): Thử thách nghe liền",
+    "zhTitle": "我忘带钱了 · HSK 1–2 慢速故事",
+    "summary": "Nghe lại toàn bộ câu chuyện Tiểu Vũ ở tốc độ tự nhiên để kiểm tra phản xạ nghe hiểu.",
+    "mins": 1,
+    "video": {
+      "kind": "yt",
+      "id": "GbDCWkTeOgA",
+      "url": "https://www.youtube.com/watch?v=GbDCWkTeOgA",
+      "embed": "https://www.youtube.com/embed/GbDCWkTeOgA?rel=0",
+      "partStart": 261.7,
+      "partEnd": 321.5,
+      "dur": 322
+    },
+    "lines": [
+      {
+        "start": 261.73,
+        "end": 267.8,
+        "zh": "我帮你付钱吧，小雨非常不好意思，她说",
+        "py": "Wǒ bāng nǐ fù qián ba, xiǎo yǔ fēi cháng bù hǎo yì si, tā shuō",
+        "vi": "Chị trả tiền giúp em nhé. Tiểu Vũ rất ngại, bé nói:",
+        "segs": [
+          "我",
+          "帮",
+          "你",
+          "付",
+          "钱",
+          "吧",
+          "，",
+          "小",
+          "雨",
+          "非常",
+          "不好意思",
+          "，",
+          "她",
+          "说"
+        ]
+      },
+      {
+        "start": 267.8,
+        "end": 269.77,
+        "zh": "谢谢姐姐！",
+        "py": "Xiè xie jiě jie!",
+        "vi": "Em cảm ơn chị ạ!",
+        "segs": [
+          "谢谢",
+          "姐姐",
+          "！"
+        ]
+      },
+      {
+        "start": 269.77,
+        "end": 272.94,
+        "zh": "明天我一定还你钱！",
+        "py": "Míng tiān wǒ yī dìng hái nǐ qián!",
+        "vi": "Ngày mai em nhất định trả tiền chị!",
+        "segs": [
+          "明天",
+          "我",
+          "一定",
+          "还",
+          "你",
+          "钱",
+          "！"
+        ]
+      },
+      {
+        "start": 272.94,
+        "end": 279.13,
+        "zh": "小姐姐笑着说，没关系，不用还啦，第二天",
+        "py": "Xiǎo jie jiě xiào zhe shuō, méi guān xi, bù yòng hái la, dì èr tiān",
+        "vi": "Chị gái mỉm cười nói: Không sao đâu, không cần trả đâu. Ngày hôm sau,",
+        "segs": [
+          "小姐",
+          "姐",
+          "笑",
+          "着",
+          "说",
+          "，",
+          "没关系",
+          "，",
+          "不用",
+          "还",
+          "啦",
+          "，",
+          "第二",
+          "天"
+        ]
+      },
+      {
+        "start": 279.13,
+        "end": 285.07,
+        "zh": "小雨专门坐同一班公交车，她又看见了那个小姐姐",
+        "py": "Xiǎo yǔ zhuān mén zuò tóng yī bān gōng jiāo chē, tā yòu kàn jiàn le nà gè xiǎo jie jiě",
+        "vi": "Tiểu Vũ cố tình đi cùng chuyến xe buýt đó, bé lại gặp chị gái ấy.",
+        "segs": [
+          "小",
+          "雨",
+          "专门",
+          "坐",
+          "同一",
+          "班",
+          "公交车",
+          "，",
+          "她",
+          "又",
+          "看见",
+          "了",
+          "那",
+          "个",
+          "小姐",
+          "姐"
+        ]
+      },
+      {
+        "start": 285.07,
+        "end": 292.07,
+        "zh": "小雨拿出一张可爱的卡片，交给小姐姐，卡片上贴着一枚硬币",
+        "py": "Xiǎo yǔ ná chū yī zhāng kě ài de kǎ piàn, jiāo gěi xiǎo jie jiě, kǎ piàn shàng tiē zhe yī méi yìng bì",
+        "vi": "Tiểu Vũ lấy ra một tấm thiệp dễ thương đưa chị, trên thiệp dán một đồng xu.",
+        "segs": [
+          "小",
+          "雨",
+          "拿出",
+          "一",
+          "张",
+          "可爱",
+          "的",
+          "卡片",
+          "，",
+          "交给",
+          "小姐",
+          "姐",
+          "，",
+          "卡片",
+          "上",
+          "贴",
+          "着",
+          "一",
+          "枚",
+          "硬币"
+        ]
+      },
+      {
+        "start": 292.07,
+        "end": 297.6,
+        "zh": "硬币的周围画着太阳花，卡片上还写着",
+        "py": "Yìng bì de zhōu wéi huà zhe tài yang huā, kǎ piàn shàng hái xiě zhe",
+        "vi": "Xung quanh đồng xu vẽ hoa hướng dương, trên thiệp còn viết:",
+        "segs": [
+          "硬币",
+          "的",
+          "周围",
+          "画",
+          "着",
+          "太阳",
+          "花",
+          "，",
+          "卡片",
+          "上",
+          "还",
+          "写",
+          "着"
+        ]
+      },
+      {
+        "start": 297.6,
+        "end": 303.2,
+        "zh": "姐姐，昨天谢谢你，祝你天天开心！",
+        "py": "Jiě jie, zuó tiān xiè xie nǐ, zhù nǐ tiān tiān kāi xīn!",
+        "vi": "Chị ơi, cảm ơn chị hôm qua, chúc chị ngày nào cũng vui vẻ!",
+        "segs": [
+          "姐姐",
+          "，",
+          "昨天",
+          "谢谢",
+          "你",
+          "，",
+          "祝",
+          "你",
+          "天",
+          "天",
+          "开心",
+          "！"
+        ]
+      },
+      {
+        "start": 303.2,
+        "end": 307.37,
+        "zh": "小姐姐开心地笑了，心里暖暖的",
+        "py": "Xiǎo jie jiě kāi xīn de xiào le, xīn li nuǎn nuǎn de",
+        "vi": "Chị gái vui vẻ mỉm cười, trong lòng thấy ấm áp.",
+        "segs": [
+          "小姐",
+          "姐",
+          "开心",
+          "地",
+          "笑",
+          "了",
+          "，",
+          "心里",
+          "暖",
+          "暖",
+          "的"
+        ]
+      },
+      {
+        "start": 307.87,
+        "end": 314.03,
+        "zh": "如果你喜欢这个故事，或者有什么问题",
+        "py": "Rú guǒ nǐ xǐ huan zhè gè gù shì, huò zhě yǒu shén me wèn tí",
+        "vi": "Nếu bạn thích câu chuyện này, hoặc có câu hỏi gì,",
+        "segs": [
+          "如果",
+          "你",
+          "喜欢",
+          "这",
+          "个",
+          "故事",
+          "，",
+          "或者",
+          "有",
+          "什么",
+          "问题"
+        ]
+      },
+      {
+        "start": 314.03,
+        "end": 321.47,
+        "zh": "记得留言告诉我哦！下次见！",
+        "py": "Jì de liú yán gào sù wǒ ó! xià cì jiàn!",
+        "vi": "nhớ bình luận cho mình biết nhé! Hẹn gặp lại!",
+        "segs": [
+          "记得",
+          "留言",
+          "告诉",
+          "我",
+          "哦",
+          "！",
+          "下次",
+          "见",
+          "！"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk2-restaurant-p1",
+    "lv": "HSK 2",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · talkinchinese_redred · Phần 1/4",
+    "title": "Vlog HSK 2: Đi ăn nhà hàng (Phần 1/4): Hẹn em họ ra ngoài",
+    "zhTitle": "在餐厅里 · HSK 2 慢速 Vlog",
+    "summary": "Tối thứ Sáu chuẩn bị ra ngoài ăn món Đông Bắc cùng em họ và chọn phương tiện di chuyển.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "1QkAGR0U-EU",
+      "url": "https://www.youtube.com/watch?v=1QkAGR0U-EU",
+      "embed": "https://www.youtube.com/embed/1QkAGR0U-EU?rel=0",
+      "partStart": 1.4,
+      "partEnd": 114.2,
+      "dur": 1128
+    },
+    "lines": [
+      {
+        "start": 1.37,
+        "end": 7.23,
+        "zh": "Hello 大家好，现在是星期五的晚上",
+        "py": "Hello dà jiā hǎo, xiàn zài shì xīng qī wǔ de wǎn shang",
+        "vi": "Hello mọi người, bây giờ là tối thứ Sáu.",
+        "segs": [
+          "H",
+          "e",
+          "l",
+          "l",
+          "o",
+          " ",
+          "大家",
+          "好",
+          "，",
+          "现在",
+          "是",
+          "星期",
+          "五",
+          "的",
+          "晚上"
+        ]
+      },
+      {
+        "start": 7.93,
+        "end": 14.6,
+        "zh": "现在是晚上7点，我肚子饿了",
+        "py": "Xiàn zài shì wǎn shang 7diǎn, wǒ dù zi è le",
+        "vi": "Bây giờ là 7 giờ tối, mình đói bụng rồi.",
+        "segs": [
+          "现在",
+          "是",
+          "晚上",
+          "7",
+          "点",
+          "，",
+          "我",
+          "肚子",
+          "饿",
+          "了"
+        ]
+      },
+      {
+        "start": 15.0,
+        "end": 22.27,
+        "zh": "我要去吃饭，今天我不在家里吃饭",
+        "py": "Wǒ yào qù chī fàn, jīn tiān wǒ bù zài jiā lǐ chī fàn",
+        "vi": "Mình chuẩn bị đi ăn, hôm nay mình không ăn cơm ở nhà.",
+        "segs": [
+          "我",
+          "要",
+          "去",
+          "吃饭",
+          "，",
+          "今天",
+          "我",
+          "不",
+          "在家",
+          "里",
+          "吃饭"
+        ]
+      },
+      {
+        "start": 22.8,
+        "end": 29.67,
+        "zh": "我要出去吃饭，那我去哪里吃饭呢",
+        "py": "Wǒ yào chū qù chī fàn, nà wǒ qù nǎ lǐ chī fàn ne",
+        "vi": "Mình sẽ ra ngoài ăn, vậy mình đi đâu ăn nhỉ?",
+        "segs": [
+          "我",
+          "要",
+          "出去",
+          "吃饭",
+          "，",
+          "那",
+          "我",
+          "去",
+          "哪里",
+          "吃饭",
+          "呢"
+        ]
+      },
+      {
+        "start": 30.3,
+        "end": 35.6,
+        "zh": "我要去一家东北饭馆吃饭",
+        "py": "Wǒ yào qù yī jiā dōng běi fàn guǎn chī fàn",
+        "vi": "Mình sẽ đi một quán ăn Đông Bắc.",
+        "segs": [
+          "我",
+          "要",
+          "去",
+          "一",
+          "家",
+          "东北",
+          "饭馆",
+          "吃饭"
+        ]
+      },
+      {
+        "start": 37.2,
+        "end": 44.04,
+        "zh": "我很高兴，因为今天我要吃东北菜",
+        "py": "Wǒ hěn gāo xìng, yīn wèi jīn tiān wǒ yào chī dōng běi cài",
+        "vi": "Mình rất vui, vì hôm nay mình sẽ ăn món Đông Bắc.",
+        "segs": [
+          "我",
+          "很",
+          "高兴",
+          "，",
+          "因为",
+          "今天",
+          "我",
+          "要",
+          "吃",
+          "东北",
+          "菜"
+        ]
+      },
+      {
+        "start": 45.2,
+        "end": 52.44,
+        "zh": "等一下我就要出去了，我要出门了",
+        "py": "Děng yī xià wǒ jiù yào chū qù le, wǒ yào chū mén le",
+        "vi": "Chút nữa mình ra ngoài ngay, mình chuẩn bị rời nhà rồi.",
+        "segs": [
+          "等",
+          "一",
+          "下",
+          "我",
+          "就要",
+          "出去",
+          "了",
+          "，",
+          "我",
+          "要",
+          "出门",
+          "了"
+        ]
+      },
+      {
+        "start": 53.33,
+        "end": 57.77,
+        "zh": "这个是门，我家的门",
+        "py": "Zhè gè shì mén, wǒ jiā de mén",
+        "vi": "Đây là cửa, cửa nhà mình.",
+        "segs": [
+          "这",
+          "个",
+          "是",
+          "门",
+          "，",
+          "我",
+          "家",
+          "的",
+          "门"
+        ]
+      },
+      {
+        "start": 58.7,
+        "end": 63.7,
+        "zh": "等一下我要出去，我要出门了",
+        "py": "Děng yī xià wǒ yào chū qù, wǒ yào chū mén le",
+        "vi": "Lát nữa mình ra ngoài, mình rời nhà đi đây.",
+        "segs": [
+          "等",
+          "一",
+          "下",
+          "我",
+          "要",
+          "出去",
+          "，",
+          "我",
+          "要",
+          "出门",
+          "了"
+        ]
+      },
+      {
+        "start": 65.2,
+        "end": 71.9,
+        "zh": "那我跟谁去吃呢，跟我的表妹",
+        "py": "Nà wǒ gēn shéi qù chī ne, gēn wǒ de biǎo mèi",
+        "vi": "Vậy mình đi ăn với ai nhỉ? Với em họ của mình.",
+        "segs": [
+          "那",
+          "我",
+          "跟",
+          "谁",
+          "去",
+          "吃",
+          "呢",
+          "，",
+          "跟",
+          "我",
+          "的",
+          "表",
+          "妹"
+        ]
+      },
+      {
+        "start": 72.93,
+        "end": 79.3,
+        "zh": "我的表妹，跟我的表妹去吃饭",
+        "py": "Wǒ de biǎo mèi, gēn wǒ de biǎo mèi qù chī fàn",
+        "vi": "Em họ của mình, mình đi ăn với em ấy.",
+        "segs": [
+          "我",
+          "的",
+          "表",
+          "妹",
+          "，",
+          "跟",
+          "我",
+          "的",
+          "表",
+          "妹",
+          "去",
+          "吃饭"
+        ]
+      },
+      {
+        "start": 80.4,
+        "end": 86.57,
+        "zh": "我的表妹是我爸爸的妹妹的女儿",
+        "py": "Wǒ de biǎo mèi shì wǒ bà ba de mèi mei de nǚ ér",
+        "vi": "Em họ mình là con gái của em gái bố mình.",
+        "segs": [
+          "我",
+          "的",
+          "表",
+          "妹",
+          "是",
+          "我",
+          "爸爸",
+          "的",
+          "妹妹",
+          "的",
+          "女儿"
+        ]
+      },
+      {
+        "start": 87.8,
+        "end": 92.3,
+        "zh": "等一下我要跟她一起去吃饭",
+        "py": "Děng yī xià wǒ yào gēn tā yī qǐ qù chī fàn",
+        "vi": "Lát nữa mình sẽ đi ăn cùng em ấy.",
+        "segs": [
+          "等",
+          "一",
+          "下",
+          "我",
+          "要",
+          "跟",
+          "她",
+          "一起",
+          "去",
+          "吃饭"
+        ]
+      },
+      {
+        "start": 93.7,
+        "end": 98.87,
+        "zh": "我要带你们去饭馆吃饭",
+        "py": "Wǒ yào dài nǐ men qù fàn guǎn chī fàn",
+        "vi": "Mình sẽ dẫn các bạn cùng đi quán ăn nhé.",
+        "segs": [
+          "我",
+          "要",
+          "带",
+          "你们",
+          "去",
+          "饭馆",
+          "吃饭"
+        ]
+      },
+      {
+        "start": 101.37,
+        "end": 107.37,
+        "zh": "那我怎么去呢，我开车去吗",
+        "py": "Nà wǒ zěn me qù ne, wǒ kāi chē qù ma",
+        "vi": "Vậy mình đi bằng gì nhỉ? Mình tự lái xe à?",
+        "segs": [
+          "那",
+          "我",
+          "怎么",
+          "去",
+          "呢",
+          "，",
+          "我",
+          "开车",
+          "去",
+          "吗"
+        ]
+      },
+      {
+        "start": 109.23,
+        "end": 114.17,
+        "zh": "不是我坐公共汽车去吗",
+        "py": "Bù shì wǒ zuò gōng gòng qì chē qù ma",
+        "vi": "Không phải, hay mình đi xe buýt?",
+        "segs": [
+          "不",
+          "是",
+          "我",
+          "坐",
+          "公共汽车",
+          "去",
+          "吗"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk2-restaurant-p2",
+    "lv": "HSK 2",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · talkinchinese_redred · Phần 2/4",
+    "title": "Vlog HSK 2: Đi ăn nhà hàng (Phần 2/4): Gọi xe bằng điện thoại",
+    "zhTitle": "在餐厅里 · HSK 2 慢速 Vlog",
+    "summary": "Luyện cách nói đặt taxi qua app, chỉ mang điện thoại thanh toán và chờ tài xế đến đón.",
+    "mins": 2,
+    "video": {
+      "kind": "yt",
+      "id": "1QkAGR0U-EU",
+      "url": "https://www.youtube.com/watch?v=1QkAGR0U-EU",
+      "embed": "https://www.youtube.com/embed/1QkAGR0U-EU?rel=0",
+      "partStart": 115.3,
+      "partEnd": 216.5,
+      "dur": 1128
+    },
+    "lines": [
+      {
+        "start": 115.33,
+        "end": 119.63,
+        "zh": "也不是，我打车去",
+        "py": "Yě bù shì, wǒ dǎ chē qù",
+        "vi": "Cũng không phải, mình bắt taxi đi.",
+        "segs": [
+          "也",
+          "不",
+          "是",
+          "，",
+          "我",
+          "打车",
+          "去"
+        ]
+      },
+      {
+        "start": 121.17,
+        "end": 124.37,
+        "zh": "我坐出租车去",
+        "py": "Wǒ zuò chū zū chē qù",
+        "vi": "Mình đi taxi.",
+        "segs": [
+          "我",
+          "坐",
+          "出租车",
+          "去"
+        ]
+      },
+      {
+        "start": 127.3,
+        "end": 133.7,
+        "zh": "我不可以走路去，因为太远了",
+        "py": "Wǒ bù kě yǐ zǒu lù qù, yīn wèi tài yuǎn le",
+        "vi": "Mình không đi bộ được, vì xa quá.",
+        "segs": [
+          "我",
+          "不",
+          "可以",
+          "走路",
+          "去",
+          "，",
+          "因为",
+          "太",
+          "远",
+          "了"
+        ]
+      },
+      {
+        "start": 134.13,
+        "end": 138.6,
+        "zh": "我要打车，我要坐出租车",
+        "py": "Wǒ yào dǎ chē, wǒ yào zuò chū zū chē",
+        "vi": "Mình muốn bắt xe, mình đi taxi.",
+        "segs": [
+          "我",
+          "要",
+          "打车",
+          "，",
+          "我",
+          "要",
+          "坐",
+          "出租车"
+        ]
+      },
+      {
+        "start": 140.7,
+        "end": 143.97,
+        "zh": "那我怎么打车呢",
+        "py": "Nà wǒ zěn me dǎ chē ne",
+        "vi": "Vậy mình đặt xe bằng cách nào?",
+        "segs": [
+          "那",
+          "我",
+          "怎么",
+          "打车",
+          "呢"
+        ]
+      },
+      {
+        "start": 145.33,
+        "end": 149.0,
+        "zh": "我用我的手机打车",
+        "py": "Wǒ yòng wǒ de shǒu jī dǎ chē",
+        "vi": "Mình dùng điện thoại để đặt xe.",
+        "segs": [
+          "我",
+          "用",
+          "我",
+          "的",
+          "手机",
+          "打车"
+        ]
+      },
+      {
+        "start": 150.77,
+        "end": 155.17,
+        "zh": "我用手机可以叫出租车",
+        "py": "Wǒ yòng shǒu jī kě yǐ jiào chū zū chē",
+        "vi": "Mình dùng điện thoại là gọi được taxi.",
+        "segs": [
+          "我",
+          "用",
+          "手机",
+          "可以",
+          "叫",
+          "出租车"
+        ]
+      },
+      {
+        "start": 155.67,
+        "end": 158.77,
+        "zh": "我用手机可以打车",
+        "py": "Wǒ yòng shǒu jī kě yǐ dǎ chē",
+        "vi": "Mình dùng điện thoại là bắt được xe.",
+        "segs": [
+          "我",
+          "用",
+          "手机",
+          "可以",
+          "打车"
+        ]
+      },
+      {
+        "start": 160.37,
+        "end": 163.87,
+        "zh": "那好，我们现在出去吧",
+        "py": "Nà hǎo, wǒ men xiàn zài chū qù ba",
+        "vi": "Được rồi, giờ chúng ta ra ngoài thôi.",
+        "segs": [
+          "那",
+          "好",
+          "，",
+          "我们",
+          "现在",
+          "出去",
+          "吧"
+        ]
+      },
+      {
+        "start": 166.13,
+        "end": 172.86,
+        "zh": "那我要带什么出去呢，带什么出去",
+        "py": "Nà wǒ yào dài shén me chū qù ne, dài shén me chū qù",
+        "vi": "Vậy mình mang gì ra ngoài nhỉ? Mang gì đây?",
+        "segs": [
+          "那",
+          "我",
+          "要",
+          "带",
+          "什么",
+          "出去",
+          "呢",
+          "，",
+          "带",
+          "什么",
+          "出去"
+        ]
+      },
+      {
+        "start": 173.87,
+        "end": 182.9,
+        "zh": "我只带我的手机出去",
+        "py": "Wǒ zhī dài wǒ de shǒu jī chū qù",
+        "vi": "Mình chỉ mang mỗi điện thoại ra ngoài thôi.",
+        "segs": [
+          "我",
+          "只",
+          "带",
+          "我",
+          "的",
+          "手机",
+          "出去"
+        ]
+      },
+      {
+        "start": 183.4,
+        "end": 187.54,
+        "zh": "其他的不带",
+        "py": "Qí tā de bù dài",
+        "vi": "Mấy thứ khác không mang.",
+        "segs": [
+          "其他",
+          "的",
+          "不",
+          "带"
+        ]
+      },
+      {
+        "start": 188.23,
+        "end": 192.93,
+        "zh": "钱呢？要带钱吗，不用",
+        "py": "Qián ne? yào dài qián ma, bù yòng",
+        "vi": "Còn tiền thì sao? Có cần mang tiền không? Không cần.",
+        "segs": [
+          "钱",
+          "呢",
+          "？",
+          "要",
+          "带",
+          "钱",
+          "吗",
+          "，",
+          "不用"
+        ]
+      },
+      {
+        "start": 193.67,
+        "end": 197.57,
+        "zh": "因为手机可以给钱",
+        "py": "Yīn wèi shǒu jī kě yǐ gěi qián",
+        "vi": "Vì điện thoại có thể trả tiền được.",
+        "segs": [
+          "因为",
+          "手机",
+          "可以",
+          "给",
+          "钱"
+        ]
+      },
+      {
+        "start": 200.5,
+        "end": 206.54,
+        "zh": "现在我在外面，我已经用手机叫车了",
+        "py": "Xiàn zài wǒ zài wài miàn, wǒ yǐ jīng yòng shǒu jī jiào chē le",
+        "vi": "Bây giờ mình đang ở bên ngoài, mình đã đặt xe bằng điện thoại rồi.",
+        "segs": [
+          "现在",
+          "我",
+          "在",
+          "外面",
+          "，",
+          "我",
+          "已经",
+          "用",
+          "手机",
+          "叫",
+          "车",
+          "了"
+        ]
+      },
+      {
+        "start": 209.07,
+        "end": 216.54,
+        "zh": "司机还有两分钟就到，所以我要走快一点",
+        "py": "Sī jī hái yǒu liǎng fēn zhōng jiù dào, suǒ yǐ wǒ yào zǒu kuài yī diǎn",
+        "vi": "Tài xế còn 2 phút nữa là tới, nên mình phải đi nhanh hơn chút.",
+        "segs": [
+          "司机",
+          "还有",
+          "两",
+          "分钟",
+          "就",
+          "到",
+          "，",
+          "所以",
+          "我",
+          "要",
+          "走",
+          "快",
+          "一",
+          "点"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk2-restaurant-p3",
+    "lv": "HSK 2",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · talkinchinese_redred · Phần 3/4",
+    "title": "Vlog HSK 2: Đi ăn nhà hàng (Phần 3/4): Ngồi xe & tới quán sủi cảo",
+    "zhTitle": "在餐厅里 · HSK 2 慢速 Vlog",
+    "summary": "Nghe lời nhắc dây an toàn trên xe, ước lượng thời gian tới nơi và bước vào quán sủi cảo đông khách.",
+    "mins": 3,
+    "video": {
+      "kind": "yt",
+      "id": "1QkAGR0U-EU",
+      "url": "https://www.youtube.com/watch?v=1QkAGR0U-EU",
+      "embed": "https://www.youtube.com/embed/1QkAGR0U-EU?rel=0",
+      "partStart": 220.0,
+      "partEnd": 357.1,
+      "dur": 1128
+    },
+    "lines": [
+      {
+        "start": 219.97,
+        "end": 226.2,
+        "zh": "车到了，我要上车了，司机到了",
+        "py": "Chē dào le, wǒ yào shàng chē le, sī jī dào le",
+        "vi": "Xe tới rồi, mình lên xe đây, tài xế tới rồi.",
+        "segs": [
+          "车",
+          "到",
+          "了",
+          "，",
+          "我",
+          "要",
+          "上车",
+          "了",
+          "，",
+          "司机",
+          "到",
+          "了"
+        ]
+      },
+      {
+        "start": 230.7,
+        "end": 238.16,
+        "zh": "你好你好 1994(手机尾号)，行程开始，请您提醒乘客系好安全带",
+        "py": "Nǐ hǎo nǐ hǎo 1994(shǒu jī wěi hào ), xíng chéng kāi shǐ, qǐng nín tí xǐng chéng kè xì hǎo ān quán dài",
+        "vi": "Chào bạn, đuôi số 1994, hành trình bắt đầu, vui lòng nhắc hành khách thắt dây an toàn.",
+        "segs": [
+          "你",
+          "好",
+          "你",
+          "好",
+          " ",
+          "1",
+          "9",
+          "9",
+          "4",
+          "(",
+          "手机",
+          "尾",
+          "号",
+          ")",
+          "，",
+          "行程",
+          "开始",
+          "，",
+          "请",
+          "您",
+          "提醒",
+          "乘客",
+          "系",
+          "好",
+          "安全",
+          "带"
+        ]
+      },
+      {
+        "start": 241.27,
+        "end": 245.87,
+        "zh": "过去要多长时间呀，20分钟，20分钟左右",
+        "py": "Guò qù yào duō zhǎng shí jiān ya, 20fēn zhōng, 20fēn zhōng zuǒ yòu",
+        "vi": "Đi tới đó mất bao lâu nhỉ? 20 phút, tầm 20 phút.",
+        "segs": [
+          "过去",
+          "要",
+          "多",
+          "长",
+          "时间",
+          "呀",
+          "，",
+          "2",
+          "0",
+          "分钟",
+          "，",
+          "2",
+          "0",
+          "分钟",
+          "左右"
+        ]
+      },
+      {
+        "start": 252.1,
+        "end": 258.2,
+        "zh": "还有3.7(三点七)公里，还有10分钟就到了",
+        "py": "Hái yǒu 3.7(sān diǎn qī )gōng lǐ, hái yǒu 10fēn zhōng jiù dào le",
+        "vi": "Còn 3,7 km nữa, khoảng 10 phút là tới rồi.",
+        "segs": [
+          "还有",
+          "3",
+          ".",
+          "7",
+          "(",
+          "三",
+          "点",
+          "七",
+          ")",
+          "公里",
+          "，",
+          "还有",
+          "1",
+          "0",
+          "分钟",
+          "就",
+          "到",
+          "了"
+        ]
+      },
+      {
+        "start": 260.9,
+        "end": 263.47,
+        "zh": "马上就要到了",
+        "py": "Mǎ shàng jiù yào dào le",
+        "vi": "Sắp tới nơi rồi.",
+        "segs": [
+          "马上",
+          "就要",
+          "到",
+          "了"
+        ]
+      },
+      {
+        "start": 266.13,
+        "end": 269.9,
+        "zh": "我现在下车了，下车了",
+        "py": "Wǒ xiàn zài xià chē le, xià chē le",
+        "vi": "Giờ mình xuống xe rồi, xuống xe rồi.",
+        "segs": [
+          "我",
+          "现在",
+          "下车",
+          "了",
+          "，",
+          "下车",
+          "了"
+        ]
+      },
+      {
+        "start": 275.67,
+        "end": 279.4,
+        "zh": "我要去的餐厅在那边",
+        "py": "Wǒ yào qù de cān tīng zài nà bian",
+        "vi": "Nhà hàng mình muốn tới ở bên kia.",
+        "segs": [
+          "我",
+          "要",
+          "去",
+          "的",
+          "餐厅",
+          "在",
+          "那边"
+        ]
+      },
+      {
+        "start": 282.47,
+        "end": 285.44,
+        "zh": "那个是我要去的餐厅",
+        "py": "Nà gè shì wǒ yào qù de cān tīng",
+        "vi": "Cái kia chính là nhà hàng mình muốn tới.",
+        "segs": [
+          "那",
+          "个",
+          "是",
+          "我",
+          "要",
+          "去",
+          "的",
+          "餐厅"
+        ]
+      },
+      {
+        "start": 290.2,
+        "end": 293.03,
+        "zh": "但是这里很黑",
+        "py": "Dàn shì zhè lǐ hěn hēi",
+        "vi": "Nhưng ở đây tối quá.",
+        "segs": [
+          "但是",
+          "这里",
+          "很",
+          "黑"
+        ]
+      },
+      {
+        "start": 300.7,
+        "end": 303.83,
+        "zh": "这个餐厅是吃饺子的",
+        "py": "Zhè gè cān tīng shì chī jiǎo zi de",
+        "vi": "Nhà hàng này bán sủi cảo.",
+        "segs": [
+          "这",
+          "个",
+          "餐厅",
+          "是",
+          "吃",
+          "饺子",
+          "的"
+        ]
+      },
+      {
+        "start": 305.1,
+        "end": 309.87,
+        "zh": "它的名字叫新飞龙饺子馆",
+        "py": "Tā de míng zi jiào xīn fēi lóng jiǎo zi guǎn",
+        "vi": "Tên của nó là quán sủi cảo Tân Phi Long.",
+        "segs": [
+          "它",
+          "的",
+          "名字",
+          "叫",
+          "新",
+          "飞",
+          "龙",
+          "饺子",
+          "馆"
+        ]
+      },
+      {
+        "start": 310.83,
+        "end": 316.94,
+        "zh": "这是一个东北餐厅，这是一个东北饭馆",
+        "py": "Zhè shì yī gè dōng běi cān tīng, zhè shì yī gè dōng běi fàn guǎn",
+        "vi": "Đây là một nhà hàng Đông Bắc, một quán ăn Đông Bắc.",
+        "segs": [
+          "这",
+          "是",
+          "一",
+          "个",
+          "东北",
+          "餐厅",
+          "，",
+          "这",
+          "是",
+          "一",
+          "个",
+          "东北",
+          "饭馆"
+        ]
+      },
+      {
+        "start": 322.97,
+        "end": 329.87,
+        "zh": "里面的人还挺多的，饭馆里面的人还挺多的",
+        "py": "Lǐ miàn de rén hái tǐng duō de, fàn guǎn lǐ miàn de rén hái tǐng duō de",
+        "vi": "Bên trong khá đông người, trong quán rất đông.",
+        "segs": [
+          "里面",
+          "的",
+          "人",
+          "还",
+          "挺",
+          "多",
+          "的",
+          "，",
+          "饭馆",
+          "里面",
+          "的",
+          "人",
+          "还",
+          "挺",
+          "多",
+          "的"
+        ]
+      },
+      {
+        "start": 334.73,
+        "end": 341.0,
+        "zh": "现在我要进去了，现在我要进去",
+        "py": "Xiàn zài wǒ yào jìn qù le, xiàn zài wǒ yào jìn qù",
+        "vi": "Giờ mình đi vào trong đây.",
+        "segs": [
+          "现在",
+          "我",
+          "要",
+          "进去",
+          "了",
+          "，",
+          "现在",
+          "我",
+          "要",
+          "进去"
+        ]
+      },
+      {
+        "start": 345.27,
+        "end": 346.97,
+        "zh": "好多人呀",
+        "py": "Hǎo duō rén ya",
+        "vi": "Đông người thật đấy!",
+        "segs": [
+          "好多",
+          "人",
+          "呀"
+        ]
+      },
+      {
+        "start": 350.33,
+        "end": 357.07,
+        "zh": "我的表妹在这里，她已经来了，她在等我",
+        "py": "Wǒ de biǎo mèi zài zhè lǐ, tā yǐ jīng lái le, tā zài děng wǒ",
+        "vi": "Em họ mình ở đây rồi, em ấy đến rồi, đang đợi mình.",
+        "segs": [
+          "我",
+          "的",
+          "表",
+          "妹",
+          "在",
+          "这里",
+          "，",
+          "她",
+          "已经",
+          "来",
+          "了",
+          "，",
+          "她",
+          "在",
+          "等",
+          "我"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
+    "id": "yt-hsk2-restaurant-p4",
+    "lv": "HSK 2",
+    "section": "youtube",
+    "subtopic": "vlog",
+    "topic": "youtube",
+    "src": "YouTube · talkinchinese_redred · Phần 4/4",
+    "title": "Vlog HSK 2: Đi ăn nhà hàng (Phần 4/4): Xem thực đơn & gọi món",
+    "zhTitle": "在餐厅里 · HSK 2 慢速 Vlog",
+    "summary": "Xem thực đơn, giới thiệu món thịt chiên sốt chua ngọt Đông Bắc và gọi sủi cảo.",
+    "mins": 3,
+    "video": {
+      "kind": "yt",
+      "id": "1QkAGR0U-EU",
+      "url": "https://www.youtube.com/watch?v=1QkAGR0U-EU",
+      "embed": "https://www.youtube.com/embed/1QkAGR0U-EU?rel=0",
+      "partStart": 373.1,
+      "partEnd": 499.5,
+      "dur": 1128
+    },
+    "lines": [
+      {
+        "start": 373.07,
+        "end": 374.64,
+        "zh": "这是菜单",
+        "py": "Zhè shì cài dān",
+        "vi": "Đây là thực đơn.",
+        "segs": [
+          "这",
+          "是",
+          "菜单"
+        ]
+      },
+      {
+        "start": 376.4,
+        "end": 380.47,
+        "zh": "菜单，我们现在在看菜单",
+        "py": "Cài dān, wǒ men xiàn zài zài kàn cài dān",
+        "vi": "Thực đơn, tụi mình đang xem thực đơn.",
+        "segs": [
+          "菜单",
+          "，",
+          "我们",
+          "现在",
+          "在",
+          "看",
+          "菜单"
+        ]
+      },
+      {
+        "start": 383.8,
+        "end": 385.57,
+        "zh": "我们要点菜",
+        "py": "Wǒ men yào diǎn cài",
+        "vi": "Tụi mình sắp gọi món.",
+        "segs": [
+          "我们",
+          "要点",
+          "菜"
+        ]
+      },
+      {
+        "start": 396.4,
+        "end": 397.7,
+        "zh": "你要吃什么",
+        "py": "Nǐ yào chī shén me",
+        "vi": "Em muốn ăn gì?",
+        "segs": [
+          "你",
+          "要",
+          "吃",
+          "什么"
+        ]
+      },
+      {
+        "start": 403.27,
+        "end": 404.27,
+        "zh": "可以啊",
+        "py": "Kě yǐ a",
+        "vi": "Được nha.",
+        "segs": [
+          "可以",
+          "啊"
+        ]
+      },
+      {
+        "start": 408.8,
+        "end": 411.3,
+        "zh": "我想要吃这个",
+        "py": "Wǒ xiǎng yào chī zhè gè",
+        "vi": "Mình muốn ăn món này.",
+        "segs": [
+          "我",
+          "想",
+          "要",
+          "吃",
+          "这",
+          "个"
+        ]
+      },
+      {
+        "start": 416.67,
+        "end": 420.94,
+        "zh": "东北最有名的菜—锅包肉",
+        "py": "Dōng běi zuì yǒu míng de cài —guō bāo ròu",
+        "vi": "Món nổi tiếng nhất vùng Đông Bắc — thịt chiên sốt chua ngọt (锅包肉).",
+        "segs": [
+          "东北",
+          "最",
+          "有名",
+          "的",
+          "菜",
+          "—",
+          "锅",
+          "包",
+          "肉"
+        ]
+      },
+      {
+        "start": 423.23,
+        "end": 425.9,
+        "zh": "这是东北最有名的菜",
+        "py": "Zhè shì dōng běi zuì yǒu míng de cài",
+        "vi": "Đây là món nổi tiếng nhất Đông Bắc.",
+        "segs": [
+          "这",
+          "是",
+          "东北",
+          "最",
+          "有名",
+          "的",
+          "菜"
+        ]
+      },
+      {
+        "start": 431.63,
+        "end": 433.53,
+        "zh": "你想吃什么",
+        "py": "Nǐ xiǎng chī shén me",
+        "vi": "Bạn muốn ăn gì?",
+        "segs": [
+          "你",
+          "想",
+          "吃",
+          "什么"
+        ]
+      },
+      {
+        "start": 438.7,
+        "end": 440.97,
+        "zh": "你想点什么菜",
+        "py": "Nǐ xiǎng diǎn shén me cài",
+        "vi": "Bạn muốn gọi món gì?",
+        "segs": [
+          "你",
+          "想",
+          "点",
+          "什么",
+          "菜"
+        ]
+      },
+      {
+        "start": 444.3,
+        "end": 447.53,
+        "zh": "这个看起来挺好吃的",
+        "py": "Zhè gè kàn qǐ lai tǐng hǎo chī de",
+        "vi": "Món này trông khá ngon đấy.",
+        "segs": [
+          "这",
+          "个",
+          "看起来",
+          "挺好",
+          "吃",
+          "的"
+        ]
+      },
+      {
+        "start": 452.77,
+        "end": 455.74,
+        "zh": "这个看起来也不错",
+        "py": "Zhè gè kàn qǐ lai yě bù cuò",
+        "vi": "Món này trông cũng ổn.",
+        "segs": [
+          "这",
+          "个",
+          "看起来",
+          "也",
+          "不错"
+        ]
+      },
+      {
+        "start": 462.8,
+        "end": 465.5,
+        "zh": "这个饺子这么大",
+        "py": "Zhè gè jiǎo zi zhè me dà",
+        "vi": "Sủi cảo này to thế!",
+        "segs": [
+          "这",
+          "个",
+          "饺子",
+          "这么",
+          "大"
+        ]
+      },
+      {
+        "start": 471.43,
+        "end": 475.1,
+        "zh": "我们现在来点菜吧",
+        "py": "Wǒ men xiàn zài lái diǎn cài ba",
+        "vi": "Bây giờ chúng ta gọi món nhé.",
+        "segs": [
+          "我们",
+          "现在",
+          "来",
+          "点",
+          "菜",
+          "吧"
+        ]
+      },
+      {
+        "start": 479.23,
+        "end": 486.13,
+        "zh": "我们想要一份饺子",
+        "py": "Wǒ men xiǎng yào yī fèn jiǎo zi",
+        "vi": "Chúng tôi muốn một phần sủi cảo.",
+        "segs": [
+          "我们",
+          "想",
+          "要",
+          "一",
+          "份",
+          "饺子"
+        ]
+      },
+      {
+        "start": 494.83,
+        "end": 499.53,
+        "zh": "我们还想要一份糖醋里脊",
+        "py": "Wǒ men hái xiǎng yào yī fèn táng cù lǐ jí",
+        "vi": "Chúng tôi còn muốn thêm một phần thăn heo sốt chua ngọt (糖醋里脊).",
+        "segs": [
+          "我们",
+          "还",
+          "想",
+          "要",
+          "一",
+          "份",
+          "糖",
+          "醋",
+          "里",
+          "脊"
+        ]
+      }
+    ],
+    "qs": []
+  },
+  {
     "id": "yt-chengdu-p1",
     "lv": "HSK 3",
     "section": "youtube",

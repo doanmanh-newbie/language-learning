@@ -240,6 +240,85 @@
   });
   window.addEventListener('hashchange', stopRec);
 
-  window.HF_PITCH = { widgetHTML, drawCanvas, stopRec };
+  function drawFreeContour(canvas, hzList) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const padX = 24, padY = 12, plotW = W - padX * 2, plotH = H - padY * 2;
+    const yOf = lv => padY + plotH * (1 - (lv - 1) / 4);
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+    ctx.fillStyle = 'rgba(148,163,184,0.75)';
+    ctx.font = '700 10px Nunito, system-ui, sans-serif';
+    ctx.lineWidth = 1;
+    for (let lv = 1; lv <= 5; lv++) {
+      const y = yOf(lv);
+      ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(W - padX, y); ctx.stroke();
+      ctx.fillText(String(lv), 7, y + 3);
+    }
+    const valid = (hzList || []).filter(f => f > 70 && f < 480);
+    if (valid.length < 3) {
+      ctx.fillStyle = 'rgba(148,163,184,0.85)';
+      ctx.font = '700 11px Nunito, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Chưa đủ tín hiệu cao độ — thử đọc to gần micro hơn', W / 2, H / 2 + 4);
+      ctx.textAlign = 'start';
+      return;
+    }
+    const semis = valid.map(f => 12 * Math.log2(f / 100));
+    const sorted = semis.slice().sort((a, b) => a - b);
+    const minS = sorted[Math.floor(sorted.length * 0.05)];
+    const maxS = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+    const span = Math.max(3, maxS - minS);
+    const norm = semis.map(s => Math.max(1.1, Math.min(4.9, 1.2 + ((s - minS) / span) * 3.5)));
+    ctx.save();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    norm.forEach((lv, i) => {
+      const x = padX + (i / Math.max(1, norm.length - 1)) * plotW;
+      const y = yOf(lv);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  async function extractF0FromBlob(blob) {
+    if (!blob) return [];
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return [];
+    const ctx = new AC();
+    try {
+      const arr = await blob.arrayBuffer();
+      const audioBuf = await ctx.decodeAudioData(arr);
+      const data = audioBuf.getChannelData(0);
+      const sr = audioBuf.sampleRate;
+      const win = Math.min(2048, data.length);
+      const hop = Math.max(256, Math.floor(sr * 0.035));
+      const freqs = [];
+      for (let i = 0; i + win <= data.length && freqs.length < 180; i += hop) {
+        const f0 = autoCorrelate(data.subarray(i, i + win), sr);
+        if (f0 > 70 && f0 < 480) freqs.push(f0);
+      }
+      // Lọc nhiễu trung vị 3 điểm
+      if (freqs.length >= 3) {
+        return freqs.map((v, i) => {
+          if (i === 0 || i === freqs.length - 1) return v;
+          const tri = [freqs[i - 1], v, freqs[i + 1]].sort((a, b) => a - b);
+          return tri[1];
+        });
+      }
+      return freqs;
+    } catch (e) {
+      return [];
+    } finally {
+      try { ctx.close(); } catch (e) {}
+    }
+  }
+
+  window.HF_PITCH = { widgetHTML, drawCanvas, drawFreeContour, extractF0FromBlob, stopRec };
   if (typeof routes !== 'undefined') routes.unshift([/^tools\/pitch$/, viewPitchLab]);
 })();

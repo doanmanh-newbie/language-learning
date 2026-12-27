@@ -587,17 +587,17 @@
       const t = han(targetZh), h = han(P.sr.heard);
       const marked = [...t].map(c => `<span class="${h.includes(c) ? 'ok-c' : 'bad-c'}">${esc(c)}</span>`).join('');
       const pctNum = Math.round(P.sr.score * 100);
-      const tag = P.sr.score >= 0.75 ? '✓ Rất rõ!' : P.sr.score >= 0.5 ? '△ Khá tốt' : 'Thử đọc lại chậm hơn nhé';
+      const tag = P.sr.score >= 0.75 ? 'Khớp mặt chữ' : P.sr.score >= 0.5 ? 'Khớp một phần' : 'Thử đọc chậm hơn nhé';
       resHTML = `<div class="sg-speak-res ${P.sr.score >= 0.7 ? 'ok' : 'warn'}">
-        <div class="sg-speak-score"><b>${tag} · ${pctNum}%</b>${P.srBonus ? '<span class="sg-xp">+3 XP</span>' : ''}</div>
+        <div class="sg-speak-score"><b>🔤 ${tag}: ${pctNum}%</b>${P.srBonus ? '<span class="sg-xp">+3 XP</span>' : ''}</div>
         <div class="sg-speak-chars hz">${marked}</div>
-        <small>Máy nghe: <span class="hz">${esc(P.sr.heard || '(chưa nghe rõ)')}</span></small>
+        <small>Nhận diện mặt chữ: <span class="hz">${esc(P.sr.heard || '(chưa nghe rõ)')}</span> · <i>không đánh giá chuẩn thanh điệu 100%</i></small>
       </div>`;
     }
     return `<div class="sg-speak-box">
       <div class="sg-speak-head">
-        <span>🎤 Luyện nói nhanh: đọc to câu vừa hoàn thành</span>
-        <button type="button" class="sg-mic-pill ${P.srListening ? 'on' : ''}" data-jp="speak-check">${P.srListening ? '⏹ Dừng' : P.sr ? '🎤 Đọc lại' : '🎤 Đọc to'}</button>
+        <span>🗣️ Luyện đọc nhanh · đối chiếu mẫu &amp; <a href="#/tools/pitch" class="hj-inline-link">soi thanh điệu F0</a></span>
+        <button type="button" class="sg-mic-pill ${P.srListening ? 'on' : ''}" data-jp="speak-check" title="Chỉ nhận diện mặt chữ qua trình duyệt, không đo chuẩn thanh điệu 100%">${P.srListening ? '⏹ Dừng' : P.sr ? '🔤 Nhận diện lại' : '🔤 So mặt chữ (SR)'}</button>
       </div>
       ${resHTML}
     </div>`;
@@ -833,13 +833,21 @@
     const m = P.m, mistakes = P.mistakes;
     J.finishMan(m); study(18);
     const nx = J.track().flat[m.g + 1], newLv = nx && nx.lv !== m.lv;
+    const matchVideoLv = m.lv.isBct ? 3 : Math.max(1, Math.min(3, m.lv.code || 1));
     render(`<div class="jp jp-done" data-region="${region(m)}">
       <div class="jp-cele">${starRow(m)}
         <h1>Xong ${J.label(m)}!</h1>
         <p>${m.words.length} từ · ${mistakes} lần nhầm. Đã cộng thưởng XP vào mục tiêu ngày của bạn!
           Các từ mới đang ở cấp nhớ "${J.MEM_NAMES[1]}" (ôn lần đầu sau 4 giờ để lên sao).</p>
         ${newLv ? `<p><b>🎉 Bạn đã mở cấp ${nx.lv.roman} · ${nx.lv.tag || ('HSK ' + nx.lv.code)}!</b></p>` : ''}
-        <div class="jp-row">${nx ? `<a class="jp-btn" href="#/hoc/${J.href(nx)}">Màn tiếp theo →</a>` : ''}<a class="jp-btn ghost" href="#/viet-man/${J.href(m)}">✍ Tập viết 3 chữ mới (+10 XP)</a><a class="jp-btn ghost" href="#/">Về bản đồ</a></div></div></div>`);
+        <div class="jp-video-bridge">
+          <div class="jp-video-bridge-txt">
+            <b>▶ Vận dụng ngay: Video &amp; Nghe chép HSK ${matchVideoLv}</b>
+            <small>${matchVideoLv <= 2 ? 'Xem clip ngắn 10–20 câu khớp cấp độ, nghe chép & nhặt từ lạ thẳng vào SRS.' : 'Xem video thực tế khớp cấp độ, nghe chép & theo dõi % nghe đúng lần đầu.'}</small>
+          </div>
+          <a class="jp-btn" href="#/practice/video/hsk${matchVideoLv}">Mở Video HSK ${matchVideoLv} →</a>
+        </div>
+        <div class="jp-row">${nx ? `<a class="jp-btn ghost" href="#/hoc/${J.href(nx)}">Màn tiếp theo →</a>` : ''}<a class="jp-btn ghost" href="#/viet-man/${J.href(m)}">✍ Tập viết 3 chữ mới (+10 XP)</a><a class="jp-btn ghost" href="#/">Về bản đồ</a></div></div></div>`);
     P = null;
   }
 

@@ -193,6 +193,37 @@
         return out;
       })(),
       readersDone: mergeMaxMap(a.readersDone, b.readersDone),
+      dictationDone: (() => {
+        const res = { ...(a.dictationDone || {}) };
+        for (const [k, v] of Object.entries(b.dictationDone || {})) {
+          if (!v) continue;
+          const p = res[k] || {};
+          res[k] = {
+            done: Math.max(p.done || 0, v.done || 0),
+            idx: Math.max(p.idx || 0, v.idx || 0),
+            ...(p.score != null || v.score != null ? { score: Math.max(p.score || 0, v.score || 0) } : {}),
+            ...(p.quizScore != null || v.quizScore != null ? { quizScore: Math.max(p.quizScore || 0, v.quizScore || 0) } : {}),
+            ...(p.bestFirstPct != null || v.bestFirstPct != null ? { bestFirstPct: Math.max(p.bestFirstPct || 0, v.bestFirstPct || 0) } : {}),
+          };
+        }
+        return res;
+      })(),
+      dictationLogs: (() => {
+        const seen = new Map();
+        for (const x of [...(a.dictationLogs || []), ...(b.dictationLogs || [])]) {
+          if (!x || !x.id || !x.at) continue;
+          seen.set(`${x.id}@${x.at}`, x);
+        }
+        return [...seen.values()].sort((x, y) => (x.at || 0) - (y.at || 0)).slice(-300);
+      })(),
+      videoWords: (() => {
+        const res = { ...(a.videoWords || {}) };
+        for (const [hz, v] of Object.entries(b.videoWords || {})) {
+          if (!v) continue;
+          if (!res[hz] || (v.addedAt || Infinity) < (res[hz].addedAt || Infinity)) res[hz] = v;
+        }
+        return res;
+      })(),
       settings: { ...(a.settings || {}), ...(b.settings || {}), ...(preferB ? (b.settings || {}) : (a.settings || {})) },
     };
     syncWordMemFromSaga(out);
@@ -201,7 +232,8 @@
   const fullSig = s => !s ? '' : [
     s.xp || 0, (s.studyDays || []).length, Object.keys(s.wordMemory || {}).length,
     Object.keys(s.charMemory || {}).length, Object.keys(s.folders || {}).length,
-    Object.keys(s.starred || {}).length, jSig(s.journey), sagaSig(s.saga),
+    Object.keys(s.starred || {}).length, Object.keys(s.videoWords || {}).length,
+    (s.dictationLogs || []).length, jSig(s.journey), sagaSig(s.saga),
   ].join('#');
 
   const normName = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd')

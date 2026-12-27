@@ -27,6 +27,7 @@ const DEFAULT = () => ({
   wordMemory: {}, starred: {}, totalCorrect: 0, totalAttempts: 0, dailyXp: 0, dailyDate: '',
   charMemory: {}, folders: {}, wordBank: {}, units: {}, days: {}, mySentences: {}, track: '', startDate: '', newPerDay: 8,
   weakWords: {}, practiceStats: {}, reviewCap: 20,
+  dictationLogs: [], videoWords: {},
   settings: { theme: 'system', lead: 'auto', size: 'md', pinyin: true, hanviet: true, toneColor: true, fadePinyin: true, goal: 60, rate: 0.82, voiceURI: '', autoNext: true, cloudTts: true },
 });
 function load() {
@@ -657,6 +658,93 @@ function remember(hz, result) {
   }
 }
 const dueWords = () => VOCAB.filter(w => wordIsDue(S.wordMemory[w.hz]));
+window.HF_PROGRESS_METRICS = {
+  recordDictationLog(entry) {
+    if (!entry || !entry.total) return;
+    S.dictationLogs = Array.isArray(S.dictationLogs) ? S.dictationLogs : [];
+    S.dictationLogs.push({
+      id: String(entry.id || ''),
+      lv: String(entry.lv || ''),
+      at: entry.at || Date.now(),
+      total: Math.max(1, +entry.total || 0),
+      firstTryOk: Math.max(0, Math.min(+entry.total || 0, +entry.firstTryOk || 0)),
+      hinted: Math.max(0, +entry.hinted || 0),
+    });
+    if (S.dictationLogs.length > 300) S.dictationLogs = S.dictationLogs.slice(-300);
+  },
+  tagVideoWord(hz, lessonId = '') {
+    if (!hz) return;
+    S.videoWords = S.videoWords && typeof S.videoWords === 'object' ? S.videoWords : {};
+    if (!S.videoWords[hz]) {
+      S.videoWords[hz] = { lessonId: String(lessonId || ''), addedAt: Date.now() };
+    }
+  },
+  summary() {
+    const now = Date.now(), DAY = 86400e3;
+    const logs = Array.isArray(S.dictationLogs) ? S.dictationLogs : [];
+    const vwMap = S.videoWords && typeof S.videoWords === 'object' ? S.videoWords : {};
+    const vwKeys = Object.keys(vwMap);
+    const agg = arr => {
+      const total = arr.reduce((s, x) => s + (+x.total || 0), 0);
+      const firstOk = arr.reduce((s, x) => s + (+x.firstTryOk || 0), 0);
+      return { sessions: arr.length, lines: total, firstOk, firstPct: total ? Math.round(firstOk / total * 100) : null };
+    };
+    const allAgg = agg(logs);
+    const thisLogs = logs.filter(x => (x.at || 0) >= now - 7 * DAY);
+    const prevLogs = logs.filter(x => (x.at || 0) >= now - 14 * DAY && (x.at || 0) < now - 7 * DAY);
+    const thisW = agg(thisLogs), prevW = agg(prevLogs);
+    thisW.wordsSaved = vwKeys.filter(k => (vwMap[k].addedAt || 0) >= now - 7 * DAY).length;
+    prevW.wordsSaved = vwKeys.filter(k => (vwMap[k].addedAt || 0) >= now - 14 * DAY && (vwMap[k].addedAt || 0) < now - 7 * DAY).length;
+    const solid = vwKeys.filter(k => srsLevelOf(k) >= 3).length;
+    const mastered = vwKeys.filter(k => srsLevelOf(k) >= 4).length;
+    const deltaPct = thisW.firstPct != null && prevW.firstPct != null ? (thisW.firstPct - prevW.firstPct) : null;
+    return {
+      firstPct: allAgg.firstPct, firstOk: allAgg.firstOk, firstTotal: allAgg.lines, sessions: allAgg.sessions,
+      videoWordsTotal: vwKeys.length, videoWordsSolid: solid, videoWordsMastered: mastered,
+      thisWeek: thisW, prevWeek: prevW, deltaPct,
+    };
+  },
+  cardsHTML(opts = {}) {
+    const m = this.summary();
+    const s = opts.session || null;
+    const firstVal = s ? `${Math.round(s.firstTryOk / Math.max(1, s.total) * 100)}%` : (m.firstPct != null ? `${m.firstPct}%` : '—');
+    const firstSub = s
+      ? `${s.firstTryOk}/${s.total} câu đúng lần đầu không gợi ý`
+      : (m.firstTotal ? `${m.firstOk}/${m.firstTotal} câu (${m.sessions} bài đã xong)` : 'Chưa có bài nghe chép hoàn thành');
+    const srsVal = `${m.videoWordsSolid}/${m.videoWordsTotal}`;
+    const srsSub = m.videoWordsTotal
+      ? `nhớ bền (cấp ≥ 3 · 1 ngày+) · ${m.videoWordsMastered} đã thuộc`
+      : 'Chạm từ lạ khi xem video để lưu 1 chạm';
+    let weekVal, weekSub;
+    if (m.deltaPct != null) {
+      weekVal = `${m.deltaPct >= 0 ? '+' : ''}${m.deltaPct}%`;
+      weekSub = `Tuần này ${m.thisWeek.firstPct}% (${m.thisWeek.sessions} bài) vs tuần trước ${m.prevWeek.firstPct}% (${m.prevWeek.sessions} bài)`;
+    } else if (m.thisWeek.sessions > 0) {
+      weekVal = `${m.thisWeek.sessions} bài`;
+      weekSub = `Tuần này: ${m.thisWeek.lines} câu · +${m.thisWeek.wordsSaved} từ mới (tuần sau tự so sánh)`;
+    } else {
+      weekVal = '0 bài';
+      weekSub = 'Hoàn thành 1 bài nghe chép tuần này để bắt đầu đo';
+    }
+    return `<div class="hf-prog3">
+      <div class="hf-prog3-card">
+        <span class="hf-prog3-lbl">🎯 Nghe đúng lần đầu</span>
+        <b class="hf-prog3-val">${firstVal}</b>
+        <small>${firstSub}</small>
+      </div>
+      <div class="hf-prog3-card">
+        <span class="hf-prog3-lbl">🧠 Từ video nhớ bền SRS</span>
+        <b class="hf-prog3-val">${srsVal}</b>
+        <small>${srsSub}</small>
+      </div>
+      <div class="hf-prog3-card">
+        <span class="hf-prog3-lbl">📈 Tiến bộ theo tuần</span>
+        <b class="hf-prog3-val">${weekVal}</b>
+        <small>${weekSub}</small>
+      </div>
+    </div>`;
+  },
+};
 function updateBadge() {
   const n = dueWords().length, b = $('#dueBadge');
   if (!b) return;
@@ -1804,6 +1892,21 @@ const ACTIONS = {
     toast(S.starred[hz] ? 'Đã lưu vào sổ tay' : 'Đã bỏ khỏi sổ tay');
   },
   word: el => wordModal(el.dataset.hz),
+  'save-srs': el => {
+    const hz = el.dataset.hz;
+    if (!hz) return;
+    if (typeof remember === 'function') remember(hz, 'again');
+    if (window.JOURNEY_APP && JOURNEY_APP.learned) JOURNEY_APP.learned(hz);
+    if (el.dataset.vid && window.HF_PROGRESS_METRICS) window.HF_PROGRESS_METRICS.tagVideoWord(hz, el.dataset.vid);
+    else if (window.HF_PROGRESS_METRICS && typeof window.HF_ACTIVE_VIDEO_LESSON === 'function' && window.HF_ACTIVE_VIDEO_LESSON()) {
+      window.HF_PROGRESS_METRICS.tagVideoWord(hz, window.HF_ACTIVE_VIDEO_LESSON());
+    }
+    if (typeof ensureWord === 'function') ensureWord(hz);
+    if (typeof updateBadge === 'function') updateBadge();
+    save();
+    el.outerHTML = `<span class="chip" style="color:var(--ok);font-weight:800">✓ Đã lưu SRS</span>`;
+    toast(`Đã lưu “${hz}” vào Kho Ôn tập SRS!`);
+  },
   radical: el => radicalModal(+el.dataset.i),
   'toggle-pinyin': () => { S.settings.pinyin = !S.settings.pinyin; save(); router(); },
   answer: el => answerMCQ(+el.dataset.i),

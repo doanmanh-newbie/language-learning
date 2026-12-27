@@ -643,6 +643,7 @@
     const streakNow = typeof currentStreak === 'function' ? currentStreak() : (S.streak || 0);
     const imCur = inIntro ? INTRO_MANS[g.intro.m] : null;
     const activeChap = chaps[activeIdx] || chaps[0];
+    const matchVideoLv = inIntro ? 1 : (lv.isBct ? 3 : Math.max(1, Math.min(3, lv.code || 1)));
 
     // Danh sách nút thanh cấp độ thống nhất theo dữ liệu thật: P0, H1, H2, H3, H4/BCT, H5, H6, H7+
     const railItems = [
@@ -685,6 +686,7 @@
           <span><b id="hjTopTitle">${esc(activeChap.title)}</b><small id="hjTopSub">${esc(activeChap.sub)}</small></span>
         </div>
         <div class="hj-stats">
+          <a class="hj-pill hj-pill-vid" href="#/practice/video/hsk${matchVideoLv}" title="Mở Video &amp; Nghe chép khớp cấp độ HSK ${matchVideoLv}">▶ Video HSK ${matchVideoLv}</a>
           <span class="hj-pill" title="Chuỗi ngày học">🔥 ${streakNow}</span>
           <span class="hj-pill" title="Tổng sao (1–3 sao/màn)">⭐ ${gotStars}</span>
         </div>
@@ -693,6 +695,11 @@
 
       <div class="hj-toolbar">
         <div class="hj-std" role="group" aria-label="Chọn chuẩn HSK">${Object.entries(STDS).map(([k, n]) => `<button type="button" data-std="${k}" aria-pressed="${g.std === k}">${n}</button>`).join('')}</div>
+        <a class="hj-video-cta" href="#/practice/video/hsk${matchVideoLv}">
+          <span class="hj-video-cta-ic" aria-hidden="true">▶</span>
+          <span class="hj-video-cta-txt"><b>Video &amp; Nghe chép HSK ${matchVideoLv}</b><small>${matchVideoLv <= 2 ? 'Clip ngắn 10–20 câu khớp cấp độ · nhặt từ vào Ôn tập' : 'Video thực tế · nghe chép & đo tiến bộ theo tuần'}</small></span>
+          <span class="hj-video-cta-go" aria-hidden="true">→</span>
+        </a>
         ${inIntro ? `<div class="hj-duebar calm">👋 Mới học? Học 4 màn Pinyin hoặc <button type="button" class="hj-inline-link" data-jh="skip-intro">vào thẳng HSK 1</button> · <a class="hj-inline-link" href="#/dauvao">🎯 Xếp lớp 3 phút →</a></div>`
           : dues.length ? `<a class="hj-duebar ${block ? 'block' : ''}" href="${block ? '#/review/session/active/15' : `#/on/${href(firstDue)}`}">⏰ ${dues.length} màn đến hạn ôn${block ? ' · bấm ôn nhanh 15 từ để mở khóa ngay' : ` · ôn ${label(firstDue)}`} →</a>`
           : nd < Infinity ? `<p class="hj-duebar calm">Lần ôn tới: ${dueIn(nd)}</p>` : ''}
@@ -884,7 +891,7 @@
         <button type="button" class="hj-sheet-x" aria-label="Đóng">✕</button></header>
       <ol class="hj-sheet-steps">${SUB_NAMES.map((n, k) => `<li><b>${m.no}.${k + 1}</b> ${n}</li>`).join('')}</ol>
       <ul class="hj-sheet-words">${m.words.map(w => `<li data-action="word" data-hz="${esc(w.hz)}" style="cursor:pointer" title="Bấm để xem bộ thủ & nét chữ"><span class="hz">${esc(w.hz)}</span><small>${pyHTML(w.py)}</small><span class="vs">${esc(w.vs)}${w.tip ? ' 💡' : ''}</span></li>`).join('')}</ul>
-      <div class="hj-sheet-act">${sheetAction(m)}</div></div>`;
+      <div class="hj-sheet-act" style="gap:8px;flex-wrap:wrap"><a class="hj-btn ghost" href="#/practice/video/hsk${m.lv.isBct ? 3 : Math.max(1, Math.min(3, m.lv.code || 1))}">▶ Video HSK ${m.lv.isBct ? 3 : Math.max(1, Math.min(3, m.lv.code || 1))}</a>${sheetAction(m)}</div></div>`;
     document.body.appendChild(el);
     el.querySelector('.hj-sheet-x').focus();
   }

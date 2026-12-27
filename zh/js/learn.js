@@ -454,12 +454,17 @@ wordModal = async function (hz) {
     return wordModal(hz);
   }
   const m = S.wordMemory[hz];
+  const srsLv = typeof srsLevelOf === 'function' ? srsLevelOf(hz) : 0;
+  const activeVidId = typeof window.HF_ACTIVE_VIDEO_LESSON === 'function' ? window.HF_ACTIVE_VIDEO_LESSON() : '';
   const inFolders = Object.values(S.folders).filter(f => f.words.includes(hz)).map(f => f.name);
   const hanChars = [...new Set([...hz].filter(c => HAN_RE.test(c)))];
+  const srsBtnHTML = srsLv > 0
+    ? `<span class="chip" style="color:var(--ok);font-weight:800">✓ Trong SRS · cấp ${srsLv}</span>`
+    : `<button class="btn small" type="button" data-action="save-srs" data-hz="${esc(hz)}" data-vid="${esc(activeVidId)}">📥 Lưu SRS (1 chạm)</button>`;
   openModal(`<span class="eyebrow">${r.h3 || r.hsk ? `HSK ${(r.h3 || r.hsk) > 6 ? '7–9' : (r.h3 || r.hsk)}` : 'Từ điển'}${r.cl ? ` · lượng từ <span class="hz">${esc(r.cl)}</span>` : ''}${r.trad ? ` · phồn thể <span class="hz">${esc(r.trad)}</span>` : ''}</span>
     <div class="row mt"><span class="hz" style="font-size:3.6rem;line-height:1.1">${esc(hz)}</span><div><div style="font-size:1.4rem">${pyHTML(r.py)}${spokenPy(r.py, hz) ? ` <small class="muted">(đọc: ${esc(spokenPy(r.py, hz))})</small>` : ''}</div><div class="hv">${esc(r.hv || '')}</div></div></div>
     <p style="font-size:1.1rem;font-weight:600;margin:10px 0" id="wmVi">${esc(r.vi || '')}</p>
-    <div class="row" style="flex-wrap:wrap;gap:8px">${speakBtn(hz)}${slowBtn(hz)}${local ? starBtn(hz) : ''}<button class="btn small" data-action="add-folder" data-hz="${esc(hz)}">＋ Thư mục</button>${hanChars.map(c => `<button class="btn small ghost" type="button" data-action="wm-stroke" data-c="${esc(c)}">▶ Xem nét ${esc(c)}</button>`).join('')}<a class="btn small ghost" href="#/tools/write/${encodeURIComponent(hanChars[0] || hz)}">✍ Tập viết</a>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${speakBtn(hz)}${slowBtn(hz)}${srsBtnHTML}${local ? starBtn(hz) : ''}<button class="btn small ghost" data-action="add-folder" data-hz="${esc(hz)}">＋ Thư mục</button>${hanChars.map(c => `<button class="btn small ghost" type="button" data-action="wm-stroke" data-c="${esc(c)}">▶ Xem nét ${esc(c)}</button>`).join('')}<a class="btn small ghost" href="#/tools/write/${encodeURIComponent(hanChars[0] || hz)}">✍ Tập viết</a>
       <span class="muted" style="font-size:.85rem">${m ? `Hộp ${m.box + 1} · ôn ${wordIsDue(m) ? 'ngay' : (m.dueAt ? fmtDate(new Date(m.dueAt)) : m.due).split('-').reverse().join('/')}` : 'Chưa học'}${inFolders.length ? ' · 📁 ' + esc(inFolders.join(', ')) : ''}</span></div>
     <div id="wmStrokeBox" hidden style="margin-top:12px;text-align:center"></div>
     <h3 class="mt">Từng chữ</h3><div class="grid g2" style="gap:10px">${hanChars.map(c => charInfoHTML(c, { words: false })).join('')}</div>
@@ -921,7 +926,8 @@ function drawShadow() {
   const it = SH.items[SH.i]; if (!it) return;
   const title = SH.kind === 'work' ? 'Hội thoại công việc' : SH.kind === 'speak' ? 'Nói theo câu mẫu' : 'Nghe – nhại – thu âm';
   const canRec = !!(navigator.mediaDevices && window.MediaRecorder);
-  render(`${pHead('Phát âm & nói', title, 'Bấm 🔊 nghe mẫu → 🎙 thu giọng bạn → ⇄ nghe so sánh. Trên Chrome/Edge, bấm 🗣 để máy nghe và chấm.', SH.kind === 'work' ? '#/work/scenes' : QBACK)}
+  const hasPitch = !!(window.HF_PITCH && window.HF_PITCH.drawFreeContour);
+  render(`${pHead('Phát âm & nói', title, 'Bấm 🔊 nghe mẫu → 🎙 thu giọng bạn → ⇄ nghe đối chiếu [Mẫu → Giọng bạn] & soi đường cong cao độ F0.', SH.kind === 'work' ? '#/work/scenes' : QBACK)}
     <div class="card q-card shadow-card" style="text-align:center">
       <div class="quiz-count">${SH.i + 1} / ${SH.items.length}</div>
       <div class="hz shadow-zh" id="shZh">${esc(it.zh)}</div>
@@ -930,18 +936,23 @@ function drawShadow() {
         <button class="btn" data-speak="${esc(it.zh)}">🔊 Nghe mẫu</button>
         <button class="btn ghost" data-action="sh-slow">🐢 Chậm</button>
         ${canRec ? `<button class="btn ${SH.rec ? '' : 'ghost'}" data-action="sh-rec">${SH.rec ? '■ Dừng' : '🎙 Thu âm'}</button>` : ''}
-        ${SH.clip ? `<button class="btn ghost" data-action="sh-play">▶ Giọng tôi</button><button class="btn ghost" data-action="sh-cmp">⇄ So sánh</button>` : ''}
-        ${SR ? `<button class="btn ghost" data-action="sh-sr">🗣 Máy chấm</button>` : ''}
+        ${SH.clip ? `<button class="btn ghost" data-action="sh-play">▶ Giọng bạn</button><button class="btn" data-action="sh-cmp">⇄ Mẫu → Giọng bạn</button>` : ''}
+        ${SR ? `<button class="btn ghost" data-action="sh-sr" title="Chỉ nhận diện mặt chữ qua trình duyệt, không đánh giá chuẩn thanh điệu 100%">🔤 So mặt chữ (SR)</button>` : ''}
       </div>
+      ${SH.clip && hasPitch ? `<div class="pv-inline-box mt"><div class="pv-inline-head"><small><b>📈 Đường cong cao độ F0 (giọng bạn)</b> · thang tương đối 1–5</small><a href="#/tools/pitch" class="hj-inline-link" style="font-size:.78rem">Luyện 4 thanh chuẩn →</a></div><canvas id="shPitchCv" width="380" height="86"></canvas></div>` : ''}
       <div id="shRes" class="mt">${SH.score != null ? srResultHTML(it.zh, SH.heard, SH.score) : ''}</div>
       <div class="row" style="justify-content:center;margin-top:18px"><button class="btn ghost small" data-action="sh-move" data-d="-1" ${SH.i ? '' : 'disabled'}>← Trước</button><button class="btn small" data-action="sh-move" data-d="1">${SH.i === SH.items.length - 1 ? 'Hoàn thành ✓' : 'Câu sau →'}</button></div>
       ${canRec ? '' : '<p class="muted" style="font-size:.85rem">Trình duyệt này không thu âm được; hãy nghe rồi đọc to theo.</p>'}
     </div>`);
+  if (SH.clip && hasPitch && Array.isArray(SH.f0)) {
+    const cv = $('#shPitchCv');
+    if (cv) window.HF_PITCH.drawFreeContour(cv, SH.f0);
+  }
 }
 function srResultHTML(target, heard, score) {
   const t = hanOnly(target), h = hanOnly(heard);
   const marked = [...t].map(c => `<span class="${h.includes(c) ? 'ok-c' : 'bad-c'}">${c}</span>`).join('');
-  return `<div class="feedback ${score >= .8 ? 'ok' : 'no'}" style="text-align:left"><div><b>${score >= .8 ? '✓ Máy nghe rõ' : score >= .5 ? '△ Gần đúng' : '✗ Máy chưa nghe ra'} · ${pct(score)}%</b><div class="mt hz" style="font-size:1.4rem">${marked}</div><div class="muted">Máy nghe thành: <span class="hz">${esc(heard || '(không nghe thấy)')}</span></div></div></div>`;
+  return `<div class="feedback ${score >= .8 ? 'ok' : 'no'}" style="text-align:left"><div><b>${score >= .8 ? '🔤 Khớp mặt chữ tốt' : score >= .5 ? '🔤 Khớp mặt chữ một phần' : '🔤 Chưa nhận diện ra mặt chữ'} · ${pct(score)}%</b><div class="mt hz" style="font-size:1.4rem">${marked}</div><div class="muted">Nhận diện mặt chữ: <span class="hz">${esc(heard || '(không nghe thấy)')}</span> · <i>không đánh giá chuẩn thanh điệu 100%, hãy nghe đối chiếu Mẫu → Giọng bạn.</i></div></div></div>`;
 }
 function stopPracticeMedia() {
   if (!SH) return;
@@ -975,9 +986,19 @@ async function shRecord() {
       if (SH && SH.stream === stream) SH.stream = null;
       if (!SH || VIEW !== 'shadow') return;
       if (SH.clip) URL.revokeObjectURL(SH.clip);
-      SH.clip = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType })); SH.rec = null; SH.count++;
+      const blob = new Blob(chunks, { type: mr.mimeType });
+      SH.clip = URL.createObjectURL(blob); SH.rec = null; SH.count++; SH.f0 = [];
       if (SH.count >= 5 && SH.kind === 'shadow') { markUnit('py-shadow'); }
       markDay('pron'); drawShadow();
+      if (window.HF_PITCH && window.HF_PITCH.extractF0FromBlob) {
+        const curIdx = SH.i;
+        window.HF_PITCH.extractF0FromBlob(blob).then(freqs => {
+          if (!SH || SH.i !== curIdx || VIEW !== 'shadow') return;
+          SH.f0 = freqs;
+          const cv = $('#shPitchCv');
+          if (cv) window.HF_PITCH.drawFreeContour(cv, freqs);
+        });
+      }
     };
     mr.start(); SH.rec = mr; drawShadow();
     setTimeout(() => { if (mr.state === 'recording') mr.stop(); }, 1500 + hanOnly(SH.items[SH.i].zh).length * 450);
@@ -1017,7 +1038,7 @@ function shMove(d) {
   }
   if (n < 0) return;
   if (SH.clip) URL.revokeObjectURL(SH.clip);
-  SH.i = n; SH.clip = null; SH.score = null; SH.heard = ''; drawShadow();
+  SH.i = n; SH.clip = null; SH.f0 = null; SH.score = null; SH.heard = ''; drawShadow();
   speak(SH.items[SH.i].zh);
 }
 
@@ -1303,6 +1324,7 @@ viewReview = function () {
       <div class="card rv-kpi"><span class="eyebrow">Độ chính xác</span><div class="streak-num"><b style="color:var(--a)">${acc}%</b><span class="muted">${S.totalCorrect}/${S.totalAttempts} câu</span></div><a class="btn ghost small" href="#/practice/vocab">Luyện từ vựng</a></div>
       <div class="card rv-kpi"><span class="eyebrow">Kho từ riêng</span><div class="streak-num"><b style="color:var(--a)">${starredN}</b><span class="muted">★ · ${folderN} thư mục</span></div><a class="btn ghost small" href="#/folders">Mở thư mục</a></div>
     </div>
+    ${window.HF_PROGRESS_METRICS ? `<div class="card section"><div class="section-head"><h3>Tiến bộ nghe video &amp; SRS</h3><a class="btn ghost small" href="#/practice/video/hsk1">▶ Mở kho Video</a></div>${window.HF_PROGRESS_METRICS.cardsHTML()}</div>` : ''}
     <div class="card section"><div class="section-head"><h3>Phân bố 6 cấp trí nhớ</h3><span class="muted">Cấp càng cao, từ càng bám rễ lâu.</span></div>
       <div class="boxes rot">${counts.map((c, i) => `<div class="box-col"><b>${c}</b><div class="box-bar-wrap"><i style="height:${c ? Math.max(8, Math.round(c / maxBox * 100)) : 4}%"></i></div><span>${SRS_NAMES[i + 1]}<small>${SRS_SHORT[i + 1]}</small></span></div>`).join('')}</div></div>
     <div class="card section"><div class="section-head"><h3>Dự báo 7 ngày tới</h3><span class="muted">Số thẻ dự kiến đến hạn mỗi ngày</span></div>

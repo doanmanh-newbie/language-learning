@@ -406,7 +406,26 @@
   }
   let HUB_TAB = 'exam'; // 'exam' | 'audio' | 'youtube' | 'custom'
   let HUB_SUB = 'all';  // examLv or subtopic or folderId
+  let HUB_LV = 'auto';  // 'auto' | 'all' | 'hsk1' | 'hsk2' | 'hsk3' | 'hsk4' | 'hsk5'
   let IMP_PRE = { tab: 'custom', sub: 'daily', folderId: '' };
+  let dcRecObj = null, dcRecStream = null, dcRecTimer = null;
+
+  function learnerHskLevel() {
+    try {
+      if (window.JOURNEY_APP && JOURNEY_APP.ready()) {
+        if (JOURNEY_APP.introActive()) return 1;
+        const T = JOURNEY_APP.track(), p = JOURNEY_APP.pos();
+        const cur = T && T.flat && T.flat[Math.min(p.m, T.flat.length - 1)];
+        if (cur && cur.lv) return cur.lv.isBct ? 3 : Math.max(1, Math.min(3, cur.lv.code || 1));
+      }
+    } catch (e) {}
+    return 1;
+  }
+  function lessonHskNum(item) {
+    const m = String((item && item.lv) || '').match(/HSK\s*(\d)/i);
+    return m ? +m[1] : 9;
+  }
+  window.HF_ACTIVE_VIDEO_LESSON = () => (VIEW === 'dictation-play' && DC && DC.lesson) ? DC.lesson.id : ((VIEW === 'video-quiz' && VQ && VQ.lesson) ? VQ.lesson.id : '');
 
   function allExamLessons() {
     const extra = (window.HF_LISTENING_DATA && Array.isArray(window.HF_LISTENING_DATA.EXAMS)) ? window.HF_LISTENING_DATA.EXAMS : [];
@@ -431,7 +450,7 @@
 
   function loadYTLessons() {
     if (YT_LESSONS_CACHE) return Promise.resolve(YT_LESSONS_CACHE);
-    return fetch('data/yt-lessons.json?v=1')
+    return fetch('data/yt-lessons.json?v=2')
       .then(r => (r.ok ? r.json() : []))
       .then(arr => { YT_LESSONS_CACHE = Array.isArray(arr) ? arr : []; return YT_LESSONS_CACHE; })
       .catch(() => []);
@@ -706,6 +725,73 @@
   }
   function stopDcSR() {
     if (dcSR) { try { dcSR.abort(); } catch (e) {} dcSR = null; }
+  }
+  function stopDcRec(revokeClip = false) {
+    if (dcRecTimer) { clearTimeout(dcRecTimer); dcRecTimer = null; }
+    if (dcRecObj) { try { if (dcRecObj.state === 'recording') dcRecObj.stop(); } catch (e) {} dcRecObj = null; }
+    if (dcRecStream) { try { dcRecStream.getTracks().forEach(t => t.stop()); } catch (e) {} dcRecStream = null; }
+    if (DC) {
+      DC.recActive = false;
+      if (revokeClip && DC.recClip) {
+        try { URL.revokeObjectURL(DC.recClip); } catch (e) {}
+        DC.recClip = null; DC.recF0 = null;
+      }
+    }
+  }
+  function playDcClip(cb) {
+    if (!DC || !DC.recClip) { cb && cb(); return; }
+    const a = new Audio(DC.recClip);
+    a.onended = () => cb && cb();
+    a.onerror = () => cb && cb();
+    a.play().catch(() => cb && cb());
+  }
+  function startDcRec() {
+    if (!DC) return;
+    if (dcRecObj && dcRecObj.state === 'recording') { try { dcRecObj.stop(); } catch (e) {} return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      toast('Trình duyệt không hỗ trợ thu âm micro');
+      return;
+    }
+    stopPlayback(); stopDcSR();
+    const curLineIdx = DC.i;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      if (!DC || DC.i !== curLineIdx || VIEW !== 'dictation-play') { stream.getTracks().forEach(t => t.stop()); return; }
+      dcRecStream = stream;
+      const mr = new MediaRecorder(stream), chunks = [];
+      dcRecObj = mr;
+      DC.recActive = true;
+      mr.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      mr.onstop = () => {
+        if (dcRecTimer) { clearTimeout(dcRecTimer); dcRecTimer = null; }
+        stream.getTracks().forEach(t => t.stop());
+        if (dcRecStream === stream) dcRecStream = null;
+        if (dcRecObj === mr) dcRecObj = null;
+        if (!DC || DC.i !== curLineIdx || VIEW !== 'dictation-play') return;
+        DC.recActive = false;
+        const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+        if (DC.recClip) { try { URL.revokeObjectURL(DC.recClip); } catch (e) {} }
+        DC.recClip = URL.createObjectURL(blob);
+        DC.recF0 = [];
+        if (typeof markDay === 'function') markDay('pron');
+        drawDictationPlay(false);
+        if (window.HF_PITCH && window.HF_PITCH.extractF0FromBlob) {
+          window.HF_PITCH.extractF0FromBlob(blob).then(freqs => {
+            if (!DC || DC.i !== curLineIdx || VIEW !== 'dictation-play') return;
+            DC.recF0 = freqs;
+            const cv = $('#dcPitchCv');
+            if (cv) window.HF_PITCH.drawFreeContour(cv, freqs);
+          });
+        }
+      };
+      mr.start();
+      const maxMs = Math.min(18000, Math.max(4000, hanCharsOf(DC.lines[DC.i].zh).length * 700 + 2500));
+      dcRecTimer = setTimeout(() => { if (mr.state === 'recording') mr.stop(); }, maxMs);
+      drawDictationPlay(false);
+    }).catch(() => {
+      stopDcRec(false);
+      toast('Chưa được cấp quyền micro — hãy cho phép trình duyệt thu âm');
+      drawDictationPlay(false);
+    });
   }
 
   function playLineAudio(lesson, line, rate, onEnd, offsetRatio = 0) {
@@ -1032,6 +1118,8 @@
     const totalDone = all.filter(x => doneMap[x.id] && doneMap[x.id].done >= x.lines.length).length;
     const tabMeta = MAIN_TABS.find(t => t.id === HUB_TAB) || MAIN_TABS[0];
     const folders = dcFolders();
+    const curUserLv = learnerHskLevel();
+    const activeLvFilter = HUB_TAB === 'youtube' ? (HUB_LV === 'auto' ? 'all' : HUB_LV) : 'all';
 
     // Lọc danh sách bài theo tab chính + bộ lọc con (1 cú bấm vào thẳng bài)
     const tabItems = all.filter(x => {
@@ -1040,13 +1128,27 @@
       if (HUB_TAB === 'youtube') return x.section === 'youtube';
       return x.cat === 'custom';
     });
-    const filtered = tabItems.filter(x => {
+    let filtered = tabItems.filter(x => {
+      if (HUB_TAB === 'youtube' && activeLvFilter !== 'all') {
+        const want = activeLvFilter === 'hsk4' ? [4, 5, 6] : [+activeLvFilter.replace('hsk', '')];
+        if (!want.includes(lessonHskNum(x))) return false;
+      }
       if (HUB_SUB === 'all') return true;
       if (HUB_TAB === 'exam') return x.examLv === HUB_SUB;
       if (HUB_TAB === 'audio' || HUB_TAB === 'youtube') return (x.subtopic || 'daily') === HUB_SUB;
       if (HUB_TAB === 'custom') return HUB_SUB === '_unfiled' ? !x.folderId : x.folderId === HUB_SUB;
       return true;
     });
+    // Ưu tiên bài đúng cấp độ hiện tại lên đầu trang Luyện nghe (HSK 1–3)
+    const targetLvNum = (HUB_TAB === 'youtube' && activeLvFilter !== 'all') ? (+activeLvFilter.replace('hsk', '') || curUserLv) : curUserLv;
+    if (HUB_TAB === 'youtube' || HUB_TAB === 'audio' || (HUB_TAB === 'exam' && HUB_SUB === 'all')) {
+      filtered = filtered.slice().sort((a, b) => {
+        const aLv = lessonHskNum(a), bLv = lessonHskNum(b);
+        const aMatch = aLv === targetLvNum ? 0 : 1, bMatch = bLv === targetLvNum ? 0 : 1;
+        if (aMatch !== bMatch) return aMatch - bMatch;
+        return Math.abs(aLv - targetLvNum) - Math.abs(bLv - targetLvNum);
+      });
+    }
 
     // Thanh lọc con cho từng mảng
     let subBarHTML = '';
@@ -1056,7 +1158,14 @@
         return `<button type="button" class="dc-tab ${HUB_SUB === lv.id ? 'on' : ''}" data-hub-sub="${lv.id}">${esc(lv.label)} <small>(${cnt})</small></button>`;
       }).join('')}</div>`;
     } else if (HUB_TAB === 'audio' || HUB_TAB === 'youtube') {
-      subBarHTML = `<div class="dc-tabs" role="tablist" aria-label="Chọn chủ đề">${SUBTOPICS.map(st => {
+      const lvBarHTML = HUB_TAB === 'youtube' ? `<div class="dc-lv-bar" role="group" aria-label="Lọc cấp độ video">
+        <span class="muted" style="font-size:.76rem;font-weight:800">Cấp độ (đang học HSK ${curUserLv}):</span>
+        ${[['all', 'Tất cả'], ['hsk1', 'HSK 1'], ['hsk2', 'HSK 2'], ['hsk3', 'HSK 3'], ['hsk4', 'HSK 4+']].map(([id, lbl]) => {
+          const cnt = id === 'all' ? tabItems.length : tabItems.filter(x => id === 'hsk4' ? lessonHskNum(x) >= 4 : lessonHskNum(x) === +id.replace('hsk', '')).length;
+          return `<button type="button" class="hf-opt-pill ${activeLvFilter === id ? 'on' : ''}" data-hub-lv="${id}">${lbl} (${cnt})</button>`;
+        }).join('')}
+      </div>` : '';
+      subBarHTML = `${lvBarHTML}<div class="dc-tabs" role="tablist" aria-label="Chọn chủ đề">${SUBTOPICS.map(st => {
         const cnt = st.id === 'all' ? tabItems.length : tabItems.filter(x => (x.subtopic || 'daily') === st.id).length;
         return `<button type="button" class="dc-tab ${HUB_SUB === st.id ? 'on' : ''}" data-hub-sub="${st.id}">${esc(st.label)} <small>(${cnt})</small></button>`;
       }).join('')}</div>`;
@@ -1092,11 +1201,13 @@
         ? `${(item.qs || []).length} câu trắc nghiệm · ${item.lines.length} câu thoại`
         : `${item.lines.length} câu${hasPostQuiz ? ` · 📝 ${item.qs.length} câu hỏi` : ''}`;
       const folderObj = item.folderId ? folders.find(f => f.id === item.folderId) : null;
+      const isLvMatch = lessonHskNum(item) === curUserLv;
       return `<article class="card dc-lesson-row ${isDone ? 'done' : ''}">
         <span class="dc-lnum">${isDone ? '✓' : idx + 1}</span>
         <div class="dc-linfo">
           <div class="row" style="gap:6px;flex-wrap:wrap">
             <span class="dc-badge">${esc(item.lv)}</span>
+            ${isLvMatch ? `<span class="dc-lv-tag">★ Khớp cấp độ</span>` : ''}
             ${item.subtopic && !isExam ? `<span class="dc-src">${esc(subLabelOf(item.subtopic))}</span>` : `<span class="dc-src">${esc(item.src || 'Audio')}</span>`}
             ${item.src && item.subtopic && !isExam ? `<span class="dc-src">· ${esc(item.src)}</span>` : ''}
             ${folderObj ? `<span class="dc-src">📁 ${esc(folderObj.name)}</span>` : ''}
@@ -1193,7 +1304,7 @@
      2. TRÌNH NGHE CHÉP & FULL TRANSCRIPT (#/practice/listen/:id)
      ========================================================= */
   async function viewDictationPlay(id, initialTab = 'dict') {
-    stopPlayback(); stopDcSR(); destroyYTPlayer();
+    stopPlayback(); stopDcSR(); stopDcRec(true); destroyYTPlayer();
     VIEW = 'dictation-play';
     const [readers, ytLessons] = await Promise.all([loadReaders(), loadYTLessons()]);
     const all = buildCatalog(readers, ytLessons);
@@ -1222,9 +1333,16 @@
       finished: false,
       missedWords: [],
       directOk: 0,
+      firstTryOk: 0,
+      lineMeta: {},
+      savedWords: [],
+      logged: false,
       showSettings: false,
       sr: null,
       srListening: false,
+      recActive: false,
+      recClip: null,
+      recF0: null,
       trLayers: { hz: true, py: true, vi: true },
       trLoop: false,
       trAutoScroll: true,
@@ -1284,25 +1402,33 @@
       const topicMetaDone = TOPICS_META.find(t => t.slug === L.topic) || TOPICS_META[0];
       const uniqMissed = [...new Set(DC.missedWords)].filter(Boolean);
       const hasQsDone = Array.isArray(L.qs) && L.qs.length > 0;
+      const metricsHTML = window.HF_PROGRESS_METRICS
+        ? window.HF_PROGRESS_METRICS.cardsHTML({ session: { firstTryOk: DC.firstTryOk, total } })
+        : '';
       render(`<div class="dc-wrap">
         <div class="card dc-summary">
           <div class="dc-sum-ic" aria-hidden="true">🎉</div>
           <h1>Hoàn thành chép bài nghe!</h1>
-          <p class="muted">${esc(L.title)} · ${total} câu (${DC.directOk} câu chép chuẩn ngay).</p>
+          <p class="muted">${esc(L.title)} · ${total} câu (${DC.firstTryOk} câu đúng lần đầu không gợi ý).</p>
+          ${metricsHTML}
           ${hasQsDone ? `<div class="dc-postquiz-cta">
             <b>📝 Bước tiếp theo: Kiểm tra hiểu nội dung video (${L.qs.length} câu hỏi)</b>
-            <p class="muted" style="font-size:.86rem;margin:4px 0 10px">Trả lời ${L.qs.length} câu hỏi trắc nghiệm tổng hợp nội dung đoạn video vừa xem & đối chiếu trực tiếp mốc thời gian đáp án.</p>
+            <p class="muted" style="font-size:.86rem;margin:4px 0 10px">Trả lời ${L.qs.length} câu hỏi trắc nghiệm tổng hợp nội dung đoạn video vừa xem &amp; đối chiếu trực tiếp mốc thời gian đáp án.</p>
             <button type="button" class="btn" data-dc="go-quiz">📝 Làm ${L.qs.length} câu hỏi sau video →</button>
           </div>` : ''}
           ${uniqMissed.length ? `<div class="dc-missed-box">
             <h3>Từ bạn nghe chưa rõ trong bài (${uniqMissed.length} từ)</h3>
-            <p class="muted" style="font-size:.84rem;margin:2px 0 10px">Bấm vào từ để xem Từ điển, hoặc đưa tất cả vào <b>Kho Ôn tập SRS</b> để hệ thống nhắc ôn đúng hạn.</p>
-            <div class="dc-missed-chips">${uniqMissed.map(hz => `<button type="button" class="hf-dict-rel-btn" data-action="word" data-hz="${esc(hz)}"><b class="hz">${esc(hz)}</b></button>`).join('')}</div>
-            <button type="button" class="btn mt" data-dc="push-srs">📥 Đưa ${uniqMissed.length} từ này vào Kho Ôn tập SRS</button>
+            <p class="muted" style="font-size:.84rem;margin:2px 0 10px">Chạm chữ để tra Từ điển, bấm <b>＋ SRS</b> để nhặt lẻ 1 chạm, hoặc đưa tất cả vào <b>Kho Ôn tập SRS</b>.</p>
+            <div class="dc-missed-chips">${uniqMissed.map(hz => {
+              const savedOne = (typeof srsLevelOf === 'function' && srsLevelOf(hz) > 0) || (DC.savedWords && DC.savedWords.includes(hz));
+              return `<span class="dc-word-pick"><button type="button" class="hf-dict-rel-btn" data-action="word" data-hz="${esc(hz)}"><b class="hz">${esc(hz)}</b></button><button type="button" class="dc-srs-mini ${savedOne ? 'saved' : ''}" data-dc="save-one-srs" data-hz="${esc(hz)}" ${savedOne ? 'disabled' : ''}>${savedOne ? '✓' : '＋ SRS'}</button></span>`;
+            }).join('')}</div>
+            <button type="button" class="btn mt" data-dc="push-srs">📥 Đưa tất cả ${uniqMissed.length} từ vào Kho Ôn tập SRS</button>
           </div>` : `<p class="dc-ans-py">Tuyệt vời — bạn đã nghe rõ toàn bộ từ vựng trong bài!</p>`}
           <div class="row mt" style="justify-content:center;gap:10px;flex-wrap:wrap">
             <button type="button" class="btn ghost" data-dc="restart">↻ Nghe lại từ đầu</button>
-            <a class="btn ${hasQsDone ? 'ghost' : ''}" href="#/practice/topic/${esc(topicMetaDone.slug)}">Về mục ${esc(topicMetaDone.name)} →</a>
+            <a class="btn ghost" href="#/review">🧠 Xem tiến bộ Ôn tập</a>
+            <a class="btn ${hasQsDone ? 'ghost' : ''}" href="#/practice/video/hsk${learnerHskLevel()}">▶ Video khớp cấp độ →</a>
           </div>
         </div>
       </div>`);
@@ -1341,10 +1467,18 @@
           </div>
         </div>`;
       } else if (DC.done) {
-        const srHTML = DC_SR ? `<div class="dc-shadow-bar">
-          <button type="button" class="sg-mic-pill ${DC.srListening ? 'on' : ''}" data-dc="shadow">${DC.srListening ? '⏹ Đang nghe…' : DC.sr ? '🎤 Nhại lại' : '🎤 Nhại câu này'}</button>
-          ${DC.sr ? `<span class="dc-sr-badge ${DC.sr.score >= 0.7 ? 'ok' : 'warn'}">${DC.sr.score >= 0.7 ? '✓' : '△'} ${Math.round(DC.sr.score * 100)}% · <span class="hz">${esc(DC.sr.heard)}</span></span>` : '<small class="muted">Đọc to lại câu vừa chép để luyện phản xạ nói</small>'}
-        </div>` : '';
+        const canRec = !!(navigator.mediaDevices && window.MediaRecorder);
+        const hasPitch = !!(window.HF_PITCH && window.HF_PITCH.drawFreeContour);
+        const srHTML = `<div class="dc-speak-wrap">
+          <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+            ${canRec ? `<button type="button" class="sg-mic-pill ${DC.recActive ? 'on' : ''}" data-dc="rec-shadow">${DC.recActive ? '⏹ Dừng thu' : DC.recClip ? '🎙 Thu lại' : '🎙 Thu giọng bạn'}</button>` : ''}
+            ${DC.recClip ? `<button type="button" class="btn small ghost" data-dc="play-clip">▶ Giọng bạn</button><button type="button" class="btn small" data-dc="cmp-clip">⇄ Mẫu → Giọng bạn</button>` : ''}
+            ${DC_SR ? `<button type="button" class="btn small ghost" data-dc="shadow" title="Chỉ nhận diện mặt chữ qua trình duyệt, không đánh giá chuẩn thanh điệu 100%">${DC.srListening ? '⏹ Đang nhận diện…' : '🔤 So mặt chữ (SR)'}</button>` : ''}
+            ${DC.sr ? `<span class="dc-sr-badge ${DC.sr.score >= 0.7 ? 'ok' : 'warn'}">Khớp chữ ${Math.round(DC.sr.score * 100)}% · <span class="hz">${esc(DC.sr.heard)}</span></span>` : ''}
+          </div>
+          ${DC.recClip && hasPitch ? `<div class="pv-inline-box"><div class="pv-inline-head"><small><b>📈 Đường cong F0 (giọng bạn)</b> · thang tương đối 1–5</small><a href="#/tools/pitch" class="hj-inline-link" style="font-size:.74rem">Soi 4 thanh chuẩn →</a></div><canvas id="dcPitchCv" width="340" height="74"></canvas></div>` : ''}
+          <small class="dc-speak-note">Thu âm để tự đối chiếu <b>[Mẫu → Giọng bạn]</b> và xem đường cong cao độ F0.${DC_SR ? ' Nút <i>So mặt chữ (SR)</i> chỉ nhận diện chữ Hán — không tuyên bố chuẩn thanh điệu 100%.' : ''}</small>
+        </div>`;
         feedbackHTML = `<div class="dc-fb ok">
           <div class="dc-fb-head">
             <b>${DC.skipped ? '📖 Đáp án câu này' : '✓ Chính xác!'}</b>
@@ -1544,6 +1678,10 @@
     }
 
     if (DC.tab === 'dict') {
+      if (DC.done && DC.recClip && Array.isArray(DC.recF0) && window.HF_PITCH && window.HF_PITCH.drawFreeContour) {
+        const cv = $('#dcPitchCv');
+        if (cv) window.HF_PITCH.drawFreeContour(cv, DC.recF0);
+      }
       const inp = $('#dcIn');
       if (inp && !DC.done) { inp.focus(); const len = inp.value.length; inp.setSelectionRange(len, len); }
       else if (DC.done) { const nb = $('#dcNextBtn'); nb && nb.focus(); }
@@ -1564,6 +1702,12 @@
     save();
   }
 
+  function lineMetaOf(idx = DC.i) {
+    if (!DC.lineMeta) DC.lineMeta = {};
+    if (!DC.lineMeta[idx]) DC.lineMeta[idx] = { tried: false, hinted: false, scored: false, firstTryClean: false };
+    return DC.lineMeta[idx];
+  }
+
   function submitDictation() {
     if (!DC || DC.done) return;
     const inp = $('#dcIn');
@@ -1571,6 +1715,8 @@
     DC.typed = val;
     const line = DC.lines[DC.i];
     if (!val.trim()) { playLineAudio(DC.lesson, line); return; }
+    const meta = lineMetaOf(DC.i);
+    if (dcCfg().easyMode) meta.hinted = true;
     let res;
     if (dcCfg().easyMode) {
       const target = pickClozeTarget(line);
@@ -1590,19 +1736,47 @@
     if (res.exact) {
       DC.done = true;
       DC.skipped = false;
-      DC.directOk++;
+      if (!meta.scored) {
+        meta.scored = true;
+        if (!meta.tried && !meta.hinted) {
+          meta.firstTryClean = true;
+          DC.firstTryOk = (DC.firstTryOk || 0) + 1;
+        }
+        DC.directOk++;
+      }
       saveLineDone();
       playLineAudio(DC.lesson, line);
+    } else {
+      meta.tried = true;
+      if (dcCfg().showHintNow) meta.hinted = true;
     }
     drawDictationPlay(false);
   }
 
   function moveSentence(delta) {
     if (!DC) return;
-    stopPlayback(); stopDcSR();
+    stopPlayback(); stopDcSR(); stopDcRec(true);
     const next = DC.i + delta;
     if (next >= DC.lines.length) {
       destroyYTPlayer();
+      if (!DC.logged) {
+        DC.logged = true;
+        const total = Math.max(1, DC.lines.length);
+        const hintedCnt = Object.values(DC.lineMeta || {}).filter(x => x.hinted || x.tried).length;
+        const pct = Math.round((DC.firstTryOk || 0) / total * 100);
+        const map = dcProgress();
+        const cur = map[DC.lesson.id] || { done: 0, idx: 0 };
+        cur.done = total;
+        cur.bestFirstPct = Math.max(cur.bestFirstPct || 0, pct);
+        map[DC.lesson.id] = cur;
+        if (window.HF_PROGRESS_METRICS) {
+          window.HF_PROGRESS_METRICS.recordDictationLog({
+            id: DC.lesson.id, lv: DC.lesson.lv, at: Date.now(),
+            total, firstTryOk: DC.firstTryOk || 0, hinted: hintedCnt,
+          });
+        }
+        save();
+      }
       DC.finished = true;
       drawDictationPlay(false);
       return;
@@ -1984,6 +2158,13 @@
     if (tabEl) {
       HUB_TAB = tabEl.dataset.hubTab || 'exam';
       HUB_SUB = 'all';
+      if (HUB_TAB === 'youtube') HUB_LV = 'all';
+      viewDictationHub();
+      return;
+    }
+    const lvEl = e.target.closest('[data-hub-lv]');
+    if (lvEl) {
+      HUB_LV = lvEl.dataset.hubLv || 'all';
       viewDictationHub();
       return;
     }
@@ -2042,7 +2223,7 @@
     }
     if (!DC) return;
     if (act === 'tab') {
-      stopPlayback();
+      stopPlayback(); stopDcRec(true);
       const nextTab = el.dataset.t;
       const keepSplit = (DC.tab === 'dict' || DC.tab === 'quiz') && (nextTab === 'dict' || nextTab === 'quiz');
       if (!keepSplit) destroyYTPlayer();
@@ -2098,7 +2279,7 @@
     }
     if (act === 'prev') { moveSentence(-1); return; }
     if (act === 'next') { moveSentence(1); return; }
-    if (act === 'jump') { DC.i = +el.dataset.i; drawDictationPlay(true); return; }
+    if (act === 'jump') { stopDcRec(true); DC.i = +el.dataset.i; drawDictationPlay(true); return; }
     if (act === 'play-toggle') {
       if (playState.playing) stopPlayback();
       else playLineAudio(DC.lesson, DC.lines[DC.i], dcCfg().rate);
@@ -2119,8 +2300,25 @@
       save(); drawDictationPlay(false); return;
     }
     if (act === 'restart') {
-      DC.i = 0; DC.finished = false; DC.done = false; DC.skipped = false; DC.typed = ''; DC.checked = null; DC.missedWords = []; DC.directOk = 0;
+      stopDcRec(true);
+      DC.i = 0; DC.finished = false; DC.done = false; DC.skipped = false; DC.typed = ''; DC.checked = null; DC.missedWords = []; DC.directOk = 0; DC.firstTryOk = 0; DC.lineMeta = {}; DC.savedWords = []; DC.logged = false;
       drawDictationPlay(true); return;
+    }
+    if (act === 'save-one-srs') {
+      const hz = el.dataset.hz;
+      if (!hz) return;
+      if (typeof remember === 'function') remember(hz, 'again');
+      if (window.JOURNEY_APP && JOURNEY_APP.learned) JOURNEY_APP.learned(hz);
+      if (window.HF_PROGRESS_METRICS) window.HF_PROGRESS_METRICS.tagVideoWord(hz, DC.lesson.id);
+      if (typeof ensureWord === 'function') ensureWord(hz);
+      if (DC.savedWords && !DC.savedWords.includes(hz)) DC.savedWords.push(hz);
+      if (typeof updateBadge === 'function') updateBadge();
+      save();
+      el.disabled = true;
+      el.classList.add('saved');
+      el.textContent = '✓';
+      toast(`Đã lưu “${hz}” vào Kho Ôn tập SRS!`);
+      return;
     }
     if (act === 'push-srs') {
       const list = [...new Set(DC.missedWords)].filter(Boolean);
@@ -2128,6 +2326,9 @@
       list.forEach(hz => {
         if (typeof remember === 'function') { remember(hz, 'again'); added++; }
         if (window.JOURNEY_APP && JOURNEY_APP.learned) JOURNEY_APP.learned(hz);
+        if (window.HF_PROGRESS_METRICS) window.HF_PROGRESS_METRICS.tagVideoWord(hz, DC.lesson.id);
+        if (typeof ensureWord === 'function') ensureWord(hz);
+        if (DC.savedWords && !DC.savedWords.includes(hz)) DC.savedWords.push(hz);
       });
       if (typeof updateBadge === 'function') updateBadge();
       save();
@@ -2137,11 +2338,20 @@
       return;
     }
     if (act === 'skip') {
+      const meta = lineMetaOf(DC.i);
+      meta.hinted = true; meta.scored = true;
       DC.done = true; DC.skipped = true; DC.typed = DC.lines[DC.i].zh;
       const kw = pickClozeTarget(DC.lines[DC.i]);
       if (kw && kw.hz) DC.missedWords.push(kw.hz);
       playLineAudio(DC.lesson, DC.lines[DC.i], dcCfg().rate);
       drawDictationPlay(false); return;
+    }
+    if (act === 'rec-shadow') { startDcRec(); return; }
+    if (act === 'play-clip') { stopPlayback(); playDcClip(); return; }
+    if (act === 'cmp-clip') {
+      stopPlayback();
+      playLineAudio(DC.lesson, DC.lines[DC.i], dcCfg().rate, () => setTimeout(() => playDcClip(), 260));
+      return;
     }
     if (act === 'mic-in') { startDcMic('in'); return; }
     if (act === 'shadow') { startDcMic('shadow'); return; }
@@ -2199,6 +2409,9 @@
     const k = cfgEl.dataset.dcCfg;
     const cfg = dcCfg();
     cfg[k] = cfgEl.type === 'checkbox' ? cfgEl.checked : (isNaN(+cfgEl.value) ? cfgEl.value : +cfgEl.value);
+    if (DC && (k === 'showFull' || k === 'hintPyFirst' || k === 'showHintNow') && cfg[k]) {
+      lineMetaOf(DC.i).hinted = true;
+    }
     save();
     if (DC) drawDictationPlay(false);
   });
@@ -2267,10 +2480,11 @@
     }
   });
 
-  window.addEventListener('hashchange', () => { stopPlayback(); stopDcSR(); destroyYTPlayer(); });
+  window.addEventListener('hashchange', () => { stopPlayback(); stopDcSR(); stopDcRec(true); destroyYTPlayer(); });
 
   routes.unshift(
     [/^practice$/, viewDictationHub],
+    [/^practice\/video(?:\/(hsk[1-5]|all))?$/, m => { HUB_TAB = 'youtube'; HUB_SUB = 'all'; HUB_LV = m[1] || 'all'; return viewDictationHub(); }],
     [/^practice\/topic\/([\w-]+)$/, m => viewDictationTopic(m[1])],
     [/^practice\/listen\/([\w-]+)$/, m => viewDictationPlay(m[1], 'dict')],
     [/^practice\/listen-quiz\/([\w-]+)$/, m => viewDictationPlay(m[1], 'quiz')],
