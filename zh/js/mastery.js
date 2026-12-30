@@ -16,11 +16,11 @@
 
   const STEP_META = [
     null,
-    { n: 1, short: 'B1 · Điền (Có gợi ý)', title: 'Bước 1/5 · Điền Chữ Hán & Pinyin (Có gợi ý HSK 3.0)' },
-    { n: 2, short: 'B2 · Nghe & Điền', title: 'Bước 2/5 · Nghe âm thanh & Điền lại từ/câu' },
-    { n: 3, short: 'B3 · Hán → Việt', title: 'Bước 3/5 · Trắc nghiệm Chữ Hán → Nghĩa tiếng Việt' },
-    { n: 4, short: 'B4 · Việt → Hán', title: 'Bước 4/5 · Trắc nghiệm Nghĩa tiếng Việt → Chữ Hán' },
-    { n: 5, short: 'B5 · Chốt Đã thuộc', title: 'Bước 5/5 · Cổng chốt Đã thuộc (Điền lại không gợi ý)' },
+    { n: 1, title: 'Làm quen & Ghi nhớ' },
+    { n: 2, title: 'Nghe & Điền lại' },
+    { n: 3, title: 'Chọn nghĩa đúng' },
+    { n: 4, title: 'Chọn chữ Hán đúng' },
+    { n: 5, title: 'Kiểm tra trí nhớ' },
   ];
 
   let MS = null; // phiên học Thang 5 bước hiện tại
@@ -335,11 +335,21 @@
   /* =========================================================
      KHỞI ĐỘNG PHIÊN HỌC THANG 5 BƯỚC
      ========================================================= */
+  function cleanShortVi(rawVi, rawVs) {
+    if (rawVs && String(rawVs).trim()) return String(rawVs).trim();
+    const s = String(rawVi || '').trim();
+    if (!s) return '';
+    // Bỏ ghi chú dài trong ngoặc có chứa chữ Hán để tránh lộ đáp án & giữ nghĩa ngắn gọn
+    const noParenHan = s.replace(/\s*\([^)]*[\u3400-\u9fff][^)]*\)/g, '').trim();
+    const firstPart = (noParenHan || s).split(/[;；]/)[0].trim();
+    return firstPart || s;
+  }
+
   function normalizeEntry(w) {
     const hz = String(w.hz || w.zh || '').trim();
     const py = String(w.py || '').trim();
-    const vi = String(w.vi || w.vs || '').trim();
     const kind = isSentenceHz(hz, w.kind) ? 'sent' : 'word';
+    const vi = kind === 'sent' ? String(w.vi || w.vs || '').trim() : cleanShortVi(w.vi, w.vs);
     const hv = autoHanViet(hz, w.hv || '');
     return { hz, py, hv, vi, kind };
   }
@@ -547,22 +557,21 @@
     const totalBatches = MS.batches.length;
     const gradCount = MS.slots.filter(s => s.step > 5).length;
 
-    // Màn tổng kết sau khi điền xong lượt đầu tiên của cả 5 mục ở Bước 1
+    // Màn tổng kết gọn sau khi điền xong lượt làm quen đầu tiên của cả 5 mục
     if (MS.initSummaryOpen) {
       const rightN = MS.initResults.filter(r => r.ok).length;
       render(`<div class="ms-wrap">
         <div class="ms-top">
           <a class="ms-close" href="${esc(MS.backHref)}" aria-label="Thoát">✕</a>
           <div class="ms-top-info">
-            <div class="ms-top-title"><span>${esc(MS.title)} · Lô ${MS.bIdx + 1}/${totalBatches}</span><span>Xong lượt kiểm tra đầu (5 mục)</span></div>
+            <div class="ms-top-title"><span>${esc(MS.title)}${totalBatches > 1 ? ` · Lô ${MS.bIdx + 1}/${totalBatches}` : ''}</span><span>${rightN}/${MS.slots.length} đạt</span></div>
+            <div class="meter"><i style="width:20%"></i></div>
           </div>
         </div>
         <div class="ms-card">
-          <span class="ms-badge">Tổng kết Lượt 1 (Bước 1)</span>
-          <h2 style="margin:8px 0 6px">Đúng ${rightN}/${MS.slots.length} mục ngay lượt điền đầu tiên</h2>
-          <p class="muted" style="margin:0 0 14px;font-size:.9rem">
-            Mục điền đúng đã tiến lên <b>Bước 2 (Nghe &amp; Điền)</b>. Mục chưa đúng được giữ ở <b>Bước 1</b> để bạn rèn lại cùng gợi ý viết chữ HSK 3.0. Mọi thứ tự tiếp theo được trộn ngẫu nhiên.
-          </p>
+          <span class="ms-badge">Xong lượt làm quen</span>
+          <h2 style="margin:8px 0 6px">Đạt ${rightN}/${MS.slots.length} mục</h2>
+          <p class="muted" style="margin:0 0 14px;font-size:.88rem">Tiếp theo hệ thống sẽ trộn ngẫu nhiên để bạn luyện nghe, chọn nghĩa và kiểm tra ghi nhớ.</p>
           <div class="word-list">
             ${MS.initResults.map(r => {
               const it = MS.slots[r.slotIdx].item;
@@ -570,12 +579,12 @@
                 <span class="hz" style="font-size:1.35rem">${esc(it.hz)}</span>
                 <span>${pyHTML(it.py)}${it.hv ? `<br><small class="hv">HV: ${esc(it.hv)}</small>` : ''}</span>
                 <span class="vi">${esc(it.vi)}</span>
-                <span class="ms-status-tag ${r.ok ? 'mastered' : 'unlearned'}">${r.ok ? '✓ Lên Bước 2' : '↺ Giữ Bước 1'}</span>
+                <span class="ms-status-tag ${r.ok ? 'mastered' : 'unlearned'}">${r.ok ? '✓ Đạt' : '↺ Luyện thêm'}</span>
               </div>`;
             }).join('')}
           </div>
           <div class="row mt-lg" style="justify-content:flex-end">
-            <button type="button" class="btn" id="msContBtn" data-ms="end-init-summary">Tiếp tục luyện ngẫu nhiên →</button>
+            <button type="button" class="btn" id="msContBtn" data-ms="end-init-summary">Tiếp tục →</button>
           </div>
         </div>
       </div>`);
@@ -592,25 +601,6 @@
     const stepInfo = STEP_META[step] || STEP_META[5];
     const falseHv = falseFriendNoteOf(item.hz);
 
-    // Thanh 5 viên của lô hiện tại
-    const batchStripHTML = `<div class="ms-batch-strip" aria-label="Tiến độ 5 mục trong lô">
-      ${MS.slots.map((s, idx) => {
-        const isDone = s.step > 5;
-        const isCur = !MS.initSummaryOpen && idx === MS.curSlotIdx;
-        const label = isDone ? s.item.hz : (s.step >= 3 && !isCur ? s.item.hz : `Mục ${idx + 1}`);
-        return `<div class="ms-slot ${isDone ? 'done' : ''} ${isCur ? 'active' : ''}">
-          <span class="ms-slot-lbl ${isDone || s.step >= 3 ? 'hz' : ''}">${esc(label)}</span>
-          <div class="ms-slot-dots">${[1, 2, 3, 4, 5].map(k => `<i class="${isDone || k < s.step ? 'on' : ''}"></i>`).join('')}</div>
-          <small class="muted" style="font-size:.68rem">${isDone ? '✓ Đã thuộc' : `Bước ${s.step}/5`}</small>
-        </div>`;
-      }).join('')}
-    </div>`;
-
-    const ladderBarHTML = `<div class="ms-ladder-bar">
-      ${[1, 2, 3, 4, 5].map(k => `<span class="ms-step-chip ${k === step ? 'cur' : k < step ? 'pass' : ''}">${esc(STEP_META[k].short)}</span>`).join('')}
-      <div class="ms-rule-note">Quy tắc: Đúng <b>+1 bước</b> · Sai ở Bước 2–5 <b>lùi 1 bước</b> · Vượt Bước 5 vào danh sách <b>Đã thuộc</b> (5 mức nhớ, tối đa 12 ngày).</div>
-    </div>`;
-
     let questionBody = '';
     if (step === 1 || step === 2 || step === 5) {
       const canHint = step === 1;
@@ -619,12 +609,14 @@
 
       let promptInner = '';
       if (step === 1) {
-        promptInner = `<div class="ms-prompt-lbl">${MS.initialPass ? `Lượt đầu (${MS.initCursor + 1}/${MS.slots.length}) — Nhìn nghĩa tiếng Việt, điền Pinyin & Chữ Hán` : 'Nhìn nghĩa tiếng Việt, điền Pinyin & Chữ Hán'}</div>
+        // Hiện rõ mặt chữ Hán, Pinyin, Hán Việt & Nghĩa ngắn để người học nhìn và làm quen trước khi gõ lại!
+        promptInner = `<div class="ms-prompt-lbl">${MS.initialPass ? `Làm quen (${MS.initCursor + 1}/${MS.slots.length}) — Nhìn mặt chữ, nghe phát âm rồi điền lại Pinyin & Chữ Hán` : 'Nhìn mặt chữ rồi điền lại Pinyin & Chữ Hán'}</div>
+          <div class="ms-prompt-hz hz ${item.kind === 'sent' ? 'sent' : ''}">${esc(item.hz)} ${speakBtn(item.hz)} ${slowBtn(item.hz)}</div>
+          <div style="margin:2px 0 8px;font-size:1.12rem">${pyHTML(item.py)}${item.hv ? ` · <span class="hv">HV: <b>${esc(item.hv)}</b></span>` : ''}</div>
           <div class="ms-prompt-vi">“${esc(item.vi)}”</div>
-          ${item.hv ? `<span class="ms-hv-pill">Âm Hán Việt: <b>${esc(item.hv)}</b></span>` : ''}
           ${falseHv ? `<div class="ms-false-hv">⚠️ <b>Khác nghĩa Hán Việt:</b> ${falseHv}</div>` : ''}`;
       } else if (isListen) {
-        promptInner = `<div class="ms-prompt-lbl">Nghe phát âm và điền lại Pinyin + Chữ Hán (sai sẽ lùi về Bước 1)</div>
+        promptInner = `<div class="ms-prompt-lbl">Nghe phát âm và điền lại Pinyin + Chữ Hán</div>
           <div class="row" style="justify-content:center;gap:10px;margin:8px 0">
             <button type="button" class="btn" data-speak="${esc(item.hz)}">🔊 Nghe phát âm</button>
             <button type="button" class="btn ghost" data-speak-slow="${esc(item.hz)}">🐢 Nghe chậm</button>
@@ -633,15 +625,15 @@
             ? `<div class="muted" style="font-size:.92rem">Nghĩa: <b>${esc(item.vi)}</b>${item.hv ? ` · HV: ${esc(item.hv)}` : ''}</div>`
             : `<button type="button" class="btn small ghost" data-ms="listen-vi-hint">👁 Xem nghĩa tiếng Việt</button>`}`;
       } else if (isGate) {
-        promptInner = `<div class="ms-prompt-lbl">🔒 Cổng chốt Đã thuộc — tự điền Pinyin + Chữ Hán KHÔNG mở gợi ý (sai lùi về Bước 4)</div>
+        promptInner = `<div class="ms-prompt-lbl">Điền lại Pinyin &amp; Chữ Hán từ trí nhớ (không gợi ý)</div>
           <div class="ms-prompt-vi">“${esc(item.vi)}”</div>`;
       }
 
       const toolbarHTML = `<div class="ms-toolbar">
         ${canHint
-          ? `<button type="button" class="ms-tool-btn ${MS.guideOpen ? 'on' : ''}" data-ms="toggle-guide" ${isAnswered ? 'disabled' : ''}>💡 ${MS.guideOpen ? 'Ẩn gợi ý cách viết HSK 3.0' : 'Gợi ý cách viết (Chuẩn HSK 3.0)'}</button>`
-          : `<button type="button" class="ms-tool-btn" disabled title="Chỉ mở gợi ý viết chữ ở Bước 1">🔒 Gợi ý cách viết đã khóa ở Bước ${step}</button>`}
-        <button type="button" class="ms-tool-btn ${MS.vkbdOpen ? 'on' : ''}" data-ms="toggle-vkbd" ${isAnswered ? 'disabled' : ''}>⌨️ Bàn phím web: ${MS.vkbdOpen ? 'Đang BẬT' : 'Tắt'}</button>
+          ? `<button type="button" class="ms-tool-btn ${MS.guideOpen ? 'on' : ''}" data-ms="toggle-guide" ${isAnswered ? 'disabled' : ''}>💡 ${MS.guideOpen ? 'Ẩn gợi ý cách viết' : 'Gợi ý cách viết (HSK 3.0)'}</button>`
+          : '<span></span>'}
+        <button type="button" class="ms-tool-btn ${MS.vkbdOpen ? 'on' : ''}" data-ms="toggle-vkbd" ${isAnswered ? 'disabled' : ''}>⌨️ Bàn phím web: ${MS.vkbdOpen ? 'Bật' : 'Tắt'}</button>
       </div>`;
 
       questionBody = `<div class="ms-prompt-box">${promptInner}</div>
@@ -650,30 +642,30 @@
         <form data-ms-form="submit-dual">
           <div class="ms-dual-inputs">
             <div class="ms-field">
-              <label for="msPyIn"><span>1. Điền Pinyin (có dấu hoặc số 1–4)</span><small>vd: ni3 hao3</small></label>
-              <input id="msPyIn" class="ms-input ${MS.activeInput === 'py' ? 'active-focus' : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ Pinyin (vd: ni3 hao3 / nǐ hǎo)…" value="${esc(MS.pyTyped)}" ${isAnswered ? 'disabled' : ''}>
+              <label for="msPyIn"><span>1. Điền Pinyin</span><small>vd: ni3 hao3</small></label>
+              <input id="msPyIn" class="ms-input ${MS.activeInput === 'py' ? 'active-focus' : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ Pinyin (vd: ni3 hao3)…" value="${esc(MS.pyTyped)}" ${isAnswered ? 'disabled' : ''}>
             </div>
             <div class="ms-field">
               <label for="msHzIn"><span>2. Điền Chữ Hán (${hanStr(item.hz).length} chữ)</span><small>chọn ở dải dưới hoặc gõ</small></label>
-              <input id="msHzIn" class="ms-input hz-in ${MS.activeInput === 'hz' ? 'active-focus' : ''}" autocomplete="off" spellcheck="false" placeholder="Chọn chữ Hán bên dưới hoặc gõ…" value="${esc(MS.hzTyped)}" ${isAnswered ? 'disabled' : ''}>
+              <input id="msHzIn" class="ms-input hz-in ${MS.activeInput === 'hz' ? 'active-focus' : ''}" autocomplete="off" spellcheck="false" placeholder="Chọn chữ bên dưới hoặc gõ…" value="${esc(MS.hzTyped)}" ${isAnswered ? 'disabled' : ''}>
             </div>
           </div>
           ${renderWebKeyboardHTML(item, isAnswered)}
           ${!isAnswered ? `<div class="row mt" style="justify-content:flex-end;gap:8px">
-            <button type="submit" class="btn">${MS.initialPass ? `Lưu câu trả lời (${MS.initCursor + 1}/${MS.slots.length}) →` : 'Kiểm tra đáp án (Enter)'}</button>
+            <button type="submit" class="btn">${MS.initialPass ? `Tiếp (${MS.initCursor + 1}/${MS.slots.length}) →` : 'Kiểm tra (Enter)'}</button>
           </div>` : ''}
         </form>`;
     } else if (step === 3 || step === 4) {
       const isH2V = step === 3;
       if (!MS.mcqOpts) MS.mcqOpts = buildMcqOptions(item, isH2V ? 'han2vi' : 'vi2han');
       const promptInner = isH2V
-        ? `<div class="ms-prompt-lbl">Nhìn Chữ Hán &amp; Âm Hán Việt → Chọn đúng nghĩa tiếng Việt (sai lùi về Bước 2)</div>
+        ? `<div class="ms-prompt-lbl">Chọn nghĩa tiếng Việt đúng</div>
            <div class="ms-prompt-hz hz ${item.kind === 'sent' ? 'sent' : ''}">${esc(item.hz)} ${speakBtn(item.hz)}</div>
-           ${item.hv ? `<span class="ms-hv-pill">Cầu nối Hán Việt: <b>${esc(item.hv)}</b></span>` : ''}
-           ${falseHv ? `<div class="ms-false-hv">⚠️ <b>Cẩn thận bẫy nghĩa Hán Việt:</b> ${falseHv}</div>` : ''}`
-        : `<div class="ms-prompt-lbl">Nhìn Nghĩa tiếng Việt → Chọn đúng ${item.kind === 'sent' ? 'câu tiếng Trung' : 'mặt chữ Hán'} (sai lùi về Bước 3)</div>
+           ${item.hv ? `<span class="ms-hv-pill">Hán Việt: <b>${esc(item.hv)}</b></span>` : ''}
+           ${falseHv ? `<div class="ms-false-hv">⚠️ <b>Khác nghĩa Hán Việt:</b> ${falseHv}</div>` : ''}`
+        : `<div class="ms-prompt-lbl">Chọn đúng ${item.kind === 'sent' ? 'câu tiếng Trung' : 'chữ Hán'}</div>
            <div class="ms-prompt-vi">“${esc(item.vi)}”</div>
-           ${item.hv ? `<span class="ms-hv-pill">Gợi ý Hán Việt: <b>${esc(item.hv)}</b></span>` : ''}`;
+           ${item.hv ? `<span class="ms-hv-pill">Hán Việt: <b>${esc(item.hv)}</b></span>` : ''}`;
 
       questionBody = `<div class="ms-prompt-box">${promptInner}</div>
         <div class="ms-mcq-grid">
@@ -704,8 +696,9 @@
       </div>`;
     }
 
-    const overallDone = MS.bIdx * 5 + gradCount;
-    const overallPct = Math.round(overallDone / Math.max(1, MS.allItems.length) * 100);
+    // 1 thanh tiến độ duy nhất gọn gàng (tính theo tiến trình mượt của cả lô 5 mục)
+    const batchStepsDone = MS.slots.reduce((sum, s) => sum + Math.min(5, Math.max(0, s.step - 1)), 0);
+    const batchPct = Math.round(batchStepsDone / Math.max(1, MS.slots.length * 5) * 100);
 
     render(`<div class="ms-wrap">
       <div class="ms-top">
@@ -713,16 +706,14 @@
         <div class="ms-top-info">
           <div class="ms-top-title">
             <span>${esc(MS.title)}${totalBatches > 1 ? ` · Lô ${MS.bIdx + 1}/${totalBatches}` : ''}</span>
-            <span>Đã thuộc ${gradCount}/${MS.slots.length} mục trong lô</span>
+            <span>Đã thuộc ${gradCount}/${MS.slots.length}</span>
           </div>
-          <div class="meter"><i style="width:${overallPct}%"></i></div>
+          <div class="meter"><i style="width:${batchPct}%"></i></div>
         </div>
       </div>
-      ${batchStripHTML}
-      ${ladderBarHTML}
       <div class="ms-card">
         <div class="ms-kind-row">
-          <span class="ms-badge ${item.kind === 'sent' ? 'sent' : ''} ${step === 5 ? 'gate' : ''}">${item.kind === 'sent' ? '💬 Câu giao tiếp' : '🔤 Từ vựng'} · ${esc(stepInfo.title)}</span>
+          <span class="ms-badge ${item.kind === 'sent' ? 'sent' : ''} ${step === 5 ? 'gate' : ''}">${item.kind === 'sent' ? '💬 Câu' : '🔤 Từ vựng'} · ${esc(stepInfo.title)}</span>
           <button type="button" class="btn small ghost" data-action="ms-save-folder" data-hz="${esc(item.hz)}" title="Lưu vào thư mục riêng">📁 + Thư mục</button>
         </div>
         ${questionBody}
@@ -731,7 +722,7 @@
     </div>`);
 
     if (step === 1 && MS.guideOpen) mountGuideWriterIfOpen();
-    if (!isAnswered && step === 2) speak(item.hz);
+    if (!isAnswered && (step === 1 || step === 2)) speak(item.hz);
     if (!isAnswered && (step === 1 || step === 2 || step === 5)) {
       const targetEl = MS.activeInput === 'hz' ? $('#msHzIn') : $('#msPyIn');
       if (targetEl && !MS.vkbdOpen) {
@@ -811,14 +802,14 @@
           ok: true,
           prevStep: prev,
           nextStep: 6,
-          title: '🎉 Chính xác! Mục này đã vượt Bước 5 → Vào danh sách ĐÃ THUỘC (Mức nhớ 1 · hẹn ôn sau 1 ngày)',
+          title: '🎉 Đã thuộc! Đã lưu vào lịch Ôn tập',
         };
       } else {
         MS.answered = {
           ok: true,
           prevStep: prev,
           nextStep: slot.step,
-          title: `✓ Chính xác! Tiến lên Bước ${slot.step}/5`,
+          title: '✓ Chính xác!',
         };
       }
     } else {
@@ -830,9 +821,7 @@
         ok: false,
         prevStep: prev,
         nextStep: nextS,
-        title: prev === 1
-          ? `✗ Chưa đúng${detail ? ` (${detail})` : ''} — Giữ ở Bước 1 để luyện lại`
-          : `✗ Chưa đúng${detail ? ` (${detail})` : ''} — Lùi 1 bước về Bước ${nextS}/5`,
+        title: `✗ Chưa đúng${detail ? ` (${detail})` : ''} — xem lại đáp án nhé`,
       };
     }
     save();
@@ -902,7 +891,7 @@
     for (const w of (m.words || [])) {
       if (!seen.has(w.hz)) {
         seen.add(w.hz);
-        items.push({ kind: 'word', hz: w.hz, py: w.py, hv: autoHanViet(w.hz, w.hv), vi: w.vi || w.vs });
+        items.push({ kind: 'word', hz: w.hz, py: w.py, hv: autoHanViet(w.hz, w.hv), vs: w.vs, vi: w.vi });
       }
     }
     if (includeSentences) {
