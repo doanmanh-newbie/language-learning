@@ -133,7 +133,7 @@ window.HF_MASTERY_DATA = (function () {
     const o = charObj || (typeof CHARS !== 'undefined' && CHARS[ch]) || {};
     const decomp = String(o.decomp || '');
     const rad = o.radical || '';
-    const radDesc = RADICAL_VI[rad] ? `Bộ <b>${rad}</b> — ${RADICAL_VI[rad]}` : (rad ? `Bộ thủ: <b>${rad}</b>` : 'Chữ độc thể cơ bản');
+    const radDesc = RADICAL_VI[rad] ? `<b>${rad}</b> — ${RADICAL_VI[rad]}` : (rad ? `<b>${rad}</b>` : 'Chữ độc thể cơ bản');
     const isCoreHandwrite = HSK30_HANDWRITING_CHARS.has(ch);
 
     let structName = 'Chữ độc thể (独体字)';

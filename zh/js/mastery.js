@@ -457,43 +457,48 @@
     return shuffle([targetItem, ...distractors]);
   }
 
-  function renderWritingGuideHTML(item) {
+  const IC = {
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 11v5M9.5 13.5h5"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+    kbd: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></svg>',
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="m13 10 4 4m0-4-4 4"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+  };
+
+  function openWritingGuideModal(item) {
+    if (!item || !window.HF_MASTERY_DATA) return;
     const chars = [...new Set([...hanStr(item.hz)])];
-    if (!chars.length || !window.HF_MASTERY_DATA) return '';
-    const idx = Math.max(0, Math.min(MS.guideCharIdx || 0, chars.length - 1));
+    if (!chars.length) return;
+    const idx = Math.max(0, Math.min((MS && MS.guideCharIdx) || 0, chars.length - 1));
     const ch = chars[idx];
     const g = window.HF_MASTERY_DATA.buildWritingGuide(ch);
-    return `<div class="ms-guide-drawer" role="region" aria-label="Gợi ý cách viết chuẩn giáo trình HSK 3.0">
-      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-        <span style="font-size:.78rem;font-weight:800;color:var(--c1)">📖 GỢI Ý CÁCH VIẾT · CHUẨN GIÁO TRÌNH HSK 3.0 (GF 0025-2021)</span>
-        ${g.isCoreHandwrite ? '<span class="ms-status-tag mastered">✍️ Chữ viết tay trọng tâm HSK 3.0</span>' : '<span class="ms-status-tag">🔤 Chữ nhận diện &amp; cấu tạo HSK 3.0</span>'}
-      </div>
-      <div style="margin-bottom:10px;padding:7px 10px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:.86rem">
-        Đáp án mẫu Bước 1: <b class="hz" style="font-size:1.25rem">${esc(item.hz)}</b> · ${pyHTML(item.py)}${item.hv ? ` · Hán Việt: <b>${esc(item.hv)}</b>` : ''}
-      </div>
-      ${chars.length > 1 ? `<div class="ms-guide-tabs" role="tablist" aria-label="Chọn từng chữ để xem cách viết">
-        ${chars.map((c, i) => `<button type="button" class="ms-guide-tab hz ${i === idx ? 'on' : ''}" data-ms="guide-char" data-i="${i}">${esc(c)}</button>`).join('')}
-      </div>` : ''}
-      <div class="ms-guide-grid">
+    const trace = !!(MS && MS.guideTraceMode);
+    openModal(`
+      <span class="eyebrow" style="display:block;padding-right:42px">Cách viết HSK 3.0${g.isCoreHandwrite ? ' · Chữ viết tay trọng tâm' : ''}</span>
+      ${chars.length > 1 ? `<div class="ms-guide-tabs mt" role="tablist" aria-label="Chọn chữ">${chars.map((c, i) => `<button type="button" class="ms-guide-tab hz ${i === idx ? 'on' : ''}" data-ms="guide-char" data-i="${i}">${esc(c)}</button>`).join('')}</div>` : ''}
+      <div class="ms-guide-grid mt">
         <div class="ms-writer-wrap">
           <div class="ms-writer-box" id="msGuideWriter" data-ch="${esc(ch)}"></div>
-          <div class="row" style="justify-content:center;gap:6px;margin-top:6px">
-            <button type="button" class="btn small ${!MS.guideTraceMode ? '' : 'ghost'}" data-ms="guide-anim">▶ Xem nét</button>
-            <button type="button" class="btn small ${MS.guideTraceMode ? '' : 'ghost'}" data-ms="guide-trace">✍️ Tập tô</button>
+          <div class="row" style="justify-content:center;gap:6px;margin-top:8px">
+            <button type="button" class="btn small ${!trace ? '' : 'ghost'}" data-ms="guide-anim">Xem nét</button>
+            <button type="button" class="btn small ${trace ? '' : 'ghost'}" data-ms="guide-trace">Tập tô</button>
           </div>
-          <small class="muted" id="msWriterHint" style="display:block;margin-top:4px;font-size:.74rem">${MS.guideTraceMode ? 'Dùng tay/chuột tô theo nét' : 'Hoạt ảnh thứ tự từng nét'}</small>
+          <small class="muted" id="msWriterHint" style="display:block;margin-top:4px;font-size:.76rem">${trace ? 'Tô theo nét' : 'Thứ tự từng nét'}</small>
         </div>
         <div class="ms-guide-info">
-          <h4><span class="hz" style="font-size:1.5rem">${esc(ch)}</span> ${g.py ? pyHTML(g.py) : ''} ${g.hv ? `<span class="hv">· HV: ${esc(g.hv)}</span>` : ''} ${speakBtn(ch)}</h4>
+          <h4><span class="hz" style="font-size:1.6rem">${esc(ch)}</span> ${g.py ? pyHTML(g.py) : ''} ${g.hv ? `<span class="ms-hv-chip">· ${esc(g.hv)}</span>` : ''} ${speakBtn(ch)}</h4>
           <ul class="ms-guide-list">
             <li><b>Bộ thủ:</b> ${g.radDesc}</li>
-            <li><b>Kết cấu chữ:</b> ${esc(g.structName)}</li>
+            <li><b>Kết cấu:</b> ${esc(g.structName)}</li>
             <li><b>${esc(g.ruleTitle)}:</b> ${esc(g.ruleDesc)}</li>
-            <li><b>Chiết tự ghi nhớ:</b> ${g.decompVi}</li>
+            <li><b>Ghi nhớ:</b> ${g.decompVi}</li>
           </ul>
         </div>
-      </div>
-    </div>`;
+      </div>`);
+    mountGuideWriterIfOpen();
   }
 
   function mountGuideWriterIfOpen() {
@@ -503,7 +508,7 @@
     const ch = el.dataset.ch;
     if (!ch) return;
     const trace = !!(MS && MS.guideTraceMode);
-    makeWriter(el, ch, { size: 160, outline: true, showChar: !trace }).then(w => {
+    makeWriter(el, ch, { size: 152, outline: true, showChar: !trace }).then(w => {
       msWriter = w;
       if (!w || !el.isConnected) return;
       if (!trace) {
@@ -511,44 +516,41 @@
       } else {
         w.quiz({
           showHintAfterMisses: 2,
-          onMistake: d => { const h = $('#msWriterHint'); if (h) h.textContent = `Nét ${d.strokeNum + 1} chưa đúng hướng — thử lại nhé`; },
-          onCorrectStroke: d => { const h = $('#msWriterHint'); if (h) h.textContent = `✓ Đúng nét ${d.strokeNum + 1}`; },
-          onComplete: () => { const h = $('#msWriterHint'); if (h) h.textContent = '✓ Đã tô chuẩn thứ tự nét!'; },
+          onMistake: d => { const h = $('#msWriterHint'); if (h) h.textContent = `Nét ${d.strokeNum + 1} chưa đúng`; },
+          onCorrectStroke: d => { const h = $('#msWriterHint'); if (h) h.textContent = `✓ Nét ${d.strokeNum + 1}`; },
+          onComplete: () => { const h = $('#msWriterHint'); if (h) h.textContent = '✓ Hoàn thành!'; },
         });
       }
     }).catch(() => {});
   }
 
-  function renderWebKeyboardHTML(item, disabled) {
+  function renderWebKeyboardHTML(item, disabled, allowBlankCands = false) {
     if (disabled) return '';
-    const cands = buildHanziCandidates(MS ? MS.pyTyped : '', item);
-    const imeHTML = `<div class="ms-ime-strip">
-      <div class="ms-ime-head">
-        <span>🔤 <b>Chọn chữ Hán từ Pinyin:</b> ${cands.length ? 'chạm chữ đúng để điền vào ô Chữ Hán' : 'gõ Pinyin ở ô trái (vd: ni3 hao3) để hiện chữ Hán tương ứng'}</span>
-        <button type="button" class="btn small ghost" style="padding:2px 8px;font-size:.74rem" data-ms="hz-back">⌫ Xóa 1 chữ Hán</button>
-      </div>
-      ${cands.length ? `<div class="ms-ime-cands">${cands.map(c => `<button type="button" class="ms-cand-btn hz" data-ms="pick-cand" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-    </div>`;
+    const pyVal = MS ? MS.pyTyped : '';
+    const cands = (pyVal.trim() || allowBlankCands) ? buildHanziCandidates(pyVal, item) : [];
+    const imeHTML = `<div class="ms-ime-strip" role="group" aria-label="Chọn chữ Hán">${cands.map(c => `<button type="button" class="ms-cand-btn hz" data-ms="pick-cand" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
 
     if (!MS || !MS.vkbdOpen) return imeHTML;
 
-    const rows = [
-      ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ü'],
-      ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
-    ];
+    const r1 = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
+    const r2 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ü'];
+    const r3 = ['z', 'x', 'c', 'v', 'b', 'n', 'm'];
     return `${imeHTML}
-      <div class="ms-vkbd" role="group" aria-label="Bàn phím Hán và Pinyin trên web">
-        <div class="ms-vkbd-top">
-          <button type="button" class="ms-vkey tone" data-ms="vk-tone" data-t="1">1 ˉ</button>
-          <button type="button" class="ms-vkey tone" data-ms="vk-tone" data-t="2">2 ˊ</button>
-          <button type="button" class="ms-vkey tone" data-ms="vk-tone" data-t="3">3 ˇ</button>
-          <button type="button" class="ms-vkey tone" data-ms="vk-tone" data-t="4">4 ˋ</button>
-          <button type="button" class="ms-vkey tone" data-ms="vk-tone" data-t="5">5 nhẹ</button>
-          <button type="button" class="ms-vkey wide" data-ms="vk-space">Cách ␣</button>
-          <button type="button" class="ms-vkey wide" data-ms="vk-back">⌫ Pinyin</button>
+      <div class="ms-vkbd" role="group" aria-label="Bàn phím Pinyin trên web">
+        <div class="ms-vkbd-tones">
+          <button type="button" class="ms-vkey tone" data-ms="vk-tone" data-t="1" aria-label="Thanh 1">1 ˉ</button>
+          <button type="button" class="ms-vkey tone" data-ms="vk-tone" data-t="2" aria-label="Thanh 2">2 ˊ</button>
+          <button type="button" class="ms-vkey tone" data-ms="vk-tone" data-t="3" aria-label="Thanh 3">3 ˇ</button>
+          <button type="button" class="ms-vkey tone" data-ms="vk-tone" data-t="4" aria-label="Thanh 4">4 ˋ</button>
+          <button type="button" class="ms-vkey tone" data-ms="vk-tone" data-t="5" aria-label="Thanh nhẹ">·</button>
         </div>
-        ${rows.map(r => `<div class="ms-vkbd-row">${r.map(k => `<button type="button" class="ms-vkey" data-ms="vk-key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}
+        <div class="ms-vkbd-row">${r1.map(k => `<button type="button" class="ms-vkey" data-ms="vk-key" data-k="${k}">${k}</button>`).join('')}</div>
+        <div class="ms-vkbd-row">${r2.map(k => `<button type="button" class="ms-vkey" data-ms="vk-key" data-k="${k}">${k}</button>`).join('')}</div>
+        <div class="ms-vkbd-row">
+          ${r3.map(k => `<button type="button" class="ms-vkey" data-ms="vk-key" data-k="${k}">${k}</button>`).join('')}
+          <button type="button" class="ms-vkey fn" data-ms="vk-space" aria-label="Dấu cách">␣</button>
+          <button type="button" class="ms-vkey fn" data-ms="vk-back" aria-label="Xóa">⌫</button>
+        </div>
       </div>`;
   }
 
@@ -609,72 +611,70 @@
 
       let promptInner = '';
       if (step === 1) {
-        // Hiện rõ mặt chữ Hán, Pinyin, Hán Việt & Nghĩa ngắn để người học nhìn và làm quen trước khi gõ lại!
-        promptInner = `<div class="ms-prompt-lbl">${MS.initialPass ? `Làm quen (${MS.initCursor + 1}/${MS.slots.length}) — Nhìn mặt chữ, nghe phát âm rồi điền lại Pinyin & Chữ Hán` : 'Nhìn mặt chữ rồi điền lại Pinyin & Chữ Hán'}</div>
-          <div class="ms-prompt-hz hz ${item.kind === 'sent' ? 'sent' : ''}">${esc(item.hz)} ${speakBtn(item.hz)} ${slowBtn(item.hz)}</div>
-          <div style="margin:2px 0 8px;font-size:1.12rem">${pyHTML(item.py)}${item.hv ? ` · <span class="hv">HV: <b>${esc(item.hv)}</b></span>` : ''}</div>
-          <div class="ms-prompt-vi">“${esc(item.vi)}”</div>
-          ${falseHv ? `<div class="ms-false-hv">⚠️ <b>Khác nghĩa Hán Việt:</b> ${falseHv}</div>` : ''}`;
-      } else if (isListen) {
-        promptInner = `<div class="ms-prompt-lbl">Nghe phát âm và điền lại Pinyin + Chữ Hán</div>
-          <div class="row" style="justify-content:center;gap:10px;margin:8px 0">
-            <button type="button" class="btn" data-speak="${esc(item.hz)}">🔊 Nghe phát âm</button>
-            <button type="button" class="btn ghost" data-speak-slow="${esc(item.hz)}">🐢 Nghe chậm</button>
+        // Zen Hero: Mặt chữ Hán lớn + 1 dòng Pinyin/Hán Việt + Nghĩa ngắn + 3 nút hành động gọn
+        promptInner = `<h1 class="ms-hz-main hz ${item.kind === 'sent' ? 'sent' : ''}">${esc(item.hz)}</h1>
+          <div class="ms-meta-line">
+            ${pyHTML(item.py)}${item.hv ? `<span class="ms-hv-chip">· ${esc(item.hv)}</span>` : ''}
           </div>
-          ${MS.showListenViHint || isAnswered
-            ? `<div class="muted" style="font-size:.92rem">Nghĩa: <b>${esc(item.vi)}</b>${item.hv ? ` · HV: ${esc(item.hv)}` : ''}</div>`
-            : `<button type="button" class="btn small ghost" data-ms="listen-vi-hint">👁 Xem nghĩa tiếng Việt</button>`}`;
+          <p class="ms-vi-main">${esc(item.vi)}</p>
+          <div class="ms-audio-row">
+            <button type="button" class="ms-pill-act" data-speak="${esc(item.hz)}" aria-label="Nghe phát âm">${IC.speaker}<span>Nghe</span></button>
+            <button type="button" class="ms-pill-act" data-speak-slow="${esc(item.hz)}" aria-label="Nghe chậm"><span>0.5×</span></button>
+            <button type="button" class="ms-pill-act" data-ms="toggle-guide" ${isAnswered ? 'disabled' : ''}>${IC.pen}<span>Cách viết</span></button>
+          </div>
+          ${falseHv ? `<div class="ms-false-hv">⚠️ ${falseHv}</div>` : ''}`;
+      } else if (isListen) {
+        promptInner = `<h1 class="sr-only">Nghe và điền lại</h1>
+          <div class="ms-listen-hero">
+            <button type="button" class="ms-spk-big" data-speak="${esc(item.hz)}" aria-label="Nghe phát âm">${IC.speaker}</button>
+            <button type="button" class="ms-pill-act" data-speak-slow="${esc(item.hz)}" aria-label="Nghe chậm">0.5×</button>
+            ${!MS.showListenViHint && !isAnswered ? `<button type="button" class="ms-pill-act" data-ms="listen-vi-hint" aria-label="Xem nghĩa">${IC.eye}<span>Nghĩa</span></button>` : ''}
+          </div>
+          ${MS.showListenViHint || isAnswered ? `<p class="ms-vi-main" style="margin-top:4px">${esc(item.vi)}</p>` : ''}`;
       } else if (isGate) {
-        promptInner = `<div class="ms-prompt-lbl">Điền lại Pinyin &amp; Chữ Hán từ trí nhớ (không gợi ý)</div>
-          <div class="ms-prompt-vi">“${esc(item.vi)}”</div>`;
+        promptInner = `<div class="ms-gate-tag">${IC.lock}<span>Không gợi ý</span></div>
+          <h1 class="ms-vi-main" style="margin-top:0">${esc(item.vi)}</h1>`;
       }
 
-      const toolbarHTML = `<div class="ms-toolbar">
-        ${canHint
-          ? `<button type="button" class="ms-tool-btn ${MS.guideOpen ? 'on' : ''}" data-ms="toggle-guide" ${isAnswered ? 'disabled' : ''}>💡 ${MS.guideOpen ? 'Ẩn gợi ý cách viết' : 'Gợi ý cách viết (HSK 3.0)'}</button>`
-          : '<span></span>'}
-        <button type="button" class="ms-tool-btn ${MS.vkbdOpen ? 'on' : ''}" data-ms="toggle-vkbd" ${isAnswered ? 'disabled' : ''}>⌨️ Bàn phím web: ${MS.vkbdOpen ? 'Bật' : 'Tắt'}</button>
-      </div>`;
-
-      questionBody = `<div class="ms-prompt-box">${promptInner}</div>
-        ${toolbarHTML}
-        ${canHint && MS.guideOpen ? renderWritingGuideHTML(item) : ''}
+      const hanLen = hanStr(item.hz).length;
+      questionBody = `<div class="ms-hero">${promptInner}</div>
         <form data-ms-form="submit-dual">
           <div class="ms-dual-inputs">
-            <div class="ms-field">
-              <label for="msPyIn"><span>1. Điền Pinyin</span><small>vd: ni3 hao3</small></label>
-              <input id="msPyIn" class="ms-input ${MS.activeInput === 'py' ? 'active-focus' : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ Pinyin (vd: ni3 hao3)…" value="${esc(MS.pyTyped)}" ${isAnswered ? 'disabled' : ''}>
+            <div class="ms-input-box">
+              <input id="msPyIn" class="ms-input ${MS.activeInput === 'py' ? 'active-focus' : ''}" aria-label="Điền Pinyin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pinyin (vd: wo3)" value="${esc(MS.pyTyped)}" ${isAnswered ? 'disabled' : ''}>
             </div>
-            <div class="ms-field">
-              <label for="msHzIn"><span>2. Điền Chữ Hán (${hanStr(item.hz).length} chữ)</span><small>chọn ở dải dưới hoặc gõ</small></label>
-              <input id="msHzIn" class="ms-input hz-in ${MS.activeInput === 'hz' ? 'active-focus' : ''}" autocomplete="off" spellcheck="false" placeholder="Chọn chữ bên dưới hoặc gõ…" value="${esc(MS.hzTyped)}" ${isAnswered ? 'disabled' : ''}>
+            <div class="ms-input-box">
+              <input id="msHzIn" class="ms-input hz-in ${MS.activeInput === 'hz' ? 'active-focus' : ''}" aria-label="Điền Chữ Hán" autocomplete="off" spellcheck="false" placeholder="Chữ Hán (${hanLen} chữ)" value="${esc(MS.hzTyped)}" ${isAnswered ? 'disabled' : ''}>
+              ${!isAnswered ? `<button type="button" class="ms-in-clear" data-ms="hz-back" aria-label="Xóa 1 chữ Hán" title="Xóa 1 chữ Hán">${IC.back}</button>` : ''}
             </div>
           </div>
-          ${renderWebKeyboardHTML(item, isAnswered)}
-          ${!isAnswered ? `<div class="row mt" style="justify-content:flex-end;gap:8px">
-            <button type="submit" class="btn">${MS.initialPass ? `Tiếp (${MS.initCursor + 1}/${MS.slots.length}) →` : 'Kiểm tra (Enter)'}</button>
+          ${renderWebKeyboardHTML(item, isAnswered, step === 1 && MS.vkbdOpen)}
+          ${!isAnswered ? `<div class="ms-form-foot">
+            <button type="button" class="ms-icon-btn ${MS.vkbdOpen ? 'on' : ''}" data-ms="toggle-vkbd" aria-label="Bật tắt bàn phím web" aria-pressed="${MS.vkbdOpen}" title="Bàn phím web">${IC.kbd}</button>
+            <button type="submit" class="btn ms-submit-btn">${MS.initialPass ? `Tiếp (${MS.initCursor + 1}/${MS.slots.length}) →` : 'Kiểm tra'}</button>
           </div>` : ''}
         </form>`;
     } else if (step === 3 || step === 4) {
       const isH2V = step === 3;
       if (!MS.mcqOpts) MS.mcqOpts = buildMcqOptions(item, isH2V ? 'han2vi' : 'vi2han');
       const promptInner = isH2V
-        ? `<div class="ms-prompt-lbl">Chọn nghĩa tiếng Việt đúng</div>
-           <div class="ms-prompt-hz hz ${item.kind === 'sent' ? 'sent' : ''}">${esc(item.hz)} ${speakBtn(item.hz)}</div>
-           ${item.hv ? `<span class="ms-hv-pill">Hán Việt: <b>${esc(item.hv)}</b></span>` : ''}
-           ${falseHv ? `<div class="ms-false-hv">⚠️ <b>Khác nghĩa Hán Việt:</b> ${falseHv}</div>` : ''}`
-        : `<div class="ms-prompt-lbl">Chọn đúng ${item.kind === 'sent' ? 'câu tiếng Trung' : 'chữ Hán'}</div>
-           <div class="ms-prompt-vi">“${esc(item.vi)}”</div>
-           ${item.hv ? `<span class="ms-hv-pill">Hán Việt: <b>${esc(item.hv)}</b></span>` : ''}`;
+        ? `<h1 class="ms-hz-main hz ${item.kind === 'sent' ? 'sent' : ''}">${esc(item.hz)}</h1>
+           <div class="ms-meta-line">
+             ${item.hv ? `<span class="ms-hv-chip">${esc(item.hv)}</span>` : ''}
+             <button type="button" class="ms-pill-act" style="height:32px;padding:0 10px" data-speak="${esc(item.hz)}" aria-label="Nghe phát âm">${IC.speaker}</button>
+           </div>
+           ${falseHv ? `<div class="ms-false-hv">⚠️ ${falseHv}</div>` : ''}`
+        : `<h1 class="ms-vi-main" style="margin-top:0">${esc(item.vi)}</h1>
+           ${item.hv ? `<div class="ms-meta-line"><span class="ms-hv-chip">${esc(item.hv)}</span></div>` : ''}`;
 
-      questionBody = `<div class="ms-prompt-box">${promptInner}</div>
+      questionBody = `<div class="ms-hero">${promptInner}</div>
         <div class="ms-mcq-grid">
           ${MS.mcqOpts.map((opt, idx) => {
             const isRightOpt = opt.hz === item.hz;
             const cls = isAnswered ? (isRightOpt ? 'ok' : MS.mcqPicked === idx ? 'bad' : '') : '';
             const labelHTML = isH2V
               ? `<span>${esc(opt.vi)}</span>`
-              : `<span class="hz" style="font-size:${item.kind === 'sent' ? '1.12rem' : '1.35rem'}">${esc(opt.hz)}</span>`;
+              : `<span class="hz" style="font-size:${item.kind === 'sent' ? '1.12rem' : '1.42rem'}">${esc(opt.hz)}</span>`;
             return `<button type="button" class="ms-opt ${cls}" data-ms="pick-mcq" data-i="${idx}" ${isAnswered ? 'disabled' : ''}>
               <span class="ms-opt-key">${idx + 1}</span>${labelHTML}
             </button>`;
@@ -686,42 +686,35 @@
     if (isAnswered) {
       const a = MS.answered;
       fbHTML = `<div class="ms-fb ${a.ok ? 'ok' : 'bad'}">
-        <div style="flex:1;min-width:220px">
+        <div style="flex:1;min-width:200px">
           <b>${a.title}</b>
-          <div style="margin-top:4px"><span class="hz" style="font-size:1.3rem">${esc(item.hz)}</span> · ${pyHTML(item.py)}${item.hv ? ` · <span class="hv">HV: ${esc(item.hv)}</span>` : ''} ${speakBtn(item.hz)}</div>
+          <div style="margin-top:4px"><span class="hz" style="font-size:1.3rem">${esc(item.hz)}</span> · ${pyHTML(item.py)}${item.hv ? ` · <span class="ms-hv-chip">${esc(item.hv)}</span>` : ''}</div>
           <div class="muted" style="font-size:.88rem">${esc(item.vi)}</div>
           ${falseHv ? `<div style="font-size:.8rem;margin-top:4px;color:var(--c1)">⚠️ ${falseHv}</div>` : ''}
         </div>
-        <button type="button" class="btn" id="msNextBtn" data-ms="next-turn">Tiếp tục →</button>
+        <button type="button" class="btn ms-submit-btn" id="msNextBtn" data-ms="next-turn">Tiếp →</button>
       </div>`;
     }
 
-    // 1 thanh tiến độ duy nhất gọn gàng (tính theo tiến trình mượt của cả lô 5 mục)
+    // 1 thanh tiến độ duy nhất siêu gọn trên cùng
     const batchStepsDone = MS.slots.reduce((sum, s) => sum + Math.min(5, Math.max(0, s.step - 1)), 0);
     const batchPct = Math.round(batchStepsDone / Math.max(1, MS.slots.length * 5) * 100);
 
     render(`<div class="ms-wrap">
       <div class="ms-top">
-        <a class="ms-close" href="${esc(MS.backHref)}" aria-label="Thoát">✕</a>
-        <div class="ms-top-info">
-          <div class="ms-top-title">
-            <span>${esc(MS.title)}${totalBatches > 1 ? ` · Lô ${MS.bIdx + 1}/${totalBatches}` : ''}</span>
-            <span>Đã thuộc ${gradCount}/${MS.slots.length}</span>
-          </div>
-          <div class="meter"><i style="width:${batchPct}%"></i></div>
+        <a class="ms-icon-btn" href="${esc(MS.backHref)}" aria-label="Thoát">${IC.close}</a>
+        <div class="ms-prog-wrap" role="progressbar" aria-label="${esc(MS.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${batchPct}">
+          <div class="ms-prog-bar"><i style="width:${batchPct}%"></i></div>
+          <span class="ms-prog-num">${gradCount}/${MS.slots.length}</span>
         </div>
+        <button type="button" class="ms-icon-btn" data-action="ms-save-folder" data-hz="${esc(item.hz)}" aria-label="Lưu vào thư mục" title="Lưu vào thư mục">${IC.folder}</button>
       </div>
       <div class="ms-card">
-        <div class="ms-kind-row">
-          <span class="ms-badge ${item.kind === 'sent' ? 'sent' : ''} ${step === 5 ? 'gate' : ''}">${item.kind === 'sent' ? '💬 Câu' : '🔤 Từ vựng'} · ${esc(stepInfo.title)}</span>
-          <button type="button" class="btn small ghost" data-action="ms-save-folder" data-hz="${esc(item.hz)}" title="Lưu vào thư mục riêng">📁 + Thư mục</button>
-        </div>
         ${questionBody}
         ${fbHTML}
       </div>
     </div>`);
 
-    if (step === 1 && MS.guideOpen) mountGuideWriterIfOpen();
     if (!isAnswered && (step === 1 || step === 2)) speak(item.hz);
     if (!isAnswered && (step === 1 || step === 2 || step === 5)) {
       const targetEl = MS.activeInput === 'hz' ? $('#msHzIn') : $('#msPyIn');
@@ -1489,14 +1482,11 @@
       const item = VIEW === 'review5-play' ? RV5.queue[RV5.idx].item : MS.slots[MS.curSlotIdx].item;
       if (strip && item) {
         const prevMS = MS;
+        const allowBlank = VIEW === 'mastery-play' && MS && MS.slots[MS.curSlotIdx]?.step === 1 && MS.vkbdOpen;
         if (VIEW === 'review5-play') MS = { pyTyped: RV5.pyTyped, vkbdOpen: RV5.vkbdOpen, turnSeq: RV5.turnSeq };
-        const cands = buildHanziCandidates(ctx.pyTyped, item);
+        const cands = (ctx.pyTyped.trim() || allowBlank) ? buildHanziCandidates(ctx.pyTyped, item) : [];
         if (VIEW === 'review5-play') MS = prevMS;
-        strip.innerHTML = `<div class="ms-ime-head">
-          <span>🔤 <b>Chọn chữ Hán từ Pinyin:</b> ${cands.length ? 'chạm chữ đúng để điền vào ô Chữ Hán' : 'gõ Pinyin ở ô trái (vd: ni3 hao3) để hiện chữ Hán tương ứng'}</span>
-          <button type="button" class="btn small ghost" style="padding:2px 8px;font-size:.74rem" data-ms="hz-back">⌫ Xóa 1 chữ Hán</button>
-        </div>
-        ${cands.length ? `<div class="ms-ime-cands">${cands.map(c => `<button type="button" class="ms-cand-btn hz" data-ms="pick-cand" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}`;
+        strip.innerHTML = cands.map(c => `<button type="button" class="ms-cand-btn hz" data-ms="pick-cand" data-c="${esc(c)}">${esc(c)}</button>`).join('');
       }
     } else if (e.target && e.target.id === 'msHzIn') {
       ctx.hzTyped = e.target.value;
@@ -1568,20 +1558,27 @@
 
       if (!MS) return;
       if (act === 'toggle-guide') {
-        MS.guideOpen = !MS.guideOpen;
-        return drawMastery();
+        const curItem = MS.slots[MS.curSlotIdx] && MS.slots[MS.curSlotIdx].item;
+        if (curItem) openWritingGuideModal(curItem);
+        return;
       }
       if (act === 'guide-char') {
         MS.guideCharIdx = +msBtn.dataset.i || 0;
-        return drawMastery();
+        const curItem = MS.slots[MS.curSlotIdx] && MS.slots[MS.curSlotIdx].item;
+        if (curItem) openWritingGuideModal(curItem);
+        return;
       }
       if (act === 'guide-anim') {
         MS.guideTraceMode = false;
-        return drawMastery();
+        const curItem = MS.slots[MS.curSlotIdx] && MS.slots[MS.curSlotIdx].item;
+        if (curItem) openWritingGuideModal(curItem);
+        return;
       }
       if (act === 'guide-trace') {
         MS.guideTraceMode = true;
-        return drawMastery();
+        const curItem = MS.slots[MS.curSlotIdx] && MS.slots[MS.curSlotIdx].item;
+        if (curItem) openWritingGuideModal(curItem);
+        return;
       }
       if (act === 'listen-vi-hint') {
         MS.showListenViHint = true;
