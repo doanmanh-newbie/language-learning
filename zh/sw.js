@@ -1,9 +1,9 @@
 /* HánFlash service worker — lưu đệm để dùng ngoại tuyến.
    Đổi VERSION mỗi khi phát hành để người dùng nhận bản mới. */
 /* Mỗi ứng dụng chỉ dọn bộ đệm mang tiền tố của chính nó, để không xóa bộ đệm ngoại tuyến của hai ứng dụng còn lại (cùng tên miền). */
-const VERSION = 'hanflash-zh-v67';
+const VERSION = 'hanflash-zh-v68';
 const CORE = [
-  './', './index.html', '../shared/style.css?v=10', './learn.css?v=4', '../shared/journey/journey.css?v=r2', './journey-play.css?v=s27', './dictation.css?v=12', './js/data.js?v=5', './js/learn-data.js?v=2', './js/app.js?v=20', './js/sync.js?v=r8', './js/learn.js?v=r11', './js/ai-tutor.js?v=4', '../shared/journey/journey-art.js?v=1', './js/journey-icons.js?v=a1', './js/saga-assets.js?v=4', './js/journey.js?v=s27', './js/journey-play.js?v=s17', './js/journey-test.js?v=s4', './js/readers.js?v=1', './js/listening-data.js?v=1', './js/dictation.js?v=10', './js/pitch-viz.js?v=2', './js/dev-tools.js?v=7', './data/saga.json?v=s7', './data/readers.json?v=1', './data/yt-lessons.json?v=2', './data/dict/meta.json', './img/worlds/w1.webp', './img/worlds/w2.webp', './img/worlds/w3.webp', './img/worlds/w4.webp',
+  './', './index.html', '../shared/style.css?v=10', './learn.css?v=4', '../shared/journey/journey.css?v=r2', './journey-play.css?v=s27', './dictation.css?v=13', './mastery.css?v=1', './js/data.js?v=5', './js/learn-data.js?v=2', './js/mastery-data.js?v=1', './js/app.js?v=21', './js/sync.js?v=r8', './js/learn.js?v=r12', './js/ai-tutor.js?v=4', '../shared/journey/journey-art.js?v=1', './js/journey-icons.js?v=a1', './js/saga-assets.js?v=4', './js/journey.js?v=s28', './js/journey-play.js?v=s17', './js/journey-test.js?v=s4', './js/readers.js?v=1', './js/listening-data.js?v=1', './js/dictation.js?v=11', './js/mastery.js?v=1', './js/pitch-viz.js?v=2', './js/dev-tools.js?v=7', './data/saga.json?v=s7', './data/readers.json?v=1', './data/yt-lessons.json?v=2', './data/dict/meta.json', './img/worlds/w1.webp', './img/worlds/w2.webp', './img/worlds/w3.webp', './img/worlds/w4.webp',
   './vendor/hanzi-writer.min.js', './data/hsk.json', './data/work.json', './data/chars.json',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
 ];

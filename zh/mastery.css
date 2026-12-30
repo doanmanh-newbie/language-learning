@@ -1,0 +1,579 @@
+/* =========================================================
+   HánFlash — Giao diện Thang học 5 bước, Bàn phím Hán/Pinyin Web,
+   Gợi ý viết chữ chuẩn HSK 3.0 & Kho Thư mục Ôn tập 5 mức nhớ
+   ========================================================= */
+
+.ms-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 12px 14px 48px;
+}
+
+.ms-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.ms-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.ms-top-info { flex: 1; min-width: 0; }
+.ms-top-title {
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+/* 5 viên trạng thái của lô 5 từ/câu đang học */
+.ms-batch-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.ms-slot {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 8px;
+  text-align: center;
+  font-size: .76rem;
+  transition: border-color .18s, background .18s;
+}
+.ms-slot.active {
+  border-color: var(--c1);
+  box-shadow: 0 0 0 2px rgba(168, 50, 42, .16);
+}
+.ms-slot.done {
+  border-color: var(--ok, #2e9e66);
+  background: rgba(46, 158, 102, .1);
+}
+.ms-slot-lbl {
+  display: block;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.ms-slot-dots {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 4px;
+}
+.ms-slot-dots i {
+  width: 8px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.ms-slot-dots i.on { background: var(--c1); }
+.ms-slot.done .ms-slot-dots i { background: var(--ok, #2e9e66); }
+
+/* Thanh 5 bước rõ ràng trên đầu thẻ */
+.ms-ladder-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+  padding: 8px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  align-items: center;
+}
+.ms-step-chip {
+  font-size: .75rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+.ms-step-chip.cur {
+  background: var(--c1);
+  color: #fff;
+}
+.ms-step-chip.pass {
+  color: var(--ok, #2e9e66);
+  border-color: rgba(46, 158, 102, .35);
+}
+.ms-rule-note {
+  width: 100%;
+  font-size: .75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Thẻ câu hỏi chính */
+.ms-card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
+}
+.ms-kind-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.ms-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .76rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(168, 50, 42, .12);
+  color: var(--c1);
+}
+.ms-badge.sent {
+  background: rgba(37, 118, 189, .14);
+  color: #2c7ec7;
+}
+.ms-badge.gate {
+  background: rgba(217, 130, 24, .16);
+  color: #c87409;
+}
+
+.ms-prompt-box {
+  text-align: center;
+  padding: 12px 10px 16px;
+}
+.ms-prompt-lbl {
+  font-size: .84rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.ms-prompt-vi {
+  font-size: 1.42rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.35;
+}
+.ms-prompt-hz {
+  font-size: 2.5rem;
+  line-height: 1.25;
+  color: var(--text);
+  margin: 4px 0 8px;
+}
+.ms-prompt-hz.sent {
+  font-size: 1.72rem;
+}
+.ms-hv-pill {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: .84rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.ms-hv-pill b { color: var(--text); }
+.ms-false-hv {
+  margin: 10px auto 0;
+  max-width: 540px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(217, 83, 79, .11);
+  border: 1px solid rgba(217, 83, 79, .35);
+  color: var(--text);
+  font-size: .82rem;
+  text-align: left;
+}
+
+/* Hàng nút công cụ: Gợi ý viết HSK 3.0 & Bật/tắt bàn phím web */
+.ms-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.ms-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: .83rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ms-tool-btn.on {
+  border-color: var(--c1);
+  background: rgba(168, 50, 42, .1);
+  color: var(--c1);
+}
+.ms-tool-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Ô nhập đôi: Pinyin + Chữ Hán */
+.ms-dual-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .ms-dual-inputs { grid-template-columns: 1fr; }
+}
+.ms-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ms-field label {
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+}
+.ms-input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1.8px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.08rem;
+  font-family: inherit;
+  outline: none;
+}
+.ms-input.hz-in {
+  font-family: var(--font-hz, "Noto Sans SC", sans-serif);
+  font-size: 1.24rem;
+  letter-spacing: .04em;
+}
+.ms-input.active-focus,
+.ms-input:focus {
+  border-color: var(--c1);
+}
+
+/* Thanh chọn chữ Hán từ Pinyin (tích hợp sẵn không cần cài Chinese IME) */
+.ms-ime-strip {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px dashed var(--line);
+}
+.ms-ime-head {
+  font-size: .78rem;
+  color: var(--muted);
+  margin-bottom: 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ms-ime-cands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ms-cand-btn {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-size: 1.22rem;
+  cursor: pointer;
+  transition: transform .1s, border-color .15s;
+}
+.ms-cand-btn:hover {
+  border-color: var(--c1);
+  transform: translateY(-1px);
+}
+
+/* Bàn phím ảo Hán / Pinyin bật tắt ngay trên web */
+.ms-vkbd {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  user-select: none;
+}
+.ms-vkbd-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.ms-vkbd-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+.ms-vkey {
+  min-width: 30px;
+  height: 38px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-size: .95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  max-width: 44px;
+}
+.ms-vkey.wide {
+  max-width: 86px;
+  font-size: .82rem;
+}
+.ms-vkey.tone {
+  max-width: 66px;
+  background: rgba(168, 50, 42, .08);
+  border-color: rgba(168, 50, 42, .3);
+}
+.ms-vkey:active {
+  background: var(--c1);
+  color: #fff;
+}
+
+/* Ngăn kéo Gợi ý cách viết chuẩn giáo trình HSK 3.0 */
+.ms-guide-drawer {
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1.5px solid rgba(168, 50, 42, .35);
+}
+.ms-guide-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.ms-guide-tab {
+  padding: 5px 12px;
+  border-radius: 9px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.ms-guide-tab.on {
+  border-color: var(--c1);
+  background: var(--c1);
+  color: #fff;
+}
+.ms-guide-grid {
+  display: grid;
+  grid-template-columns: 185px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 600px) {
+  .ms-guide-grid { grid-template-columns: 1fr; }
+}
+.ms-writer-wrap {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+}
+.ms-writer-box {
+  width: 164px;
+  height: 164px;
+  margin: 0 auto;
+}
+.ms-guide-info h4 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.ms-guide-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: .86rem;
+}
+.ms-guide-list li { margin-bottom: 5px; }
+
+/* Trắc nghiệm Bước 3 & Bước 4 */
+.ms-mcq-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (max-width: 560px) {
+  .ms-mcq-grid { grid-template-columns: 1fr; }
+}
+.ms-opt {
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 1.8px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ms-opt:hover:not(:disabled) { border-color: var(--c1); }
+.ms-opt.ok {
+  border-color: var(--ok, #2e9e66);
+  background: rgba(46, 158, 102, .14);
+}
+.ms-opt.bad {
+  border-color: var(--bad, #d9534f);
+  background: rgba(217, 83, 79, .14);
+}
+.ms-opt-key {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Phản hồi sau mỗi lượt */
+.ms-fb {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ms-fb.ok {
+  background: rgba(46, 158, 102, .13);
+  border: 1.5px solid rgba(46, 158, 102, .45);
+}
+.ms-fb.bad {
+  background: rgba(217, 83, 79, .12);
+  border: 1.5px solid rgba(217, 83, 79, .45);
+}
+.ms-fb.neutral {
+  background: rgba(59, 130, 246, .11);
+  border: 1.5px solid rgba(59, 130, 246, .35);
+}
+
+/* Chuyển đổi chế độ trên đầu Hành trình */
+.ms-journey-switch {
+  max-width: 820px;
+  margin: 10px auto 12px;
+  padding: 0 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ms-jsw-btn {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 800;
+  font-size: .86rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ms-jsw-btn.on {
+  background: var(--c1);
+  border-color: var(--c1);
+  color: #fff;
+}
+
+/* Lưới Chặng Câu giao tiếp & Kho Thư mục Chủ đề Ôn tập */
+.ms-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.ms-pack-card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform .14s, border-color .15s;
+}
+.ms-pack-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--c1);
+}
+.ms-pack-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ms-pack-ic { font-size: 1.7rem; }
+.ms-status-tag {
+  font-size: .74rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.ms-status-tag.unlearned {
+  color: #d4820a;
+  border-color: rgba(212, 130, 10, .35);
+}
+.ms-status-tag.mastered {
+  color: var(--ok, #2e9e66);
+  border-color: rgba(46, 158, 102, .4);
+}

@@ -9,8 +9,8 @@
    ========================================================= */
 (function () {
   const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
-  const IV = [0, 4 * HOUR, 12 * HOUR, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
-  const MEM_NAMES = ['Chưa học', 'Mới học', 'Biết', 'Gần thuộc', 'Đã thuộc', 'Nhớ dai', 'Không quên'];
+  const IV = [0, DAY, 2 * DAY, 4 * DAY, 7 * DAY, 12 * DAY];
+  const MEM_NAMES = ['Chưa học', 'Mức 1 · 1 ngày', 'Mức 2 · 2 ngày', 'Mức 3 · 4 ngày', 'Mức 4 · 7 ngày', 'Mức 5 · 12 ngày'];
   const SUB_NAMES = ['Từ vựng', 'Nghe hiểu & Pinyin', 'Đặt câu & Luyện nói'];
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const BLOCK_AT = 6;
@@ -267,9 +267,9 @@
   const mem = hz => st().mem[hz] || null;
   const now = () => Date.now();
   function setMem(hz, l, at = now()) {
-    l = Math.max(1, Math.min(6, l));
+    l = Math.max(1, Math.min(5, l));
     const m = st().mem[hz] = { l, d: at + IV[l] };
-    S.wordMemory[hz] = { box: Math.min(7, l - 1), due: fmtDate(new Date(m.d)), dueAt: m.d };
+    S.wordMemory[hz] = { box: Math.min(4, l - 1), lv5: l, due: fmtDate(new Date(m.d)), dueAt: m.d };
     if (typeof updateBadge === 'function') updateBadge();
     return m;
   }
@@ -289,12 +289,12 @@
     if (m.g === p.m) return 'now';
     return m.g === p.m + 1 || isPreview() ? 'todo' : 'lock';
   }
-  const manStars = m => m.words.reduce((s, w) => Math.min(s, (mem(w.hz) || { l: 0 }).l), 6);
-  /* Quy đổi thang trí nhớ 1..6 hiện có thành 1..3 sao hiển thị trên node hoàn thành */
+  const manStars = m => m.words.reduce((s, w) => Math.min(s, (mem(w.hz) || { l: 0 }).l), 5);
+  /* Quy đổi thang trí nhớ 1..5 thành 1..3 sao hiển thị trên node hoàn thành */
   const stars3 = m => {
     const l = manStars(m);
-    if (l >= 5) return 3;
-    if (l >= 3) return 2;
+    if (l >= 4) return 3;
+    if (l >= 2) return 2;
     return l >= 1 || m.g < pos().m ? 1 : 0;
   };
   const dueWordsOf = m => m.words.filter(w => isDue(w.hz));
@@ -662,10 +662,10 @@
       : done ? `Đã xong ${T.name} (${lv.tag})` : `${label(cur)}${cur.topic ? ' · ' + cur.topic : ''}`;
     const goSub = inIntro ? `Màn ${imCur.no}/${INTRO_MANS.length} · Pinyin & nét chữ`
       : done ? 'Ôn lại các màn để đạt 3 sao' : block ? `🔒 ${dues.length} màn đến hạn ôn — ôn trước để mở mới`
-      : `Bước ${p.sub}/${nSub} · ${SUB_NAMES[p.sub - 1]}`;
+      : 'Thang 5 bước · Từ vựng + Câu + Hán Việt → lưu vào Ôn tập';
     const cta = inIntro ? `<a class="hj-btn go" href="#/nhapmon/${imCur.no}">${g.intro.m > 0 ? 'Học tiếp' : 'Học Pinyin'}</a>`
-      : block ? `<a class="hj-btn go" href="#/review/session/active/15">Ôn nhanh 15 từ</a>`
-      : done ? (firstDue ? `<a class="hj-btn go" href="#/on/${href(firstDue)}">Ôn ngay</a>` : '')
+      : block ? `<a class="hj-btn go" href="#/review/run">Ôn đến hạn</a>`
+      : done ? (firstDue ? `<a class="hj-btn go" href="#/review/run">Ôn ngay</a>` : '')
       : `<a class="hj-btn go" href="#/hoc/${href(cur)}">${p.sub > 1 || p.b > 0 ? 'Học tiếp' : 'Bắt đầu'}</a>`;
     const nd = !dues.length && T.flat.some(m => manStarted(m)) ? nextDueAt() : Infinity;
 
@@ -728,6 +728,10 @@
       <h1 class="sr-only">Hành trình ${T.name}</h1>
 
       <div class="hj-toolbar">
+        <div class="ms-journey-switch" style="margin:0 0 8px;padding:0;justify-content:flex-start">
+          <a class="ms-jsw-btn on" href="#/">🗺️ Bản đồ Màn HSK 3.0 (Từ + Câu)</a>
+          <a class="ms-jsw-btn" href="#/cau-giao-tiep">💬 Học theo Câu giao tiếp (你好 · 谢谢老板…)</a>
+        </div>
         <div class="hj-std" role="group" aria-label="Chọn chuẩn HSK">${Object.entries(STDS).map(([k, n]) => `<button type="button" data-std="${k}" aria-pressed="${g.std === k}">${n}</button>`).join('')}</div>
         <a class="hj-video-cta" href="#/practice/video/hsk${matchVideoLv}">
           <span class="hj-video-cta-ic" aria-hidden="true">▶</span>

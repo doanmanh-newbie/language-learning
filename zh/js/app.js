@@ -607,24 +607,24 @@ function getDeck(id) {
 }
 const hskDeckCount = lv => Math.ceil(VOCAB.filter(w => w.hsk === lv).length / 10);
 
-/* ---------- Trí nhớ ngắt quãng thống nhất (6 cấp khớp Saga Map) ---------- */
-const SRS_IV = [0, 4 * 3600e3, 12 * 3600e3, 86400e3, 3 * 86400e3, 7 * 86400e3, 21 * 86400e3];
-const SRS_NAMES = ['Chưa học', 'Mới học', 'Biết', 'Gần thuộc', 'Đã thuộc', 'Nhớ dai', 'Không quên'];
-const SRS_SHORT = ['', '4 giờ', '12 giờ', '1 ngày', '3 ngày', '7 ngày', '21 ngày+'];
-const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120];
-const BOX_NAMES = ['Mới', '1 ngày', '3 ngày', '1 tuần', '2 tuần', '1 tháng', '2 tháng', '4 tháng'];
+/* ---------- Trí nhớ ngắt quãng thống nhất (5 mức độ nhớ, lâu nhất 12 ngày) ---------- */
+const SRS_IV = [0, 86400e3, 2 * 86400e3, 4 * 86400e3, 7 * 86400e3, 12 * 86400e3];
+const SRS_NAMES = ['Chưa học', 'Mức 1', 'Mức 2', 'Mức 3', 'Mức 4', 'Mức 5'];
+const SRS_SHORT = ['', '1 ngày', '2 ngày', '4 ngày', '7 ngày', '12 ngày'];
+const INTERVALS = [0, 1, 2, 4, 7, 12];
+const BOX_NAMES = ['Chưa học', '1 ngày', '2 ngày', '4 ngày', '7 ngày', '12 ngày'];
 const wordIsDue = m => !!(m && (m.dueAt ? m.dueAt <= Date.now() : m.due <= today()));
 function srsLevelOf(hz) {
-  if (S.saga && S.saga.mem && S.saga.mem[hz]) return Math.max(1, Math.min(6, S.saga.mem[hz].l || 1));
+  if (S.saga && S.saga.mem && S.saga.mem[hz]) return Math.max(1, Math.min(5, S.saga.mem[hz].l || 1));
   const m = S.wordMemory && S.wordMemory[hz];
   if (!m) return 0;
-  return Math.max(1, Math.min(6, (m.box || 0) + 1));
+  return Math.max(1, Math.min(5, m.lv5 || ((m.box || 0) + 1)));
 }
 function nextIntervalLabel(hz, result) {
   const cur = srsLevelOf(hz) || 1;
-  if (result === 'good') return SRS_SHORT[Math.min(6, cur + 1)];
+  if (result === 'good') return SRS_SHORT[Math.min(5, cur + 1)];
   if (result === 'hard') return SRS_SHORT[cur];
-  return 'ôn lại ngay';
+  return SRS_SHORT[Math.max(1, cur - 1)];
 }
 function recordWeak(hz, ok) {
   if (!hz) return;
@@ -642,7 +642,7 @@ function recordWeak(hz, ok) {
 function remember(hz, result) {
   recordWeak(hz, result === 'good');
   const cur = srsLevelOf(hz) || 1;
-  const nextL = result === 'good' ? Math.min(6, cur + 1) : result === 'hard' ? cur : Math.max(1, cur - 1);
+  const nextL = result === 'good' ? Math.min(5, cur + 1) : result === 'hard' ? cur : Math.max(1, cur - 1);
   if (window.JOURNEY_APP && S.saga && S.saga.mem && S.saga.mem[hz]) {
     if (result === 'good') JOURNEY_APP.promote(hz);
     else if (result === 'hard') JOURNEY_APP.keep(hz);
@@ -651,7 +651,7 @@ function remember(hz, result) {
   }
   const dueMs = Date.now() + SRS_IV[nextL];
   const dueStr = fmtDate(new Date(dueMs));
-  S.wordMemory[hz] = { box: nextL - 1, due: dueStr, dueAt: dueMs };
+  S.wordMemory[hz] = { box: nextL - 1, lv5: nextL, due: dueStr, dueAt: dueMs };
   if (S.saga) {
     S.saga.mem = S.saga.mem || {};
     S.saga.mem[hz] = { l: nextL, d: dueMs };
@@ -816,7 +816,7 @@ function viewHome() {
   const pct = next ? Math.round((S.xp - STAGES[st][0]) / (next[0] - STAGES[st][0]) * 100) : 100;
   const due = dueWords().length;
   const nl = nextLesson();
-  const easy = VOCAB.filter(w => w.hsk <= 3);
+  const easy = VOCAB.filter(w => w.hsk >= 1 && w.hsk <= 3 && w.kind !== 'sent');
   const word = easy[(dayIndex() * 7) % easy.length];
   const streak = currentStreak();
   const t = today();

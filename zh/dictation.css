@@ -212,8 +212,8 @@
 .dc-lprog small{font-size:.76rem;color:var(--muted);font-weight:700;white-space:nowrap}
 .dc-lact{display:flex;align-items:center;gap:6px;flex:none}
 
-/* ---- Thanh tiến độ bài + Thanh phát Audio scrubber + Video Watch & Type ---- */
-.dc-wrap.wide{max-width:1160px}
+/* ---- Thanh tiến độ bài + Thanh phát Audio scrubber + 1 Trang Panel Video Lớn ---- */
+.dc-wrap.wide{max-width:1320px}
 .dc-lprog-bar{margin-bottom:12px}
 .dc-lprog-head{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:800;color:var(--muted);margin-bottom:5px}
 .dc-lprog-head b{color:var(--ink)}
@@ -226,11 +226,30 @@
 .dc-scrub{flex:1 1 90px;min-width:60px;height:8px;border-radius:999px;background:var(--line);overflow:hidden;cursor:pointer;position:relative}
 .dc-scrub i{display:block;height:100%;background:var(--son, #A8322A);border-radius:999px;transition:width .08s linear}
 
-.dc-video-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;align-items:start}
+.dc-video-split{display:grid;grid-template-columns:minmax(340px,1fr) minmax(380px,1.16fr);gap:18px;align-items:start}
 .dc-video-split>*{min-width:0}
-.dc-video-box{position:sticky;top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--shadow);min-width:0}
+.dc-video-box{position:sticky;top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow);min-width:0}
 .dc-video-box .dc-video-wrap{margin-bottom:0}
 #dcYtPlayer{position:absolute;inset:0;width:100%;height:100%}
+
+/* Thanh gom các Phần nhỏ bên trong 1 trang Panel bự */
+.dc-parts-box{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.dc-parts-head{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:800;color:var(--muted);margin-bottom:8px}
+.dc-parts-list{display:flex;flex-direction:column;gap:6px;max-height:270px;overflow-y:auto;padding-right:2px}
+.dc-part-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 11px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.dc-part-btn:hover{border-color:var(--son, #A8322A)}
+.dc-part-btn.on{border-color:var(--son, #A8322A);background:color-mix(in srgb,var(--son, #A8322A) 11%,var(--card))}
+.dc-part-num{width:26px;height:26px;border-radius:8px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:.76rem;font-weight:900;flex:none}
+.dc-part-btn.on .dc-part-num{background:var(--son, #A8322A);border-color:var(--son, #A8322A);color:#fff}
+.dc-part-info{flex:1;min-width:0}
+.dc-part-info b{display:block;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-part-info small{display:block;font-size:.73rem;color:var(--muted)}
+.dc-part-stat{font-size:.73rem;font-weight:800;color:var(--muted);flex:none}
+.dc-part-stat.done{color:#1e7e45}
+[data-theme=dark] .dc-part-stat.done{color:#4ade80}
+.dc-thumb-parts{position:absolute;top:8px;right:8px;padding:3px 9px;border-radius:7px;background:rgba(168,50,42,.92);color:#fff;font-size:.72rem;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.dc-save-sent-btn{flex:none;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:.74rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.dc-save-sent-btn:hover{border-color:var(--son, #A8322A);color:var(--son, #A8322A)}
 
 /* ---- Topic Nâng cao: Kiểm tra Nghe hiểu Video ---- */
 .vq-scrub{overflow:visible;height:10px}
@@ -271,9 +290,11 @@
 .dc-missed-box h3{margin:0;font-size:1rem}
 .dc-missed-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 
-@media (max-width:860px){
+@media (max-width:920px){
   .dc-video-split{grid-template-columns:1fr}
-  .dc-video-box{position:static}
+  .dc-video-box{position:sticky;top:0;z-index:22;border-radius:14px;padding:10px}
+  .dc-parts-list{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:4px}
+  .dc-part-btn{flex:0 0 210px}
 }
 @media (max-width:560px){
   .dc-lesson-row{flex-wrap:wrap;gap:10px}

@@ -433,13 +433,14 @@ viewDict = function () {
 const TYPE_VI = { pictophonetic: 'Hình thanh (một phần chỉ nghĩa, một phần gợi âm)', ideographic: 'Hội ý (ghép nghĩa)', pictographic: 'Tượng hình' };
 function charInfoHTML(c, { words = true } = {}) {
   const o = CHARS[c] || {};
+  const g = window.HF_MASTERY_DATA && window.HF_MASTERY_DATA.buildWritingGuide ? window.HF_MASTERY_DATA.buildWritingGuide(c, o) : null;
   const part = (x, role) => { if (!x || !HAN_RE.test(x)) return ''; const p = CHARS[x] || {}; return `<div class="part"><span class="hz">${x}</span><small>${role}</small><small class="pinyin t${toneOf(p.py)}">${esc(p.py || '')}</small><small class="hv">${esc(p.hv || '')}</small></div>`; };
-  const ws = words ? VOCAB.filter(w => w.hz.includes(c) && w.hz !== c).sort((a, b) => (a.h3 || 9) - (b.h3 || 9)).slice(0, 6) : [];
+  const ws = words ? VOCAB.filter(w => w.kind !== 'sent' && w.hz.includes(c) && w.hz !== c).sort((a, b) => (a.h3 || 9) - (b.h3 || 9)).slice(0, 6) : [];
   return `<div class="char-card"><div class="row" style="align-items:center"><span class="hz big-char">${c}</span><div>
       <div class="pinyin t${toneOf(o.py)}" style="font-size:1.4rem">${esc(o.py || '')}</div><div class="hv">${esc(o.hv || '')}</div>
       <div style="font-weight:600">${esc(o.vi || '')}</div></div><span class="spacer"></span>${speakBtn(c)}</div>
     ${o.type || o.radical ? `<div class="parts mt">${o.type === 'pictophonetic' ? part(o.semantic, 'gợi nghĩa') + part(o.phonetic, 'gợi âm') : ''}${o.radical && o.radical !== o.semantic ? part(o.radical, 'bộ thủ') : ''}</div>
-      <p class="muted" style="font-size:.9rem;margin:8px 0 0">${o.type ? `<b>${esc(TYPE_VI[o.type] || o.type)}</b>` : ''}${o.decomp && o.decomp !== '？' ? ` · cấu tạo <span class="hz">${esc(o.decomp.replace(/[⿰-⿻]/g, ' ').replace(/？/g, '').trim())}</span>` : ''}${o.hint ? ` · <i>${esc(o.hint)}</i>` : ''}</p>` : ''}
+      <p class="muted" style="font-size:.9rem;margin:8px 0 0">${o.type ? `<b>${esc(TYPE_VI[o.type] || o.type)}</b>` : ''}${g ? ` · ${esc(g.ruleTitle)} · ${g.decompVi}` : ''}</p>` : ''}
     ${ws.length ? `<div class="row mt" style="flex-wrap:wrap;gap:6px">${ws.map(w => `<button class="btn small ghost" data-action="word" data-hz="${esc(w.hz)}"><span class="hz">${w.hz}</span> ${esc(w.vi.split(';')[0].slice(0, 18))}</button>`).join('')}</div>` : ''}</div>`;
 }
 
@@ -459,13 +460,13 @@ wordModal = async function (hz) {
   const inFolders = Object.values(S.folders).filter(f => f.words.includes(hz)).map(f => f.name);
   const hanChars = [...new Set([...hz].filter(c => HAN_RE.test(c)))];
   const srsBtnHTML = srsLv > 0
-    ? `<span class="chip" style="color:var(--ok);font-weight:800">✓ Trong SRS · cấp ${srsLv}</span>`
-    : `<button class="btn small" type="button" data-action="save-srs" data-hz="${esc(hz)}" data-vid="${esc(activeVidId)}">📥 Lưu SRS (1 chạm)</button>`;
+    ? `<span class="chip" style="color:var(--ok);font-weight:800">✓ Đã thuộc · Mức ${srsLv}/5 (${SRS_SHORT[srsLv] || '1 ngày'})</span>`
+    : `<span class="chip">Chưa học</span>`;
   openModal(`<span class="eyebrow">${r.h3 || r.hsk ? `HSK ${(r.h3 || r.hsk) > 6 ? '7–9' : (r.h3 || r.hsk)}` : 'Từ điển'}${r.cl ? ` · lượng từ <span class="hz">${esc(r.cl)}</span>` : ''}${r.trad ? ` · phồn thể <span class="hz">${esc(r.trad)}</span>` : ''}</span>
     <div class="row mt"><span class="hz" style="font-size:3.6rem;line-height:1.1">${esc(hz)}</span><div><div style="font-size:1.4rem">${pyHTML(r.py)}${spokenPy(r.py, hz) ? ` <small class="muted">(đọc: ${esc(spokenPy(r.py, hz))})</small>` : ''}</div><div class="hv">${esc(r.hv || '')}</div></div></div>
     <p style="font-size:1.1rem;font-weight:600;margin:10px 0" id="wmVi">${esc(r.vi || '')}</p>
-    <div class="row" style="flex-wrap:wrap;gap:8px">${speakBtn(hz)}${slowBtn(hz)}${srsBtnHTML}${local ? starBtn(hz) : ''}<button class="btn small ghost" data-action="add-folder" data-hz="${esc(hz)}">＋ Thư mục</button>${hanChars.map(c => `<button class="btn small ghost" type="button" data-action="wm-stroke" data-c="${esc(c)}">▶ Xem nét ${esc(c)}</button>`).join('')}<a class="btn small ghost" href="#/tools/write/${encodeURIComponent(hanChars[0] || hz)}">✍ Tập viết</a>
-      <span class="muted" style="font-size:.85rem">${m ? `Hộp ${m.box + 1} · ôn ${wordIsDue(m) ? 'ngay' : (m.dueAt ? fmtDate(new Date(m.dueAt)) : m.due).split('-').reverse().join('/')}` : 'Chưa học'}${inFolders.length ? ' · 📁 ' + esc(inFolders.join(', ')) : ''}</span></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${speakBtn(hz)}${slowBtn(hz)}<button class="btn small" type="button" data-action="ms-save-folder" data-hz="${esc(hz)}" data-py="${esc(r.py || '')}" data-vi="${esc(r.vi || '')}">📁 Lưu vào Thư mục</button>${srsBtnHTML}${local ? starBtn(hz) : ''}${hanChars.map(c => `<button class="btn small ghost" type="button" data-action="wm-stroke" data-c="${esc(c)}">▶ Xem nét ${esc(c)}</button>`).join('')}<a class="btn small ghost" href="#/tools/write/${encodeURIComponent(hanChars[0] || hz)}">✍ Tập viết</a>
+      <span class="muted" style="font-size:.85rem">${inFolders.length ? '📁 Đang nằm trong: ' + esc(inFolders.join(', ')) : 'Lưu vào thư mục để bấm Bắt đầu học 5 bước'}</span></div>
     <div id="wmStrokeBox" hidden style="margin-top:12px;text-align:center"></div>
     <h3 class="mt">Từng chữ</h3><div class="grid g2" style="gap:10px">${hanChars.map(c => charInfoHTML(c, { words: false })).join('')}</div>
     <h3 class="mt">Câu ví dụ</h3><div id="wmSent" class="muted">Đang tải…</div>`);

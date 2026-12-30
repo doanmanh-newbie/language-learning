@@ -1147,6 +1147,90 @@
     return `~${(item && item.mins) || 3}p`;
   }
 
+  function seriesKeyOf(item) {
+    if (!item) return '';
+    if (item.section === 'youtube' && item.video && item.video.id) return 'yt-' + item.video.id;
+    const m = String(item.title || '').match(/^(.+?)\s*\(Phần\s*\d+\/\d+/i);
+    if (m) return 'part-' + item.section + '-' + m[1].trim().toLowerCase();
+    return 'single-' + item.id;
+  }
+
+  function cleanSeriesTitle(title) {
+    return String(title || '')
+      .replace(/\s*\(Phần\s*\d+\/\d+[^)]*\)\s*:?\s*/i, ': ')
+      .replace(/:\s*$/, '')
+      .trim();
+  }
+
+  function extractPartSubtitle(title, idx, total) {
+    const m = String(title || '').match(/\(Phần\s*(\d+\/\d+[^)]*)\)\s*:?\s*(.*)$/i);
+    if (m) {
+      const rest = (m[2] || '').trim();
+      return rest ? `Phần ${idx + 1}: ${rest}` : `Phần ${m[1]}`;
+    }
+    return total > 1 ? `Phần ${idx + 1}: ${title}` : title;
+  }
+
+  /* Gom các video/bài bị chia nhỏ thành 1 thẻ Series lớn duy nhất (26 thẻ video -> 8 thẻ Series) */
+  function groupItemsIntoSeries(items, doneMap) {
+    const map = new Map();
+    const groups = [];
+    for (const item of items) {
+      const key = seriesKeyOf(item);
+      let g = map.get(key);
+      if (!g) {
+        g = { key, parts: [] };
+        map.set(key, g);
+        groups.push(g);
+      }
+      g.parts.push(item);
+    }
+    return groups.map(g => {
+      const parts = g.parts.slice().sort((a, b) => {
+        const sa = (a.video && typeof a.video.partStart === 'number') ? a.video.partStart : 0;
+        const sb = (b.video && typeof b.video.partStart === 'number') ? b.video.partStart : 0;
+        return sa - sb;
+      });
+      const first = parts[0];
+      const totalLines = parts.reduce((s, p) => s + (p.lines ? p.lines.length : 0), 0);
+      const doneLines = parts.reduce((s, p) => {
+        const pr = (doneMap && doneMap[p.id]) || { done: 0 };
+        return s + Math.min(p.lines.length, pr.done || 0);
+      }, 0);
+      const totalQs = parts.reduce((s, p) => s + ((p.qs && p.qs.length) || 0), 0);
+      let totalSec = 0;
+      parts.forEach(p => {
+        if (p.video && typeof p.video.partStart === 'number' && typeof p.video.partEnd === 'number') {
+          totalSec += Math.max(10, p.video.partEnd - p.video.partStart);
+        } else if (typeof p.dur === 'number' && p.dur > 0) {
+          totalSec += p.dur;
+        } else {
+          totalSec += ((p.mins || 3) * 60);
+        }
+      });
+      // Chọn phần đang học dở hoặc phần đầu tiên chưa xong để mở ngay đúng chỗ
+      const resumePart = parts.find(p => {
+        const pr = (doneMap && doneMap[p.id]) || { done: 0 };
+        return (pr.done || 0) < p.lines.length;
+      }) || first;
+      const baseTitle = parts.length > 1
+        ? (String(first.title || '').split(/\s*\(Phần\s*\d+\/\d+[^)]*\)/i)[0].trim() || cleanSeriesTitle(first.title))
+        : first.title;
+      return {
+        ...first,
+        seriesKey: g.key,
+        parts,
+        partCount: parts.length,
+        resumeId: resumePart.id,
+        seriesTitle: baseTitle,
+        totalLines,
+        doneLines,
+        totalQs,
+        totalDurLabel: fmtSec(Math.round(totalSec)),
+      };
+    });
+  }
+
   async function viewDictationHub() {
     stopPlayback(); stopDcSR();
     DC = null; CUR_TOPIC = null; VIEW = 'dictation-hub';
@@ -1159,13 +1243,14 @@
     const curUserLv = learnerHskLevel();
     const activeLvFilter = HUB_TAB === 'youtube' ? (HUB_LV === 'auto' ? 'all' : HUB_LV) : 'all';
 
-    // Lọc danh sách bài theo tab chính + bộ lọc con (1 cú bấm vào thẳng bài)
-    const tabItems = all.filter(x => {
+    // Lọc danh sách bài theo tab chính + gom các phần nhỏ của cùng 1 video về 1 thẻ Series lớn
+    const rawTabItems = all.filter(x => {
       if (HUB_TAB === 'exam') return x.section === 'exam';
       if (HUB_TAB === 'audio') return x.section === 'audio';
       if (HUB_TAB === 'youtube') return x.section === 'youtube';
       return x.cat === 'custom';
     });
+    const tabItems = groupItemsIntoSeries(rawTabItems, doneMap);
     let filtered = tabItems.filter(x => {
       if (HUB_TAB === 'youtube' && activeLvFilter !== 'all') {
         const want = activeLvFilter === 'hsk4' ? [4, 5, 6] : [+activeLvFilter.replace('hsk', '')];
@@ -1224,24 +1309,28 @@
 
     const subLabelOf = st => (SUBTOPICS.find(x => x.id === st) || { label: '' }).label;
     const renderLessonCard = item => {
-      const pr = doneMap[item.id] || { done: 0 };
-      const pctNum = Math.min(100, Math.round((pr.done || 0) / Math.max(1, item.lines.length) * 100));
+      const totalLines = item.totalLines || item.lines.length;
+      const doneLines = item.doneLines != null ? item.doneLines : ((doneMap[item.id] || {}).done || 0);
+      const pctNum = Math.min(100, Math.round(doneLines / Math.max(1, totalLines) * 100));
       const isDone = pctNum >= 100;
       const isCustom = item.cat === 'custom';
       const isExam = item.kind === 'video-quiz';
-      const hasPostQuiz = !isExam && Array.isArray(item.qs) && item.qs.length > 0;
-      const mainHref = isExam ? `#/practice/video-quiz/${esc(item.id)}` : `#/practice/listen/${esc(item.id)}`;
+      const totalQs = item.totalQs != null ? item.totalQs : ((item.qs && item.qs.length) || 0);
+      const hasPostQuiz = !isExam && totalQs > 0;
+      const openId = item.resumeId || item.id;
+      const mainHref = isExam ? `#/practice/video-quiz/${esc(openId)}` : `#/practice/listen/${esc(openId)}`;
       const folderObj = item.folderId ? folders.find(f => f.id === item.folderId) : null;
       const isLvMatch = lessonHskNum(item) === curUserLv;
       const thumb = lessonThumbOf(item);
-      const durLbl = lessonDurLabel(item);
+      const durLbl = item.partCount > 1 ? item.totalDurLabel : lessonDurLabel(item);
+      const displayTitle = item.seriesTitle || item.title;
       const metaLeft = isExam
-        ? `${(item.qs || []).length} câu hỏi · ${item.lines.length} câu`
-        : `${item.lines.length} câu${folderObj ? ` · 📁 ${esc(folderObj.name)}` : ''}`;
+        ? `${totalQs} câu hỏi · ${totalLines} câu`
+        : `${item.partCount > 1 ? `<b>${item.partCount} phần</b> · ` : ''}${totalLines} câu${folderObj ? ` · 📁 ${esc(folderObj.name)}` : ''}`;
       const rightTag = hasPostQuiz
-        ? `<a class="dc-quiz-tag" href="#/practice/listen-quiz/${esc(item.id)}" title="Trả lời ${item.qs.length} câu hỏi sau video">📝 ${item.qs.length} câu hỏi</a>`
+        ? `<a class="dc-quiz-tag" href="#/practice/listen-quiz/${esc(openId)}" title="Mở Panel lớn & trả lời câu hỏi">📝 ${totalQs} câu hỏi</a>`
         : isExam
-        ? `<a class="dc-quiz-tag" href="#/practice/listen/${esc(item.id)}" title="Nghe chép từng câu">✍️ Chép</a>`
+        ? `<a class="dc-quiz-tag" href="#/practice/listen/${esc(openId)}" title="Nghe chép từng câu">✍️ Chép</a>`
         : isDone
         ? `<span class="dc-done-tag">✓ Xong</span>`
         : pctNum > 0
@@ -1249,14 +1338,15 @@
         : '';
       return `<article class="dc-mcard ${isDone ? 'done' : ''}">
         <a class="dc-thumb" href="${mainHref}">
-          <img src="${esc(thumb.src)}" alt="${esc(item.title)}" loading="lazy"${thumb.fallback ? ` onerror="this.onerror=null;this.src='${esc(thumb.fallback)}'"` : ''}>
+          <img src="${esc(thumb.src)}" alt="${esc(displayTitle)}" loading="lazy"${thumb.fallback ? ` onerror="this.onerror=null;this.src='${esc(thumb.fallback)}'"` : ''}>
           <span class="dc-thumb-lv">${esc(item.lv)}${isLvMatch ? ' ★' : ''}</span>
+          ${item.partCount > 1 ? `<span class="dc-thumb-parts">📺 ${item.partCount} phần</span>` : ''}
           <span class="dc-thumb-dur">${esc(durLbl)}</span>
           <span class="dc-thumb-play" aria-hidden="true"><span>▶</span></span>
           ${pctNum > 0 ? `<span class="dc-thumb-prog"><i style="width:${pctNum}%"></i></span>` : ''}
         </a>
         <div class="dc-mbody">
-          <a class="dc-mtitle" href="${mainHref}">${esc(item.title)}</a>
+          <a class="dc-mtitle" href="${mainHref}">${esc(displayTitle)}</a>
           <div class="dc-mmeta">
             <span>${metaLeft}</span>
             ${rightTag}
@@ -1285,7 +1375,12 @@
         </div>`
       : `<div class="card empty"><span class="hz">听</span><h2>Chưa có bài trong bộ lọc này</h2></div>`;
 
-    const tabCountOf = id => all.filter(x => id === 'exam' ? x.section === 'exam' : id === 'audio' ? x.section === 'audio' : id === 'youtube' ? x.section === 'youtube' : x.cat === 'custom').length;
+    const tabCountLabelOf = id => {
+      const sub = all.filter(x => id === 'exam' ? x.section === 'exam' : id === 'audio' ? x.section === 'audio' : id === 'youtube' ? x.section === 'youtube' : x.cat === 'custom');
+      const grouped = groupItemsIntoSeries(sub, doneMap);
+      if (id === 'youtube' && grouped.length < sub.length) return `${grouped.length} video (${sub.length} phần)`;
+      return `${grouped.length} bài`;
+    };
 
     render(`<div class="dc-hub">
       <header class="dc-hub-top">
@@ -1299,7 +1394,7 @@
       <nav class="dc-cats" role="tablist" aria-label="4 mảng luyện nghe">
         ${MAIN_TABS.map(t => `<button type="button" role="tab" aria-selected="${HUB_TAB === t.id}" class="dc-cat ${HUB_TAB === t.id ? 'on' : ''}" data-hub-tab="${t.id}">
           <img src="${t.img}" alt="${esc(t.label)}" loading="lazy">
-          <span><b>${esc(t.label)}</b><small>${tabCountOf(t.id)} bài</small></span>
+          <span><b>${esc(t.label)}</b><small>${tabCountLabelOf(t.id)}</small></span>
         </button>`).join('')}
       </nav>
 
@@ -1343,12 +1438,20 @@
     if (lesson.section === 'youtube') {
       HUB_TAB = 'youtube';
     }
+    // Gom toàn bộ các Phần nhỏ của cùng một Video/Series vào chung 1 trang Panel bự
+    const sKey = seriesKeyOf(lesson);
+    const siblings = all.filter(x => seriesKeyOf(x) === sKey).sort((a, b) => {
+      const sa = (a.video && typeof a.video.partStart === 'number') ? a.video.partStart : 0;
+      const sb = (b.video && typeof b.video.partStart === 'number') ? b.video.partStart : 0;
+      return sa - sb;
+    });
     if (window.HF_TRACK) window.HF_TRACK('video_open', { id: lesson.id, section: lesson.section || lesson.cat || 'audio', lv: lesson.lv || '' });
     const pr = dcProgress()[lesson.id] || { done: 0, idx: 0 };
     const startIdx = Math.max(0, Math.min(pr.idx || 0, lesson.lines.length - 1));
     const hasQs = Array.isArray(lesson.qs) && lesson.qs.length > 0;
     DC = {
       lesson,
+      siblings: siblings.length ? siblings : [lesson],
       lines: lesson.lines,
       i: startIdx,
       tab: (initialTab === 'quiz' && hasQs) ? 'quiz' : 'dict', // 'dict' | 'full' | 'quiz'
@@ -1378,15 +1481,90 @@
     drawDictationPlay(DC.tab === 'dict');
   }
 
+  function renderPartsSelectorHTML(L, siblings) {
+    if (!siblings || siblings.length <= 1) return '';
+    const doneMap = dcProgress();
+    return `<div class="dc-parts-box" id="dcPartsBox">
+      <div class="dc-parts-head">
+        <span>📺 CÁC PHẦN TRONG VIDEO NÀY (${siblings.length} PHẦN)</span>
+        <span>Chuyển phần ngay trong Panel</span>
+      </div>
+      <div class="dc-parts-list">
+        ${siblings.map((p, idx) => {
+          const pr = doneMap[p.id] || { done: 0 };
+          const pct = Math.min(100, Math.round((pr.done || 0) / Math.max(1, p.lines.length) * 100));
+          const isCur = p.id === L.id;
+          const pStart = (p.video && typeof p.video.partStart === 'number') ? p.video.partStart : ((p.lines[0] && p.lines[0].start) || 0);
+          const pEnd = (p.video && typeof p.video.partEnd === 'number') ? p.video.partEnd : ((p.lines[p.lines.length - 1] && p.lines[p.lines.length - 1].end) || 0);
+          const timeRange = pEnd > pStart ? `${fmtSec(pStart)}–${fmtSec(pEnd)} · ` : '';
+          return `<button type="button" class="dc-part-btn ${isCur ? 'on' : ''}" data-dc="switch-part" data-id="${esc(p.id)}">
+            <span class="dc-part-num">${idx + 1}</span>
+            <span class="dc-part-info">
+              <b>${esc(extractPartSubtitle(p.title, idx, siblings.length))}</b>
+              <small>${timeRange}${p.lines.length} câu${p.qs && p.qs.length ? ` · ${p.qs.length} câu hỏi` : ''}</small>
+            </span>
+            <span class="dc-part-stat ${pct >= 100 ? 'done' : ''}">${pct >= 100 ? '✓ Xong' : pct > 0 ? pct + '%' : 'Mở'}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  function switchPartInBigPanel(nextId) {
+    if (!DC || !DC.siblings) return;
+    const target = DC.siblings.find(x => x.id === nextId);
+    if (!target || target.id === DC.lesson.id) return;
+    stopPlayback(); stopDcSR(); stopDcRec(true);
+    const sameYT = !!(DC.lesson.video && target.video && DC.lesson.video.kind === 'yt' && target.video.kind === 'yt' && DC.lesson.video.id === target.video.id);
+    if (!sameYT) destroyYTPlayer();
+    const pr = dcProgress()[target.id] || { done: 0, idx: 0 };
+    const startIdx = Math.max(0, Math.min(pr.idx || 0, target.lines.length - 1));
+    const keepTab = DC.tab === 'quiz' && !(target.qs && target.qs.length) ? 'dict' : DC.tab;
+    Object.assign(DC, {
+      lesson: target,
+      lines: target.lines,
+      i: startIdx,
+      tab: keepTab,
+      typed: '',
+      checked: null,
+      done: false,
+      skipped: false,
+      finished: false,
+      missedWords: [],
+      directOk: 0,
+      firstTryOk: 0,
+      lineMeta: {},
+      savedWords: [],
+      logged: false,
+      sr: null,
+      srListening: false,
+      quizPicks: {},
+      quizSubmitted: false,
+    });
+    try { history.replaceState(null, '', `#/practice/listen/${encodeURIComponent(target.id)}`); } catch (e) {}
+    drawDictationPlay(DC.tab === 'dict');
+    if (sameYT && DC.tab !== 'dict') {
+      const s0 = (target.lines[startIdx] && typeof target.lines[startIdx].start === 'number')
+        ? target.lines[startIdx].start
+        : ((target.video && target.video.partStart) || 0);
+      ytSeekAndPlay(s0, s0 + 6, dcCfg().rate);
+    }
+  }
+
   function drawDictationPlay(autoPlay = false) {
     if (!DC || VIEW !== 'dictation-play') return;
     const L = DC.lesson, line = DC.lines[DC.i], cfg = dcCfg();
+    const siblings = DC.siblings || [L];
+    const curPartIdx = Math.max(0, siblings.findIndex(x => x.id === L.id));
+    const nextPart = curPartIdx >= 0 && curPartIdx + 1 < siblings.length ? siblings[curPartIdx + 1] : null;
     const total = DC.lines.length;
     const speeds = [0.5, 0.65, 0.75, 0.85, 1.0, 1.15, 1.25];
     const lessonPct = Math.round(((DC.i + (DC.done ? 1 : 0)) / Math.max(1, total)) * 100);
     const estLineDur = Math.max(1.2, [...String(line.zh || '')].length * 0.24 / (+cfg.rate || 0.85));
     const isYT = !!(L.video && L.video.kind === 'yt' && L.video.id);
     const hasVideo = !!(L.video && (L.video.embed || L.video.url || isYT));
+    const hasMultiParts = siblings.length > 1;
+    const useBigSplit = hasVideo || hasMultiParts;
     const topicMeta = TOPICS_META.find(t => t.slug === L.topic) || TOPICS_META[0];
     const lineDur = typeof line.start === 'number' && typeof line.end === 'number'
       ? Math.max(1, line.end - line.start) : estLineDur;
@@ -1399,8 +1577,12 @@
       : (L.video && L.video.url)
       ? `<div style="padding:18px;border-radius:14px;background:var(--bg);border:1px solid var(--line);text-align:center"><div style="font-size:2rem">🎬</div><p class="muted" style="margin:6px 0 10px;font-size:.86rem">Nền tảng này không cho nhúng trực tiếp — mở video ở tab mới hoặc dùng thanh Audio bên cạnh để nghe chép.</p><a class="btn small" href="${esc(L.video.url)}" target="_blank" rel="noopener noreferrer">Mở video gốc ↗</a></div>`
       : '';
-    const embedHTML = hasVideo
-      ? `<div class="dc-video-box">${videoInnerHTML}<small class="muted" style="display:block;margin-top:6px">🎥 ${isYT ? 'Bấm trực tiếp thanh tiến độ để tua video đúng đoạn câu đang làm' : 'Vừa xem video vừa nghe chép từng câu bên cạnh'}</small></div>`
+    const embedHTML = useBigSplit
+      ? `<div class="dc-video-box">
+          ${videoInnerHTML}
+          ${hasVideo ? `<small class="muted" style="display:block;margin-top:6px">🎥 ${isYT ? 'Bấm trực tiếp thanh tiến độ hoặc chọn câu bên phải để tua đúng đoạn video' : 'Vừa xem video vừa nghe chép & lưu từ/câu bên cạnh'}</small>` : ''}
+          ${renderPartsSelectorHTML(L, siblings)}
+        </div>`
       : '';
 
     const settingsHTML = DC.showSettings ? `<div class="dc-cfg-pop" role="dialog" aria-label="Cài đặt nghe chép">
@@ -1425,7 +1607,6 @@
     </div>` : '';
 
     if (DC.finished) {
-      const topicMetaDone = TOPICS_META.find(t => t.slug === L.topic) || TOPICS_META[0];
       const uniqMissed = [...new Set(DC.missedWords)].filter(Boolean);
       const hasQsDone = Array.isArray(L.qs) && L.qs.length > 0;
       const metricsHTML = window.HF_PROGRESS_METRICS
@@ -1434,27 +1615,29 @@
       render(`<div class="dc-wrap">
         <div class="card dc-summary">
           <div class="dc-sum-ic" aria-hidden="true">🎉</div>
-          <h1>Hoàn thành chép bài nghe!</h1>
+          <h1>Hoàn thành ${siblings.length > 1 ? `Phần ${curPartIdx + 1}/${siblings.length}` : 'chép bài nghe'}!</h1>
           <p class="muted">${esc(L.title)} · ${total} câu (${DC.firstTryOk} câu đúng lần đầu không gợi ý).</p>
           ${metricsHTML}
           ${hasQsDone ? `<div class="dc-postquiz-cta">
-            <b>📝 Bước tiếp theo: Kiểm tra hiểu nội dung video (${L.qs.length} câu hỏi)</b>
+            <b>📝 Bước tiếp theo: Kiểm tra hiểu nội dung phần này (${L.qs.length} câu hỏi)</b>
             <p class="muted" style="font-size:.86rem;margin:4px 0 10px">Trả lời ${L.qs.length} câu hỏi trắc nghiệm tổng hợp nội dung đoạn video vừa xem &amp; đối chiếu trực tiếp mốc thời gian đáp án.</p>
-            <button type="button" class="btn" data-dc="go-quiz">📝 Làm ${L.qs.length} câu hỏi sau video →</button>
+            <button type="button" class="btn" data-dc="go-quiz">📝 Làm ${L.qs.length} câu hỏi sau phần →</button>
+          </div>` : ''}
+          ${nextPart ? `<div class="dc-postquiz-cta" style="margin-top:10px">
+            <b>📺 Tiếp tục ngay trong Panel: ${esc(extractPartSubtitle(nextPart.title, curPartIdx + 1, siblings.length))}</b>
+            <div class="mt"><button type="button" class="btn" data-dc="switch-part" data-id="${esc(nextPart.id)}">▶ Sang Phần ${curPartIdx + 2}/${siblings.length} →</button></div>
           </div>` : ''}
           ${uniqMissed.length ? `<div class="dc-missed-box">
             <h3>Từ bạn nghe chưa rõ trong bài (${uniqMissed.length} từ)</h3>
-            <p class="muted" style="font-size:.84rem;margin:2px 0 10px">Chạm chữ để tra Từ điển, bấm <b>＋ SRS</b> để nhặt lẻ 1 chạm, hoặc đưa tất cả vào <b>Kho Ôn tập SRS</b>.</p>
+            <p class="muted" style="font-size:.84rem;margin:2px 0 10px">Chạm chữ để xem nghĩa &amp; bấm <b>📁 + Thư mục</b> để lưu vào Thư mục của bạn (trạng thái Chưa học, vào Ôn tập bấm Bắt đầu học).</p>
             <div class="dc-missed-chips">${uniqMissed.map(hz => {
-              const savedOne = (typeof srsLevelOf === 'function' && srsLevelOf(hz) > 0) || (DC.savedWords && DC.savedWords.includes(hz));
-              return `<span class="dc-word-pick"><button type="button" class="hf-dict-rel-btn" data-action="word" data-hz="${esc(hz)}"><b class="hz">${esc(hz)}</b></button><button type="button" class="dc-srs-mini ${savedOne ? 'saved' : ''}" data-dc="save-one-srs" data-hz="${esc(hz)}" ${savedOne ? 'disabled' : ''}>${savedOne ? '✓' : '＋ SRS'}</button></span>`;
+              return `<span class="dc-word-pick"><button type="button" class="hf-dict-rel-btn" data-action="word" data-hz="${esc(hz)}"><b class="hz">${esc(hz)}</b></button><button type="button" class="dc-srs-mini" data-action="ms-save-folder" data-hz="${esc(hz)}">📁 + Thư mục</button></span>`;
             }).join('')}</div>
-            <button type="button" class="btn mt" data-dc="push-srs">📥 Đưa tất cả ${uniqMissed.length} từ vào Kho Ôn tập SRS</button>
-          </div>` : `<p class="dc-ans-py">Tuyệt vời — bạn đã nghe rõ toàn bộ từ vựng trong bài!</p>`}
+          </div>` : `<p class="dc-ans-py">Tuyệt vời — bạn đã nghe rõ toàn bộ từ vựng trong phần này!</p>`}
           <div class="row mt" style="justify-content:center;gap:10px;flex-wrap:wrap">
-            <button type="button" class="btn ghost" data-dc="restart">↻ Nghe lại từ đầu</button>
-            <a class="btn ghost" href="#/review">🧠 Xem tiến bộ Ôn tập</a>
-            <a class="btn ${hasQsDone ? 'ghost' : ''}" href="#/practice/video/hsk${learnerHskLevel()}">▶ Video khớp cấp độ →</a>
+            <button type="button" class="btn ghost" data-dc="restart">↻ Nghe lại phần này</button>
+            <a class="btn ghost" href="#/review">📁 Mở Kho Thư mục &amp; Ôn tập</a>
+            <a class="btn ${hasQsDone || nextPart ? 'ghost' : ''}" href="#/practice">← Về danh sách Luyện nghe</a>
           </div>
         </div>
       </div>`);
@@ -1508,15 +1691,16 @@
         feedbackHTML = `<div class="dc-fb ok">
           <div class="dc-fb-head">
             <b>${DC.skipped ? '📖 Đáp án câu này' : '✓ Chính xác!'}</b>
-            <div class="row" style="gap:6px">
+            <div class="row" style="gap:6px;flex-wrap:wrap">
+              <button type="button" class="dc-save-sent-btn" data-action="ms-save-folder" data-hz="${esc(line.zh)}" data-py="${esc(line.py || '')}" data-vi="${esc(line.vi || '')}" data-kind="sent">📁 + Lưu cả câu</button>
               <button type="button" class="btn small ghost" data-dc="replay">🔊 Nghe lại</button>
-              <button type="button" class="btn small" id="dcNextBtn" data-dc="next">${DC.i < total - 1 ? 'Câu tiếp →' : 'Hoàn thành bài ✓'}</button>
+              <button type="button" class="btn small" id="dcNextBtn" data-dc="next">${DC.i < total - 1 ? 'Câu tiếp →' : 'Hoàn thành phần ✓'}</button>
             </div>
           </div>
           <div class="dc-ans-zh hz">${clickableLineHTML(line)}</div>
           ${line.py ? `<div class="dc-ans-py">${esc(line.py)}</div>` : ''}
           ${line.vi ? `<div class="dc-ans-vi">${esc(line.vi)}</div>` : ''}
-          <small class="muted" style="display:block;margin-top:4px">💡 Chạm vào bất kỳ từ nào ở trên để tra Từ điển & lưu vào Kho Ôn tập SRS</small>
+          <small class="muted" style="display:block;margin-top:4px">💡 Chạm vào từ bất kỳ để lưu Từ mới, hoặc bấm <b>📁 + Lưu cả câu</b> để đưa vào Thư mục (tab Ôn tập)</small>
           ${srHTML}
         </div>`;
       }
@@ -1560,7 +1744,7 @@
         ${feedbackHTML}
         ${hintLine}
       </div>`;
-      bodyHTML = hasVideo ? `<div class="dc-video-split">${embedHTML}${dictationPanel}</div>` : dictationPanel;
+      bodyHTML = dictationPanel;
     } else if (DC.tab === 'quiz' && Array.isArray(L.qs) && L.qs.length) {
       // TAB 3: CÂU HỎI HIỂU NỘI DUNG SAU VIDEO (5–10 câu trắc nghiệm + tua đúng mốc chứng cứ trên video!)
       const qs = L.qs, qTotal = qs.length;
@@ -1612,86 +1796,89 @@
           <button type="button" class="btn ghost" data-dc="tab" data-t="dict">🎧 Quay lại Nghe chép</button>
           ${!DC.quizSubmitted
             ? `<button type="button" class="btn" data-dc="quiz-submit" ${answeredCnt < qTotal ? 'disabled' : ''}>Nộp bài & Xem giải thích (${answeredCnt}/${qTotal})</button>`
+            : nextPart
+            ? `<button type="button" class="btn" data-dc="switch-part" data-id="${esc(nextPart.id)}">▶ Sang Phần ${curPartIdx + 2}/${siblings.length} →</button>`
             : `<a class="btn" href="#/practice/topic/${esc(topicMeta.slug)}">Chọn video khác →</a>`}
         </div>
       </div>`;
-      bodyHTML = hasVideo ? `<div class="dc-video-split">${embedHTML}${quizPanel}</div>` : quizPanel;
+      bodyHTML = quizPanel;
     } else {
-      // TAB 2: FULL TRANSCRIPT (2 cột đồng bộ, bật/tắt 3 lớp Hán/Pinyin/Việt, chạm tra từ!)
+      // TAB 2: FULL TRANSCRIPT NẰM TRONG CÙNG 1 PANEL BỰ (chạm từ hoặc bấm + Lưu câu vào Thư mục!)
       const tl = DC.trLayers;
       const hasQsFull = Array.isArray(L.qs) && L.qs.length > 0;
-      bodyHTML = `<div class="dc-full-wrap">
-        <div class="dc-full-left">
-          ${embedHTML}
-          <div class="card dc-active-box">
-            <div class="dc-nav-row" style="margin-bottom:10px">
-              <div class="dc-step-nav">
-                <button type="button" class="dc-ic-btn" data-dc="prev" ${DC.i === 0 ? 'disabled' : ''}>←</button>
-                <span class="dc-counter"><b>${DC.i + 1}</b> / ${total}</span>
-                <button type="button" class="dc-ic-btn" data-dc="next" ${DC.i >= total - 1 ? 'disabled' : ''}>→</button>
-              </div>
-              <select class="dc-speed" data-dc-cfg="rate" aria-label="Tốc độ">${speeds.map(s => `<option value="${s}" ${+cfg.rate === s ? 'selected' : ''}>${s}×</option>`).join('')}</select>
-            </div>
-            <div class="dc-big-line">
-              ${tl.hz ? `<div class="dc-ans-zh hz">${clickableLineHTML(line)}</div>` : '<div class="muted">(Đang ẩn Chữ Hán — luyện nghe chay)</div>'}
-              ${tl.py && line.py ? `<div class="dc-ans-py">${esc(line.py)}</div>` : ''}
-              ${tl.vi && line.vi ? `<div class="dc-ans-vi">${esc(line.vi)}</div>` : ''}
-            </div>
-            <div class="row mt" style="gap:8px;flex-wrap:wrap">
-              <button type="button" class="btn" data-dc="replay">🔊 Nghe câu này</button>
-              <button type="button" class="btn ghost" data-dc="play-all">▶ Nghe cả bài</button>
-              <button type="button" class="btn ghost" data-dc="podcast" title="Phát chậm 0.78× → nghỉ 1.2s → tự nhiên 1.0× liên tục khi đi đường">🎧 Podcast đi đường</button>
-              <label class="dc-chk-inline"><input type="checkbox" data-dc="toggle-loop" ${DC.trLoop ? 'checked' : ''}> Lặp câu</label>
-            </div>
+      const transcriptPanel = `<div class="dc-panel">
+        <div class="dc-nav-row" style="margin-bottom:10px">
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn small" data-dc="replay">🔊 Nghe câu #${DC.i + 1}</button>
+            <button type="button" class="btn small ghost" data-dc="play-all">▶ Nghe liên tục</button>
+            <button type="button" class="btn small ghost" data-dc="podcast" title="Phát chậm 0.78× → nghỉ 1.2s → tự nhiên 1.0×">🎧 Podcast</button>
+            <label class="dc-chk-inline"><input type="checkbox" data-dc="toggle-loop" ${DC.trLoop ? 'checked' : ''}> Lặp câu</label>
           </div>
-          <div class="dc-layer-bar" role="group" aria-label="Bật tắt lớp hiển thị">
-            <span class="muted" style="font-size:.78rem;font-weight:800">Hiển thị:</span>
-            <button type="button" class="hf-opt-pill ${tl.hz ? 'on' : ''}" data-dc="layer" data-l="hz">Chữ Hán</button>
-            <button type="button" class="hf-opt-pill ${tl.py ? 'on' : ''}" data-dc="layer" data-l="py">Pinyin</button>
-            <button type="button" class="hf-opt-pill ${tl.vi ? 'on' : ''}" data-dc="layer" data-l="vi">Dịch Việt</button>
-          </div>
-          ${hasQsFull ? `<button type="button" class="btn" data-dc="tab" data-t="quiz">📝 Làm ${L.qs.length} câu hỏi hiểu nội dung video →</button>` : ''}
+          <select class="dc-speed" data-dc-cfg="rate" aria-label="Tốc độ">${speeds.map(s => `<option value="${s}" ${+cfg.rate === s ? 'selected' : ''}>${s}×</option>`).join('')}</select>
         </div>
-        <div class="dc-full-right">
+        <div class="dc-layer-bar" role="group" aria-label="Bật tắt lớp hiển thị" style="margin-bottom:10px">
+          <span class="muted" style="font-size:.78rem;font-weight:800">Hiển thị:</span>
+          <button type="button" class="hf-opt-pill ${tl.hz ? 'on' : ''}" data-dc="layer" data-l="hz">Chữ Hán</button>
+          <button type="button" class="hf-opt-pill ${tl.py ? 'on' : ''}" data-dc="layer" data-l="py">Pinyin</button>
+          <button type="button" class="hf-opt-pill ${tl.vi ? 'on' : ''}" data-dc="layer" data-l="vi">Dịch Việt</button>
+          <small class="muted" style="margin-left:auto;font-size:.75rem">Chạm chữ để lưu Từ · Bấm 📁 lưu Câu</small>
+        </div>
+        <div class="dc-full-right" style="max-height:540px;overflow-y:auto;padding-right:3px">
           ${DC.lines.map((ln, idx) => `<div class="dc-tr-row ${idx === DC.i ? 'on' : ''}" data-dc-row="${idx}">
             <button type="button" class="dc-tr-play" data-dc="jump" data-i="${idx}" aria-label="Phát câu ${idx + 1}">▶</button>
             <div class="dc-tr-body">
-              <div class="dc-tr-meta"><span>#${idx + 1}</span>${typeof ln.start === 'number' ? `<span>${fmtSec(ln.start)}</span>` : ''}${ln.spk ? `<b>${esc(ln.spk)}</b>` : ''}</div>
-              ${tl.hz ? `<div class="dc-tr-zh hz">${clickableLineHTML(ln)}</div>` : ''}
+              <div class="dc-tr-meta" style="justify-content:space-between;align-items:center">
+                <span>#${idx + 1}${typeof ln.start === 'number' ? ` · ${fmtSec(ln.start)}` : ''}${ln.spk ? ` · <b>${esc(ln.spk)}</b>` : ''}</span>
+                <button type="button" class="dc-save-sent-btn" data-action="ms-save-folder" data-hz="${esc(ln.zh)}" data-py="${esc(ln.py || '')}" data-vi="${esc(ln.vi || '')}" data-kind="sent" title="Lưu câu này vào Thư mục (trạng thái Chưa học)">📁 + Lưu câu</button>
+              </div>
+              ${tl.hz ? `<div class="dc-tr-zh hz">${clickableLineHTML(ln)}</div>` : '<div class="muted" style="font-size:.82rem">(Đang ẩn Chữ Hán)</div>'}
               ${tl.py && ln.py ? `<div class="dc-tr-py">${esc(ln.py)}</div>` : ''}
               ${tl.vi && ln.vi ? `<div class="dc-tr-vi">${esc(ln.vi)}</div>` : ''}
             </div>
           </div>`).join('')}
         </div>
+        ${hasQsFull ? `<div class="row mt" style="justify-content:flex-end"><button type="button" class="btn small" data-dc="tab" data-t="quiz">📝 Làm ${L.qs.length} câu hỏi hiểu nội dung phần này →</button></div>` : ''}
       </div>`;
+      bodyHTML = transcriptPanel;
     }
 
     const hasQsTab = Array.isArray(L.qs) && L.qs.length > 0;
-    const isSplitTab = hasVideo && (DC.tab === 'dict' || DC.tab === 'quiz');
-    // Giữ nguyên khung YouTube đã mount để không tải lại video mỗi khi gõ / chuyển câu / chọn đáp án quiz!
+    const isSplitTab = useBigSplit;
+    // Giữ nguyên khung YouTube đã mount trên CẢ 3 TAB (Nghe chép · Lời thoại · Câu hỏi) & khi chuyển Phần 1..N!
     const existingPanel = isYT && isSplitTab && $('#dcPanelSlot') && $('#dcYtPlayer') && ytVideoId === L.video.id;
     if (existingPanel) {
-      $('#dcPanelSlot').innerHTML = bodyHTML.replace(/^<div class="dc-video-split">[\s\S]*?<\/div>(?=<div class="dc-panel">)/, '');
+      $('#dcPanelSlot').innerHTML = bodyHTML;
+      const oldParts = $('#dcPartsBox');
+      if (oldParts && siblings.length > 1) {
+        oldParts.outerHTML = renderPartsSelectorHTML(L, siblings);
+      }
+      const topTitle = $('#dcTopLessonTitle');
+      if (topTitle) {
+        topTitle.textContent = L.title;
+        topTitle.title = L.title;
+      }
       document.querySelectorAll('.dc-view-tabs .dc-vtab').forEach(btn => {
         const on = btn.dataset.t === DC.tab;
         btn.classList.toggle('on', on);
         btn.setAttribute('aria-selected', String(on));
+        if (btn.dataset.t === 'dict') btn.textContent = `🎧 Nghe chép (${total})`;
+        if (btn.dataset.t === 'quiz' && hasQsTab) btn.textContent = `📝 Câu hỏi (${L.qs.length})`;
       });
     } else {
       const wrappedBody = isSplitTab
-        ? `<div class="dc-video-split">${embedHTML}<div id="dcPanelSlot">${bodyHTML.replace(/^<div class="dc-video-split">[\s\S]*?<\/div>(?=<div class="dc-panel">)/, '')}</div></div>`
+        ? `<div class="dc-video-split">${embedHTML}<div id="dcPanelSlot">${bodyHTML}</div></div>`
         : bodyHTML;
       const initStart = typeof line.start === 'number' ? line.start : ((L.video && L.video.partStart) || 0);
       const backLabel = (MAIN_TABS.find(t => t.id === (topicMeta.tab || HUB_TAB)) || { label: 'Luyện nghe' }).label;
-      render(`<div class="dc-wrap${hasVideo ? ' wide' : ''}">
+      render(`<div class="dc-wrap${useBigSplit ? ' wide' : ''}">
         <header class="dc-top dc-top-compact">
           <a class="btn small ghost" href="#/practice/topic/${esc(topicMeta.slug)}">← ${esc(backLabel)}</a>
           <div class="dc-top-meta">
-            <span class="dc-badge">${esc(L.lv)}</span>
-            <b title="${esc(L.title)}">${esc(L.title)}</b>
+            <span class="dc-badge">${esc(L.lv)}${siblings.length > 1 ? ` · Phần ${curPartIdx + 1}/${siblings.length}` : ''}</span>
+            <b id="dcTopLessonTitle" title="${esc(L.title)}">${esc(L.title)}</b>
           </div>
           <div class="dc-view-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected="${DC.tab === 'dict'}" class="dc-vtab ${DC.tab === 'dict' ? 'on' : ''}" data-dc="tab" data-t="dict">🎧 Chép (${total})</button>
+            <button type="button" role="tab" aria-selected="${DC.tab === 'dict'}" class="dc-vtab ${DC.tab === 'dict' ? 'on' : ''}" data-dc="tab" data-t="dict">🎧 Nghe chép (${total})</button>
             <button type="button" role="tab" aria-selected="${DC.tab === 'full'}" class="dc-vtab ${DC.tab === 'full' ? 'on' : ''}" data-dc="tab" data-t="full">📄 Lời thoại</button>
             ${hasQsTab ? `<button type="button" role="tab" aria-selected="${DC.tab === 'quiz'}" class="dc-vtab ${DC.tab === 'quiz' ? 'on' : ''}" data-dc="tab" data-t="quiz">📝 Câu hỏi (${L.qs.length})</button>` : ''}
           </div>
@@ -2249,11 +2436,15 @@
       return;
     }
     if (!DC) return;
+    if (act === 'switch-part') {
+      switchPartInBigPanel(el.dataset.id);
+      return;
+    }
     if (act === 'tab') {
       stopPlayback(); stopDcRec(true);
       const nextTab = el.dataset.t;
-      const keepSplit = (DC.tab === 'dict' || DC.tab === 'quiz') && (nextTab === 'dict' || nextTab === 'quiz');
-      if (!keepSplit) destroyYTPlayer();
+      const hasVid = !!(DC.lesson && DC.lesson.video && (DC.lesson.video.embed || DC.lesson.video.url || (DC.lesson.video.kind === 'yt' && DC.lesson.video.id)));
+      if (!hasVid) destroyYTPlayer();
       DC.tab = nextTab;
       drawDictationPlay(false);
       return;
